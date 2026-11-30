@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getChandigarhVenues, getClubEvents, getSlots, CHANDIGARH_CITY_ID } from "../_lib/api";
+import { getPricing, ladiesCard, rupees } from "../_lib/pricing";
 import { categoryUrl, SITE } from "../_lib/links";
 import JoinWizard from "../_components/JoinWizard";
 import NextDate from "../_components/NextDate";
@@ -37,7 +38,7 @@ const when = (d: string) =>
   new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 export default async function SportsPage() {
-  const [venues, events, slots] = await Promise.all([getChandigarhVenues(), getClubEvents(60, CHANDIGARH_CITY_ID), getSlots("sports")]);
+  const [venues, events, slots, pricing] = await Promise.all([getChandigarhVenues(), getClubEvents(60, CHANDIGARH_CITY_ID), getSlots("sports"), getPricing()]);
   const courts = venues.filter((v) => v.activities?.some((a) => SPORT_OF[a])).slice(0, 9);
   const clubGames = events.filter((e) => e.category === "sports");
 
@@ -177,9 +178,9 @@ export default async function SportsPage() {
           <PriceCards
             note="Football turf and cricket box games may cost a little more because of bigger venues. Some dates have their own price: you'll see it on the date before paying."
             cards={[
-              { pass: "solo", name: "Player Pass", badge: "Most booked", amount: "₹249", unit: "/ game", fine: "Come alone, we'll put you in a game.", payIcon: "i-court", payLine: <><b>Court fee included</b> for 1 player</>, bullets: ["About 1 hour of play", "Players at your level", "Team chat before the game"], cta: "Choose Player" },
-              { pass: "ladies", ladies: true, name: "Ladies' Pass", badge: "Free court", amount: "₹99", unit: "refundable", fine: "Your court is free. The ₹99 is a holding deposit so games don't fall short.", payIcon: "i-refund", payLine: <><b>₹99 comes back</b> as SyncTrip credit when you check in</>, bullets: ["Free court, booked by us", "Women-only games if you prefer", "Never the only woman in a game"], cta: "Claim free game" },
-              { pass: "duo", name: "Duo Pass", badge: "You + a partner", amount: "₹449", unit: "for both of you", fine: "Bring your doubles partner. We find the other side.", payIcon: "i-court", payLine: <><b>Court fee included</b> for 2 players</>, bullets: ["You two play on the same team", "Great for doubles and pickleball", "One payment covers both"], cta: "Choose Duo" },
+              { pass: "solo", name: "Player Pass", badge: "Most booked", amount: rupees(pricing.prices.sports.solo), unit: "/ game", fine: "Come alone, we'll put you in a game.", payIcon: "i-court", payLine: <><b>Court fee included</b> for 1 player</>, bullets: ["About 1 hour of play", "Players at your level", "Team chat before the game"], cta: "Choose Player" },
+              ...ladiesCard("sports", pricing),
+              { pass: "duo", name: "Duo Pass", badge: "You + a partner", amount: rupees(pricing.prices.sports.duo), unit: "for both of you", fine: "Bring your doubles partner. We find the other side.", payIcon: "i-court", payLine: <><b>Court fee included</b> for 2 players</>, bullets: ["You two play on the same team", "Great for doubles and pickleball", "One payment covers both"], cta: "Choose Duo" },
             ]}
           />
         </div>
@@ -197,7 +198,7 @@ export default async function SportsPage() {
       <section id="join">
         <div className="wrap join-grid">
           <JoinAside eyebrow="Join the next game" title="2 minutes, then get your shoes ready." last={["i-bell", "Get notified", "Court, time and team chat in the SyncTrip app."]} />
-          <JoinWizard variant="sports" slots={slots} />
+          <JoinWizard variant="sports" slots={slots} pricing={pricing} />
         </div>
       </section>
 

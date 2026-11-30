@@ -5,6 +5,7 @@ import { Ico } from "./Shell";
 import { useMoviePicks } from "./MoviePicks";
 import { portrait, type Slot } from "../_lib/api";
 import type { RazorpayCheckoutResponse } from "@/app/checkout/checkout.types";
+import { DEFAULT_PRICING, ladiesLine, type Pricing } from "../_lib/pricing";
 
 export type Variant = "movies" | "hangouts" | "sports";
 type Pass = "solo" | "ladies" | "duo";
@@ -42,17 +43,27 @@ const PASSES: Record<Variant, Record<Pass, PassInfo>> = {
     duo: { name: "Duo Pass", price: "₹449", amount: "₹449", unit: "for both", line: "You + a partner · court fee for both" },
   },
 };
-/** The pass cards for the picked date: its own prices if it has them. */
-function passesFor(variant: Variant, slot: Slot | null): Record<Pass, PassInfo> {
-  const base = PASSES[variant];
+/**
+ * The pass cards for the picked date: its own prices if it has them, else the standard prices
+ * from the panel (Hangouts → Prices). Ladies' Pass copy follows the panel's rules.
+ */
+function passesFor(variant: Variant, slot: Slot | null, pricing: Pricing = DEFAULT_PRICING): Record<Pass, PassInfo> {
+  const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+  const std = pricing.prices[variant];
+  const fixed = PASSES[variant];
+  const ladiesStd = std.ladies ?? 0;
+  const base: Record<Pass, PassInfo> = {
+    solo: { ...fixed.solo, price: rupees(std.solo), amount: rupees(std.solo) },
+    duo: { ...fixed.duo, price: rupees(std.duo), amount: rupees(std.duo) },
+    ladies: { ...fixed.ladies, price: rupees(ladiesStd), amount: rupees(ladiesStd), unit: pricing.ladiesPass.creditBack ? "refundable" : undefined, line: ladiesLine(variant, pricing, rupees(ladiesStd), false) },
+  };
   const p = slot?.prices;
   if (!p) return base;
-  const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
   // A date priced on its own (e.g. a small evening meetup) may not include the standard meal / court.
   const own = !!slot?.ownPrices && variant !== "movies";
   return {
     solo: { ...base.solo, price: rupees(p.solo), amount: rupees(p.solo), line: own ? "Price for this date · we put you in a group" : base.solo.line },
-    ladies: { ...base.ladies, price: rupees(p.ladies), amount: rupees(p.ladies), line: own ? `Price for this date · ${rupees(p.ladies)} back as credit when you check in` : base.ladies.line.replace("₹99", rupees(p.ladies)) },
+    ladies: p.ladies ? { ...base.ladies, price: rupees(p.ladies), amount: rupees(p.ladies), line: ladiesLine(variant, pricing, rupees(p.ladies), own) } : base.ladies,
     duo: { ...base.duo, price: rupees(p.duo), amount: rupees(p.duo), line: own ? "You + a friend · one payment for both" : base.duo.line },
   };
 }
@@ -141,7 +152,7 @@ function Chips({ options, selected, onToggle, none }: { options: ReactNode[]; se
  * Sign-up form. People book one of the open dates (`slots`, set in the panel); the date
  * decides the day, time and area. With no open date the form is replaced by "coming soon".
  */
-export default function JoinWizard({ variant, slots = [] }: { variant: Variant; slots?: Slot[] }) {
+export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRICING }: { variant: Variant; slots?: Slot[]; pricing?: Pricing }) {
   const picks = useMoviePicks();
   const [slotId, setSlotId] = useState(() => slots.find((s) => !s.full)?.id || "");
   const slot = slots.find((s) => s.id === slotId) || null;
@@ -194,17 +205,18 @@ export default function JoinWizard({ variant, slots = [] }: { variant: Variant; 
 
   const step = steps[Math.min(cur, steps.length - 1)];
   const last = cur === steps.length - 1;
-  const passes = passesFor(variant, slot);
-  const available: Pass[] = gender === "female" ? ["solo", "ladies", "duo"] : ["solo", "duo"];
+  const passes = passesFor(variant, slot, pricing);
+  // Ladies' Pass only for women, and only while the panel offers it.
+  const available: Pass[] = gender === "female" && pricing.ladiesPass.enabled ? ["solo", "ladies", "duo"] : ["solo", "duo"];
 
   // Ladies' Pass only for women; switch back if gender changes.
   useEffect(() => {
-    if (pass === "ladies" && gender !== "female") setPass("solo");
+    if (pass === "ladies" && (gender !== "female" || !pricing.ladiesPass.enabled)) setPass("solo");
   }, [gender, pass]);
 
   // A remembered Ladies' Pass applies as soon as the person says they are a woman.
   useEffect(() => {
-    if (want === "ladies" && gender === "female") setPass("ladies");
+    if (want === "ladies" && gender === "female" && pricing.ladiesPass.enabled) setPass("ladies");
   }, [want, gender]);
 
   // Bring the form card (not the section heading above it) to just under the sticky bar.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getChandigarhVenues, getSlots } from "./_lib/api";
+import { getPricing, ladiesCard, ladiesFaq, rupees } from "./_lib/pricing";
 import { categoryUrl } from "./_lib/links";
 import JoinWizard from "./_components/JoinWizard";
 import NextDate from "./_components/NextDate";
@@ -30,7 +31,7 @@ const CAFE_ACTS = ["cafe", "restaurant", "board_games", "gaming"];
 const iconFor = (a: string[]) => (a.includes("restaurant") ? "place-Restaurant" : a.includes("board_games") || a.includes("gaming") ? "clubsIcon" : "place-Cafe");
 
 export default async function HangoutsPage() {
-  const slots = await getSlots("hangouts");
+  const [slots, pricing] = await Promise.all([getSlots("hangouts"), getPricing()]);
   const venues = (await getChandigarhVenues())
     .filter((v) => v.syncTripHosted && v.activities?.some((a) => CAFE_ACTS.includes(a)))
     .slice(0, 6);
@@ -135,11 +136,11 @@ export default async function HangoutsPage() {
             { icon: "i-coffee", label: "Extra orders: pay your own", off: true },
           ]} />
           <PriceCards
-            note="How the meal works: sit at the SyncTrip table, check in with your group in the app and order anything up to ₹250. SyncTrip pays that part; anything over it, you pay at the counter. Some dates have their own price: you'll see it on the date before paying. The Ladies' Pass needs a verified profile."
+            note={"How the meal works: sit at the SyncTrip table, check in with your group in the app and order anything up to ₹250. SyncTrip pays that part; anything over it, you pay at the counter. Some dates have their own price: you'll see it on the date before paying." + (pricing.ladiesPass.enabled ? " The Ladies' Pass needs a verified profile." : "")}
             cards={[
-              { pass: "solo", name: "Solo Pass", badge: "Most booked", amount: "₹449", unit: "/ person", fine: "Come alone, we'll put you in a group.", payIcon: "i-meal", payLine: <><b>1 meal up to ₹250</b> included</>, bullets: ["Your meal at the café, paid by us", "Table booked for your group", "Group chat before you meet"], cta: "Choose Solo" },
-              { pass: "ladies", ladies: true, name: "Ladies' Pass", badge: "Free meal", amount: "₹99", unit: "refundable", fine: "Your meal is free, up to ₹250. The ₹99 is a holding deposit so tables don't go empty.", payIcon: "i-refund", payLine: <><b>₹99 comes back</b> as SyncTrip credit when you check in</>, bullets: ["Free meal up to ₹250, paid by us", "Never the only woman in a group", "Women-only groups if you prefer"], cta: "Claim free meal" },
-              { pass: "duo", name: "Duo Pass", badge: "You + a friend", amount: "₹849", unit: "for both of you", fine: "Bring a friend. You two join a group together. One payment covers both.", payIcon: "i-meal", payLine: <><b>2 meals, up to ₹250 each</b> included</>, bullets: ["A meal for you and one for your friend", "You sit together", "Easiest way to try it the first time"], cta: "Choose Duo" },
+              { pass: "solo", name: "Solo Pass", badge: "Most booked", amount: rupees(pricing.prices.hangouts.solo), unit: "/ person", fine: "Come alone, we'll put you in a group.", payIcon: "i-meal", payLine: <><b>1 meal up to ₹250</b> included</>, bullets: ["Your meal at the café, paid by us", "Table booked for your group", "Group chat before you meet"], cta: "Choose Solo" },
+              ...ladiesCard("hangouts", pricing),
+              { pass: "duo", name: "Duo Pass", badge: "You + a friend", amount: rupees(pricing.prices.hangouts.duo), unit: "for both of you", fine: "Bring a friend. You two join a group together. One payment covers both.", payIcon: "i-meal", payLine: <><b>2 meals, up to ₹250 each</b> included</>, bullets: ["A meal for you and one for your friend", "You sit together", "Easiest way to try it the first time"], cta: "Choose Duo" },
             ]}
           />
         </div>
@@ -150,7 +151,7 @@ export default async function HangoutsPage() {
       <section id="join">
         <div className="wrap join-grid">
           <JoinAside eyebrow="Join the next group" title="2 minutes, then we take it from here." last={["i-qr", "Check in, eat", "Check in with your group at the café and order your meal."]} />
-          <JoinWizard variant="hangouts" slots={slots} />
+          <JoinWizard variant="hangouts" slots={slots} pricing={pricing} />
         </div>
       </section>
 
@@ -158,7 +159,7 @@ export default async function HangoutsPage() {
         ["Is this a dating app?", "No. It's a way to make new friends in Tricity over food and games. Groups are 4-6 people, matched on interests, age, food and where you live."],
         ["How does the meal work?", "When you reach the café, sit at the SyncTrip table and check in with your group in the app. Order anything up to ₹250: SyncTrip pays that part, not you. If your order costs more, you pay only the difference at the counter."],
         ["Can I choose what we do or where?", "No, and that's the fun part. We plan the hangout (chai, games, dinner or brunch) at a café we've hosted at, close to everyone in your group."],
-        ["How does the Ladies' Pass work?", "Your meal is free. You pay a ₹99 holding deposit so tables don't go empty. When you check in with your group, the ₹99 comes back as SyncTrip credit for your next plan."],
+        ...ladiesFaq("hangouts", pricing),
         ["What if you can't find my group?", "If we can't make a group for your date, you get a full refund within 48 hours, or move to the next date if you prefer. Changed your mind? Until bookings close (8 pm the day before) you can cancel in the SyncTrip app: get the full amount back as SyncTrip credit instantly, or to your bank minus a 3% processing fee. After bookings close we've booked your table, so it can't be cancelled."],
       ]} />
 
