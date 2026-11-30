@@ -177,6 +177,11 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
   // so it is remembered here instead of being reset to Solo straight away.
   const [want, setWant] = useState<Pass | null>(null);
   const [womenOnly, setWomenOnly] = useState(false);
+  // Duo pass: the friend (optional). Tagged in the night's group photo.
+  const [guestName, setGuestName] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
+  const guestDigits = guestPhone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  const guestPhoneBad = pass === "duo" && guestDigits.length > 0 && !/^[6-9]\d{9}$/.test(guestDigits);
   const formRef = useRef<HTMLFormElement>(null);
 
   const [otpSent, setOtpSent] = useState(false);
@@ -263,6 +268,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
   }, [picks?.jump]);
 
   async function submit() {
+    if (guestPhoneBad) { setError("Check your friend's number: a 10-digit mobile number, or leave it empty."); return; }
     setSending(true);
     setError("");
     // The date sets the day, time and area on the server.
@@ -284,6 +290,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
       },
       pass,
       groupType: pass === "ladies" && womenOnly ? "women_only" : "mixed",
+      guest: pass === "duo" && (guestName.trim() || guestDigits) ? { name: guestName.trim() || undefined, phone: guestDigits || undefined } : undefined,
     };
     // Flow (backend: routes/hangouts.routes.js):
     //   1. POST /hangouts/web/otp       → SMS code
@@ -492,6 +499,19 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
               </div>
             ))}
           </div>
+          {pass === "duo" && (
+            <div className="fields" style={{ marginTop: 12 }}>
+              <p className="hint">Your friend (optional): we&apos;ll tag them in the night&apos;s group photo.</p>
+              <label className="field"><span>Friend&apos;s name</span>
+                <input value={guestName} maxLength={50} onChange={(e) => setGuestName(e.target.value)} placeholder="Their name" />
+              </label>
+              <label className="field"><span>Friend&apos;s WhatsApp number</span>
+                <input value={guestPhone} inputMode="tel" maxLength={14} onChange={(e) => setGuestPhone(e.target.value)} placeholder="10-digit mobile number"
+                  aria-invalid={guestPhoneBad} style={guestPhoneBad ? { borderColor: "#EF4444" } : undefined} />
+              </label>
+              {guestPhoneBad && <p className="hint" style={{ color: "#EF4444" }}>Enter a 10-digit mobile number, or leave it empty.</p>}
+            </div>
+          )}
           {pass === "ladies" && (
             <div className="opts subopt on">
               <button type="button" className={`opt${!womenOnly ? " on" : ""}`} onClick={() => setWomenOnly(false)}>Mixed group</button>
