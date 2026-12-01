@@ -38,16 +38,17 @@ export default async function SyncGamesPage() {
 
   return (
     <div className="stl p-games" id="top">
-      <header className="g-top">
+      <div className="g-top">
         <a className="g-brand" href={SITE}>
           <img src="/hangouts/img/logo.png" alt="" />
           <b>SyncTrip</b>
         </a>
         <a className="g-ig" href="https://instagram.com/synctrips" target="_blank" rel="noopener noreferrer">@synctrips</a>
-      </header>
+      </div>
 
+      <div className="g-grid">
       <section className="g-hero">
-        <div className="g-wrap">
+        <div>
           <span className="g-chip">🎲 Game night</span>
           <h1>
             <span className="g-l1">SYNC</span>
@@ -62,8 +63,9 @@ export default async function SyncGamesPage() {
         </div>
       </section>
 
-      <main className="g-wrap" id="book">
+      <main className="g-main" id="book">
         <GamesBrowser events={games} cities={cities} />
+      </main>
 
         <section className="g-how">
           <h2>How it works</h2>
@@ -80,7 +82,7 @@ export default async function SyncGamesPage() {
           <details><summary>Where is my ticket?</summary><p>After you book, your QR ticket and the group chat are in the SyncTrip app. Show the QR at the venue.</p></details>
           <details><summary>Can I cancel?</summary><p>The refund rules are shown on the event before you pay. If we cancel, you always get a full refund.</p></details>
         </section>
-      </main>
+      </div>
 
       <footer className="g-foot">
         <a href={SITE}>synctrip.in</a>
