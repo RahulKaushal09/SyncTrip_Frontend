@@ -1,5 +1,6 @@
 import { APP_LINKS } from "@/constants";
 import { getStoreUrl } from "./redirectToStore";
+import { tagPlayUrl, visitorUtm } from "@/lib/storeAttribution";
 
 /**
  * "Open the app if it is installed, otherwise the right store."
@@ -58,15 +59,32 @@ export function isCrawler(): boolean {
   );
 }
 
+/**
+ * The visitor's own tags (the link they arrived with, else their first touch) added to an app
+ * path, so a booking made in the app after "Open in SyncTrip" is still credited to that source.
+ * Paths that already carry utm_* keep theirs.
+ */
+function withVisitorTags(path: string): string {
+  if (/[?&]utm_source=/.test(path)) return path;
+  const u = visitorUtm();
+  if (!u) return path;
+  const q = Object.entries(u).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&");
+  const [base, hash] = path.split("#");
+  return `${base}${base.includes("?") ? "&" : "?"}${q}${hash ? `#${hash}` : ""}`;
+}
+
 /** The Android intent that opens SyncTrip, or the Play Store when it is absent. */
 function androidIntentUrl(path: string): string {
-  const clean = path.startsWith("/") ? path : `/${path}`;
-  return [
-    `intent://${UNIVERSAL_HOST}${clean}`,
-    "#Intent",
+  const tagged = withVisitorTags(path);
+  const clean = tagged.startsWith("/") ? tagged : `/${tagged}`;
+  // Standard form: intent://host/path?query#Intent;scheme=…;package=…;end (no ";" before
+  // "#Intent", or the app would read it as part of the last query value).
+  return `intent://${UNIVERSAL_HOST}${clean}#` + [
+    "Intent",
     "scheme=https",
     `package=${ANDROID_PACKAGE}`,
-    `S.browser_fallback_url=${encodeURIComponent(APP_LINKS.PLAY_STORE)}`,
+    // Not installed: Play with the same tags in its referrer.
+    `S.browser_fallback_url=${encodeURIComponent(tagPlayUrl(APP_LINKS.PLAY_STORE))}`,
     "end",
   ].join(";");
 }
@@ -84,7 +102,8 @@ export function appOpenUrl(path: string): string {
   if (platform === "android") return androidIntentUrl(path);
   if (platform === "ios") {
     const clean = path.startsWith("/") ? path.slice(1) : path;
-    return IOS_CUSTOM_SCHEME ? `${IOS_CUSTOM_SCHEME}://${clean}` : APP_LINKS.APP_STORE;
+    // App Store: the site-wide click handler copies the tags for the app's first launch.
+    return IOS_CUSTOM_SCHEME ? `${IOS_CUSTOM_SCHEME}://${withVisitorTags(clean)}` : APP_LINKS.APP_STORE;
   }
   return getStoreUrl();
 }
