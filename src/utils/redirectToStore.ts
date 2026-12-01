@@ -1,5 +1,6 @@
 import { APP_LINKS } from "@/constants";
 import { appStoreUrl, playStoreUrl, type StoreTrack } from "@/lib/storeLinks";
+import { copyForIOSInstall, tagPlayUrl } from "@/lib/storeAttribution";
 
 /**
  * Returns the correct store URL for the current platform without navigating.
@@ -43,5 +44,7 @@ export const redirectToStore = (track?: StoreTrack | unknown) => {
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
     // Android and desktop both go to Play (desktop visitors can install from the web).
-    window.open(isIOS ? appStoreUrl(t) : playStoreUrl(t), "_blank");
+    // Visitor's own tags beat the button's (a friend's share, an ad); iOS gets them on the clipboard.
+    if (isIOS) { const url = appStoreUrl(t); copyForIOSInstall(url); window.open(url, "_blank"); }
+    else window.open(tagPlayUrl(playStoreUrl(t)), "_blank");
 };
