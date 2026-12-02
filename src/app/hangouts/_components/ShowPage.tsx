@@ -78,7 +78,10 @@ export default async function ShowPage({ category: c, id }: { category: ShowCate
     : c === "hangouts"
       // Our own illustration (VectorCraft: café table, coffee, pizza, chat bubbles).
       ? <img className="show-art" src="/hangouts/art/hangout.svg" alt="" />
-      : <div className="show-poster-icon"><img src={`/hangouts/icons/${sport ? `sport-${sport.icon}` : copy.icon}.png`} alt="" /></div>;
+      : c === "sports"
+        // Our own illustration (VectorCraft: court, racquet, shuttlecock, ball, whistle).
+        ? <img className="show-art" src="/hangouts/art/sports.svg" alt="" />
+        : <div className="show-poster-icon"><img src={`/hangouts/icons/${sport ? `sport-${sport.icon}` : copy.icon}.png`} alt="" /></div>;
   const shareText = c === "movies" ? `Want to watch ${name} with me on ${slot.label}?` : `Come with me to ${name} on ${slot.label}?`;
 
   return (

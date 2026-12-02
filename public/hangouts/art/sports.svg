@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="240" height="320" viewBox="0 0 240 320">
+  <defs>
+    <linearGradient id="linear-gradient-1" x1="120" y1="320" x2="120" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#e6f6eb"/>
+      <stop offset="1" stop-color="#bfe8cc"/>
+    </linearGradient>
+    <filter id="filter-1" filterUnits="userSpaceOnUse" x="16" y="84" width="208" height="240" data-vc-blend="multiply" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dx="0" dy="8" result="shadow"/><feFlood flood-color="#000000" flood-opacity="0.22"/><feComposite in2="shadow" operator="in" result="paint"/><feMerge><feMergeNode in="paint"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <title>Untitled-5</title>
+  <g id="Layer_1" data-name="Layer 1">
+    <path d="M24 0 L216 0 C229.255 0 240 10.745 240 24 L240 296 C240 309.255 229.255 320 216 320 L24 320 C10.745 320 0 309.255 0 296 L0 24 C0 10.745 10.745 0 24 0 Z" fill="url(#linear-gradient-1)"/>
+    <g filter="url(#filter-1)">
+      <path d="M56 112 L184 112 C190.627 112 196 117.373 196 124 L196 284 C196 290.627 190.627 296 184 296 L56 296 C49.373 296 44 290.627 44 284 L44 124 C44 117.373 49.373 112 56 112 Z" fill="#3fae6a"/>
+    </g>
+    <path d="M56 122 L184 122 C185.105 122 186 122.895 186 124 L186 284 C186 285.105 185.105 286 184 286 L56 286 C54.895 286 54 285.105 54 284 L54 124 C54 122.895 54.895 122 56 122 Z" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-miterlimit="10"/>
+    <line x1="54" y1="164" x2="186" y2="164" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-miterlimit="10"/>
+    <line x1="54" y1="244" x2="186" y2="244" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-miterlimit="10"/>
+    <line x1="120" y1="164" x2="120" y2="244" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-miterlimit="10"/>
+    <path d="M42 200 L198 200 C199.105 200 200 200.895 200 202 L200 206 C200 207.105 199.105 208 198 208 L42 208 C40.895 208 40 207.105 40 206 L40 202 C40 200.895 40.895 200 42 200 Z" fill="#e2f5e9"/>
+    <line x1="42" y1="204" x2="198" y2="204" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-miterlimit="10" stroke-dasharray="3 3"/>
+    <path d="M41 194 L41 194 C42.657 194 44 195.343 44 197 L44 211 C44 212.657 42.657 214 41 214 L41 214 C39.343 214 38 212.657 38 211 L38 197 C38 195.343 39.343 194 41 194 Z" fill="#16324f"/>
+    <path d="M199 194 L199 194 C200.657 194 202 195.343 202 197 L202 211 C202 212.657 200.657 214 199 214 L199 214 C197.343 214 196 212.657 196 211 L196 197 C196 195.343 197.343 194 199 194 Z" fill="#16324f"/>
+    <path d="M198.7 80.5 C191.1 92.7 177.4 97.9 168 92 C158.6 86.1 157.2 71.5 164.8 59.4 C172.4 47.2 186.2 42 195.6 47.9 C204.9 53.8 206.3 68.4 198.7 80.5 Z" fill="#f8fafc" stroke="#16324f" stroke-width="4" stroke-miterlimit="10"/>
+    <path d="M181.8 47.3 L161.4 79.9 M190.3 48.8 L166.5 86.8 M197 53.1 L173.3 91.1 M202.1 60 L181.8 92.6 M174.8 49.1 L203.6 67.1 M169.5 57.5 L198.3 75.6 M164.2 66 L193 84 M158.9 74.5 L187.7 92.5" fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-miterlimit="10"/>
+    <path d="M167.2 91.5 L168.8 92.5 C169.933 93.233 170.167 94.167 169.5 95.3 L159.9 110.6 C159.233 111.667 158.333 111.867 157.2 111.2 L155.5 110.1 C154.367 109.433 154.167 108.533 154.9 107.4 L164.4 92.1 C165.133 90.967 166.067 90.767 167.2 91.5 Z M155.5 110.1 L157.2 111.2 C159.467 112.6 159.9 114.433 158.5 116.7 L148.9 132 C147.5 134.267 145.667 134.667 143.4 133.2 L141.7 132.2 C139.433 130.8 139 128.967 140.4 126.7 L150 111.4 C151.4 109.133 153.233 108.7 155.5 110.1 Z" fill="#16324f"/>
+    <polygon points="48.1,56.4 69.3,45.2 75.3,69.2 64.7,74.8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M53.4 53.6 L67.4 73.4 M58.7 50.8 L70 72 M64 48 L72.6 70.6 M54.6 64.3 L72.3 54.9" fill="none" stroke="#cbd5e1" stroke-width="1.2" stroke-miterlimit="10"/>
+    <path d="M79 74 C80.8 77.4 79.5 81.7 76.1 83.5 C72.7 85.3 68.5 84 66.6 80.6 C64.8 77.2 66.1 72.9 69.5 71.1 C72.9 69.3 77.2 70.6 79 74 Z" fill="#f97316" stroke="#ffffff" stroke-width="2" stroke-miterlimit="10"/>
+    <path d="M215 284 C215 294.5 206.5 303 196 303 C185.5 303 177 294.5 177 284 C177 273.5 185.5 265 196 265 C206.5 265 215 273.5 215 284 Z" fill="#ffffff" stroke="#16324f" stroke-width="2.5" stroke-miterlimit="10"/>
+    <polygon points="197.5,277.2 203,283.2 198.8,290.4 190.8,288.7 189.9,280.5" fill="#16324f"/>
+    <line x1="197.6" y1="276.7" x2="199.1" y2="269.3" fill="none" stroke="#16324f" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line x1="203.5" y1="283.2" x2="210.9" y2="282.4" fill="none" stroke="#16324f" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line x1="199.1" y1="290.9" x2="202.1" y2="297.7" fill="none" stroke="#16324f" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line x1="190.4" y1="289" x2="184.9" y2="294" fill="none" stroke="#16324f" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
+    <line x1="189.5" y1="280.2" x2="183" y2="276.5" fill="none" stroke="#16324f" stroke-width="1.8" stroke-linecap="round" stroke-miterlimit="10"/>
+    <path d="M30.8 90.6 L54.5 86.4 L55.5 92.3 L47.6 93.7 C51.3 103.2 42.5 110.8 35.6 106 C28.6 101.1 29.2 92.9 30.8 90.6 Z" fill="#fde047" stroke="#16324f" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M41.6 99.8 C41.9 101.5 40.8 103 39.2 103.3 C37.5 103.6 36 102.5 35.7 100.9 C35.4 99.2 36.5 97.7 38.1 97.4 C39.8 97.1 41.3 98.2 41.6 99.8 Z" fill="#16324f"/>
+    <path d="M214 22.2 C214.867 26.533 217.467 29.133 221.8 30 C217.467 30.867 214.867 33.467 214 37.8 C213.133 33.467 210.533 30.867 206.2 30 C210.533 29.133 213.133 26.533 214 22.2 Z" fill="#ffffff"/>
+    <path d="M26 144.6 C26.6 147.6 28.4 149.4 31.4 150 C28.4 150.6 26.6 152.4 26 155.4 C25.4 152.4 23.6 150.6 20.6 150 C23.6 149.4 25.4 147.6 26 144.6 Z" fill="#ffffff"/>
+    <path d="M216 154.6 C216.6 157.6 218.4 159.4 221.4 160 C218.4 160.6 216.6 162.4 216 165.4 C215.4 162.4 213.6 160.6 210.6 160 C213.6 159.4 215.4 157.6 216 154.6 Z" fill="#fde047"/>
+    <path d="M120 35.2 C120.533 37.867 122.133 39.467 124.8 40 C122.133 40.533 120.533 42.133 120 44.8 C119.467 42.133 117.867 40.533 115.2 40 C117.867 39.467 119.467 37.867 120 35.2 Z" fill="#fde047"/>
+  </g>
+</svg>
