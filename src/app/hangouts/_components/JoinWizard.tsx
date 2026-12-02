@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ico } from "./Shell";
 import { dateHref } from "../_lib/links";
+import { SPORTS } from "../_lib/sports";
+export { SPORTS };
 import { portrait, type Slot } from "../_lib/api";
 import type { RazorpayCheckoutResponse } from "@/app/checkout/checkout.types";
 import { DEFAULT_PRICING, ladiesLine, type Pricing } from "../_lib/pricing";
@@ -14,14 +16,6 @@ type Gender = "female" | "male" | "other";
 const VIBES: [string, string][] = [
   ["i-chat", "Talker"], ["i-headphones", "Chill listener"], ["i-meal", "Foodie"], ["i-smile", "Friendly"],
   ["i-sparkle", "First time"], ["i-cap", "Student"], ["i-briefcase", "Working"], ["i-nodrink", "Non-drinker"],
-];
-export const SPORTS = [
-  { key: "badminton", name: "Badminton", icon: "Badminton" },
-  { key: "football", name: "Football", icon: "Football" },
-  { key: "pickleball", name: "Pickleball", icon: "Pickleball" },
-  { key: "cricket", name: "Cricket", icon: "Cricket" },
-  { key: "tennis", name: "Tennis", icon: "Tennis" },
-  { key: "squash", name: "Squash", icon: "Squash" },
 ];
 const LEVELS: [string, string, string][] = [["Beginner", "Beginner", "Here to learn"], ["Intermediate", "Intermediate", "Can rally"], ["Pro", "Hard", "Play often"]];
 

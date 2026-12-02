@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { getSlots, portrait, type Slot } from "../_lib/api";
 import { getPricing, rupees } from "../_lib/pricing";
 import { categoryHref, dateUrl } from "../_lib/links";
-import JoinWizard, { SPORTS } from "./JoinWizard";
+import JoinWizard from "./JoinWizard";
+import { SPORTS } from "../_lib/sports";
 import ShareShow from "./ShareShow";
 import { CategoryFooter, Nav } from "./Shell";
 
