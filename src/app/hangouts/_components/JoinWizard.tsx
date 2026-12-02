@@ -406,7 +406,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
               {slots.map((d) => {
                 const inner = (
                   <>
-                    <div className="mdate-art">{d.movie?.image ? <img loading="lazy" src={portrait(d.movie.image, 160, 214)} alt="" /> : <img className="mdate-icon" src={`/hangouts/icons/${variant === "sports" ? (SPORTS.find((x) => x.key === d.sport) ? `sport-${SPORTS.find((x) => x.key === d.sport)!.icon}` : "sportIcon") : variant === "hangouts" ? "outingIcon" : "movieIcon"}.png`} alt="" />}</div>
+                    <div className="mdate-art">{d.movie?.image ? <img loading="lazy" src={portrait(d.movie.image, 160, 214)} alt="" /> : variant === "hangouts" ? <img src="/hangouts/art/hangout.svg" alt="" /> : <img className="mdate-icon" src={`/hangouts/icons/${variant === "sports" ? (SPORTS.find((x) => x.key === d.sport) ? `sport-${SPORTS.find((x) => x.key === d.sport)!.icon}` : "sportIcon") : "movieIcon"}.png`} alt="" />}</div>
                     <div className="mdate-txt">
                       <b>{d.movie?.name || d.title || (variant === "sports" ? SPORTS.find((x) => x.key === d.sport)?.name : null) || (variant === "movies" ? "Movie night" : variant === "sports" ? "Game" : "Hangout")}</b>
                       <span>{d.label}</span>

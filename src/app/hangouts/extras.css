@@ -154,3 +154,4 @@ body:has(.stl) .App{overflow-x:clip!important}
 .stl .show-poster-icon{width:100%;aspect-ratio:3/4;border-radius:var(--r-sm);background:linear-gradient(160deg,var(--primary-4),var(--primary-3));display:grid;place-items:center;box-shadow:var(--shadow)}
 .stl .show-poster-icon img{width:56%;height:auto}
 .stl .mdate-art img.mdate-icon{width:70%;height:auto;object-fit:contain}
+.stl .show-poster img.show-art{box-shadow:var(--shadow);background:none}
