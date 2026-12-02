@@ -405,7 +405,6 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
                       <b>{d.movie?.name || d.title || (variant === "sports" ? SPORTS.find((x) => x.key === d.sport)?.name : null) || (variant === "movies" ? "Movie night" : variant === "sports" ? "Game" : "Hangout")}</b>
                       <span>{d.label}</span>
                       <small>{[d.venueName, d.area].filter(Boolean).join(" · ") || "Cinema near your group"}</small>
-                      {!!d.signedUp && !d.full && <small className="signed"><i />{d.signedUp} signed up</small>}
                       {!d.full && <small className="by">{d.prices ? <b>{`₹${d.prices.solo.toLocaleString("en-IN")} per ${variant === "sports" ? "player" : "person"}`}</b> : null}Book by {d.cutoffLabel}</small>}
                     </div>
                     {d.full ? <span className="slot-full">Full</span> : <span className="mdate-go">Book →</span>}
