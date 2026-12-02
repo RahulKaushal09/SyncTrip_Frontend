@@ -1,7 +1,7 @@
 /* synctrip.in/itinerary/<code> - shared itinerary (SyncTrip colours: #3ABEF5, navy #16324F) */
 .page{--navy:#16324F;--text:#0D344B;--text2:#475569;--text3:#94A3B8;--line:#E8EEF5;--bg:#F5F8FB;background:var(--bg);min-height:100vh;color:var(--text);font-family:Satoshi,system-ui,-apple-system,sans-serif;padding-bottom:40px}
 .page h1,.page h2,.page h3{font-family:inherit}
-.head{max-width:1100px;margin:0 auto;padding:96px 16px 4px}
+.head{max-width:1100px;margin:0 auto;padding:36px 16px 4px}
 .headCard{display:flex;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 12px 32px -20px rgba(13,52,75,.35)}
 .headPhoto{flex:none;width:200px;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#E3F5FF}
 .headPhoto img{width:100%;height:100%;object-fit:cover;display:block}
@@ -43,19 +43,20 @@
 .tips h2{margin:0 0 8px;font-size:17px}
 .tips ul{margin:0;padding-left:18px;color:var(--text2);line-height:1.6}
 .promo{max-width:1100px;margin:18px auto 0;padding:20px;border-radius:22px;background:linear-gradient(135deg,#16324F,#0E5E8C 55%,#0EA5E9);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.promo h2{margin:0 0 4px;font-size:20px}
-.promo p{margin:0;opacity:.9;max-width:520px;line-height:1.5}
+.page .promo h2{margin:0 0 4px;font-size:20px;color:#fff !important}
+.page .promo p{margin:0;color:rgba(255,255,255,.92) !important;max-width:520px;line-height:1.5}
 .stores{display:flex;gap:10px}
-.stores a{padding:10px 16px;border-radius:99px;background:#fff;color:#0E5E8C;font-weight:800;text-decoration:none;font-size:14px}
+.page .promo .stores a{padding:11px 18px;border-radius:99px;background:#fff !important;color:#0E5E8C !important;font-weight:800;text-decoration:none;font-size:14px;line-height:1.2}
+.page .promo .stores a:hover{background:#E3F5FF !important}
 .note{max-width:1100px;margin:14px auto 0;padding:0 16px;text-align:center;color:var(--text3);font-size:12px}
 .missing{max-width:520px;margin:0 auto;padding:120px 20px;text-align:center}
 .missing h1{font-size:26px;margin:0 0 8px}
 .missing p{color:var(--text2)}
-.cta{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:99px;background:#3ABEF5;color:#fff;font-weight:800;text-decoration:none}
+.page .cta{display:inline-block;margin-top:14px;padding:12px 20px;border-radius:99px;background:#3ABEF5 !important;color:#fff !important;font-weight:800;text-decoration:none}
 @media (max-width:860px){
   .grid{grid-template-columns:1fr}
   .mapWrap{position:relative;top:0;height:300px}
-  .head{padding-top:84px}
+  .head{padding-top:28px}
   .headCard{gap:12px;padding:10px}
   .headPhoto{width:112px;aspect-ratio:1/1}
   .facts{font-size:12.5px}
