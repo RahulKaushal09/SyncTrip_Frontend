@@ -15,3 +15,11 @@ export const categoryUrl = (c: Category) => `https://${c}.synctrip.in`;
 
 /** Links back to the main site must be absolute: on a subdomain "/" is the category page. */
 export const SITE = "https://synctrip.in";
+
+/**
+ * One movie date's own page (share it, or send its QR): movies.synctrip.in/date/<id> in
+ * production, /hangouts/movies/date/<id> in dev.
+ */
+export const movieDateHref = (slotId: string) =>
+  process.env.NODE_ENV === "production" ? `/date/${slotId}` : `/hangouts/movies/date/${slotId}`;
+export const movieDateUrl = (slotId: string) => `https://movies.synctrip.in/date/${slotId}`;

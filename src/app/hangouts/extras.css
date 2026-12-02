@@ -88,3 +88,53 @@ body:has(.stl) .App{overflow-x:clip!important}
 .stl .wiz-closed{text-align:center;padding:28px 10px}
 .stl .wiz-closed h3{font-family:"Clash Display",Satoshi,sans-serif;color:var(--navy);margin-bottom:8px}
 .stl .wiz-closed p{color:var(--text-2)}
+
+/* Movies: fixed shows (2 Dec 2026). Posters link to each show's own page. */
+.stl .movie{text-decoration:none;color:inherit;display:block}
+.stl .movie:not(.bookable){cursor:default}
+.stl .movie .date-tag{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:99px;background:var(--primary);color:#fff;font:800 12px Satoshi,system-ui,sans-serif;box-shadow:0 4px 12px rgba(5,22,33,.35)}
+.stl .movie .dates{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.stl .movie .dates small{color:var(--text-2);font-size:12.5px}
+.stl .movie .dates small.full{color:var(--text-3);text-decoration:line-through}
+
+/* Date step: one poster card per show */
+.stl .mdates{display:flex;flex-direction:column;gap:10px}
+.stl .mdate{display:flex;align-items:center;gap:14px;padding:10px;border:1.5px solid var(--border);border-radius:var(--r-sm);background:var(--surface);text-decoration:none;color:var(--text);transition:border-color .15s,box-shadow .15s}
+.stl a.mdate:hover{border-color:var(--primary);box-shadow:var(--shadow)}
+.stl .mdate.full{opacity:.5}
+.stl .mdate-art{flex:none;width:62px;height:82px;border-radius:10px;overflow:hidden;background:var(--primary-4);display:grid;place-items:center}
+.stl .mdate-art img{width:100%;height:100%;object-fit:cover}
+.stl .mdate-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.stl .mdate-txt b{font-size:16px;line-height:1.25}
+.stl .mdate-txt span{font-weight:700;color:var(--surface-primary);font-size:14px}
+.stl .mdate-txt small{color:var(--text-2);font-size:12.5px}
+.stl .mdate-txt small.by{color:var(--text-3)}
+.stl .mdate-txt small.by b{display:inline;font-size:12.5px;color:var(--navy);margin-right:8px}
+.stl .mdate-go{flex:none;font:800 13px Satoshi,system-ui,sans-serif;color:var(--primary-hover);padding-right:4px}
+
+/* A show's own page */
+.stl .show-hero{padding:40px 0 40px;background:linear-gradient(180deg,var(--primary-bg),var(--bg-2))}
+.stl .show-grid{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:40px;align-items:start}
+.stl .show-poster img,.stl .show-poster-empty{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r);box-shadow:var(--shadow);background:#0b2233;display:grid;place-items:center;font-size:64px}
+.stl .show-info{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.stl .show-back{color:var(--text-2);font-weight:700;text-decoration:none;font-size:14px}
+.stl .show-info h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0}
+.stl .show-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.stl .show-facts div{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.stl .show-facts small{color:var(--text-3);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.stl .show-facts b{font-size:15px}
+.stl .show-facts em{font-style:normal;font-weight:500;color:var(--text-2);font-size:12.5px}
+.stl .share-show{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stl .share-qr{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:4px}
+.stl .share-qr img{border-radius:12px;border:1px solid var(--border);background:#fff;padding:8px}
+.stl .share-qr small{color:var(--text-2)}
+.stl .join-grid.one{grid-template-columns:minmax(0,560px);justify-content:center}
+.stl .show-missing{padding:140px 0 80px;text-align:center}
+.stl .show-missing .sbtn{margin-top:18px}
+@media (max-width:760px){
+  .stl .show-hero{padding-top:16px}
+  .stl .show-grid{grid-template-columns:1fr;gap:16px}
+  .stl .show-poster{max-width:160px}
+  .stl .show-facts{grid-template-columns:1fr 1fr;gap:8px}
+  .stl .show-facts b{font-size:14px}
+}

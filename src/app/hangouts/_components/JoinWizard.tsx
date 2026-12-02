@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ico } from "./Shell";
-import { useMoviePicks } from "./MoviePicks";
+import { movieDateHref } from "../_lib/links";
 import { portrait, type Slot } from "../_lib/api";
 import type { RazorpayCheckoutResponse } from "@/app/checkout/checkout.types";
 import { DEFAULT_PRICING, ladiesLine, type Pricing } from "../_lib/pricing";
@@ -152,8 +152,11 @@ function Chips({ options, selected, onToggle, none }: { options: ReactNode[]; se
  * Sign-up form. People book one of the open dates (`slots`, set in the panel); the date
  * decides the day, time and area. With no open date the form is replaced by "coming soon".
  */
-export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRICING }: { variant: Variant; slots?: Slot[]; pricing?: Pricing }) {
-  const picks = useMoviePicks();
+/**
+ * fixedSlot: a single date's own page (movies.synctrip.in/date/<id>): the date is set, so the
+ * Date question is skipped. On the movies page a date opens that page instead of being ticked.
+ */
+export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRICING, fixedSlot = false }: { variant: Variant; slots?: Slot[]; pricing?: Pricing; fixedSlot?: boolean }) {
   const [slotId, setSlotId] = useState(() => slots.find((s) => !s.full)?.id || "");
   const slot = slots.find((s) => s.id === slotId) || null;
   // "Invite a friend" links from the app carry ?slot=<id>: start on that date if it's still bookable.
@@ -196,8 +199,8 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
   const steps = useMemo(() => {
     const s: { name: string; valid: boolean }[] = [];
     // The date comes first; a date with its own film / sport skips that question.
-    s.push({ name: "Date", valid: !!slot && !slot.full });
-    if (variant === "movies" && !slot?.movie) s.push({ name: "Movies", valid: (picks?.picked.size || 0) > 0 || !!picks?.anyMovie });
+    // Movies: a date is picked by opening its page, so this step has no Next of its own.
+    if (!fixedSlot) s.push({ name: "Date", valid: variant !== "movies" && !!slot && !slot.full });
     if (variant === "sports") {
       if (!slot?.sport) s.push({ name: "Sport", valid: sports.length > 0 });
       s.push({ name: "Level", valid: !!level && !!gear });
@@ -206,22 +209,22 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
     s.push({ name: "You", valid: name.trim().length >= 2 && !!gender && isAdult(dob) && validPhone(phone) });
     s.push({ name: "Pass", valid: true });
     return s;
-  }, [variant, slot, picks, sports, level, gear, food, vibes, name, gender, dob, phone]);
+  }, [variant, fixedSlot, slot, sports, level, gear, food, vibes, name, gender, dob, phone]);
 
   const step = steps[Math.min(cur, steps.length - 1)];
   const last = cur === steps.length - 1;
   const passes = passesFor(variant, slot, pricing);
   // Ladies' Pass only for women, and only while the panel offers it.
-  const available: Pass[] = gender === "female" && pricing.ladiesPass.enabled ? ["solo", "ladies", "duo"] : ["solo", "duo"];
+  const available: Pass[] = variant !== "movies" && gender === "female" && pricing.ladiesPass.enabled ? ["solo", "ladies", "duo"] : ["solo", "duo"];
 
   // Ladies' Pass only for women; switch back if gender changes.
   useEffect(() => {
-    if (pass === "ladies" && (gender !== "female" || !pricing.ladiesPass.enabled)) setPass("solo");
+    if (pass === "ladies" && (variant === "movies" || gender !== "female" || !pricing.ladiesPass.enabled)) setPass("solo");
   }, [gender, pass]);
 
   // A remembered Ladies' Pass applies as soon as the person says they are a woman.
   useEffect(() => {
-    if (want === "ladies" && gender === "female" && pricing.ladiesPass.enabled) setPass("ladies");
+    if (variant !== "movies" && want === "ladies" && gender === "female" && pricing.ladiesPass.enabled) setPass("ladies");
   }, [want, gender]);
 
   // Bring the form card (not the section heading above it) to just under the sticky bar.
@@ -259,13 +262,6 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
     if (top < 80) showForm();
   }, [cur, showForm]);
 
-  // "Continue with my picks" under the movie rail: go to the first question still open.
-  useEffect(() => {
-    if (!picks?.jump) return;
-    const open = steps.findIndex((s) => !s.valid);
-    setCur(open < 0 ? steps.length - 1 : open);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [picks?.jump]);
 
   async function submit() {
     if (guestPhoneBad) { setError("Check your friend's number: a 10-digit mobile number, or leave it empty."); return; }
@@ -281,7 +277,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
       dateOfBirth: dob,
       phone: "+91" + phone,
       prefs: {
-        movies: variant === "movies" && !slot?.movie ? (picks?.anyMovie ? ["any"] : Array.from(picks?.picked || [])) : undefined,
+        movies: variant === "movies" && !slot?.movie ? ["any"] : undefined,
         sports: variant === "sports" && !slot?.sport ? sports : undefined,
         level: level || undefined,
         gear: gear || undefined,
@@ -339,9 +335,6 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
     }
   }
 
-  const movieSummary = picks?.anyMovie
-    ? "Any movie"
-    : Array.from(picks?.picked || []).slice(0, 3).join(", ") + ((picks?.picked.size || 0) > 3 ? ` +${(picks?.picked.size || 0) - 3} more` : "");
   if (!slots.length) {
     return (
       <div className="scard wiz-closed" id="wiz">
@@ -364,27 +357,6 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
           {want === "ladies" && gender !== "female"
             ? "Ladies' Pass saved. It applies when you choose Woman."
             : `${passes[pass].name} selected · ${passes[pass].price}`}
-        </div>
-      )}
-
-      {step.name === "Movies" && picks && (
-        <div className="wstep on">
-          <h3>Which movies would you watch?</h3>
-          <p className="hint">Tap all you like. More picks = faster match.</p>
-          <div className="pgrid">
-            {picks.movies.map((m) => (
-              <div key={m.id} className={`pm${picks.picked.has(m.title) ? " on" : ""}`} onClick={() => picks.toggle(m.title)}>
-                <div className="art">
-                  <img loading="lazy" src={portrait(m.image, 200, 268)} alt={m.title} />
-                  <span className="tick">{TICK}</span>
-                </div>
-                <p>{m.title}</p>
-              </div>
-            ))}
-          </div>
-          <div className="opts anymovie">
-            <button type="button" className={`opt${picks.anyMovie ? " on" : ""}`} onClick={picks.toggleAny}>I&apos;m fine with any movie</button>
-          </div>
         </div>
       )}
 
@@ -427,7 +399,28 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
       {step.name === "Date" && (
         <div className="wstep on">
           <h3>Pick your date</h3>
-          <p className="hint">Everyone who books the same date goes into one group. Chandigarh Tricity only for now.</p>
+          <p className="hint">{variant === "movies" ? "Tap a show to open it and book. Everyone on the same show goes into one group." : "Everyone who books the same date goes into one group. Chandigarh Tricity only for now."}</p>
+          {variant === "movies" ? (
+            <div className="mdates">
+              {slots.map((d) => {
+                const inner = (
+                  <>
+                    <div className="mdate-art">{d.movie?.image ? <img loading="lazy" src={portrait(d.movie.image, 160, 214)} alt="" /> : <Ico name="i-ticket" />}</div>
+                    <div className="mdate-txt">
+                      <b>{d.movie?.name || d.title || "Movie night"}</b>
+                      <span>{d.label}</span>
+                      <small>{[d.venueName, d.area].filter(Boolean).join(" · ") || "Cinema near your group"}</small>
+                      {!d.full && <small className="by">{d.prices ? <b>{`₹${d.prices.solo.toLocaleString("en-IN")} per person`}</b> : null}Book by {d.cutoffLabel}</small>}
+                    </div>
+                    {d.full ? <span className="slot-full">Full</span> : <span className="mdate-go">Book →</span>}
+                  </>
+                );
+                return d.full
+                  ? <div key={d.id} className="mdate full">{inner}</div>
+                  : <a key={d.id} className="mdate" href={movieDateHref(d.id)}>{inner}</a>;
+              })}
+            </div>
+          ) : (
           <div className="passes">
             {slots.map((d) => (
               <div key={d.id} className={`pass slot${slotId === d.id ? " on" : ""}${d.full ? " full" : ""}`} onClick={() => !d.full && setSlotId(d.id)}>
@@ -441,6 +434,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
               </div>
             ))}
           </div>
+          )}
         </div>
       )}
 
@@ -519,7 +513,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
             </div>
           )}
           <div className="summary">
-            {variant === "movies" && <div><Ico name="i-ticket" /><span><b>Movie:</b> {slot?.movie?.name || movieSummary || "-"}</span></div>}
+            {variant === "movies" && <div><Ico name="i-ticket" /><span><b>Movie:</b> {slot?.movie?.name || "We'll pick a good one"}</span></div>}
             {variant === "sports" && <div><Ico name="i-ball" /><span><b>Sport:</b> {(slot?.sport ? SPORTS.filter((s) => s.key === slot.sport) : SPORTS.filter((s) => sports.includes(s.key))).map((s) => s.name).join(", ")} · {level}</span></div>}
             <div><Ico name="i-calendar" /><span><b>Date:</b> {slot?.label || "-"}</span></div>
             <div><Ico name="i-pin" /><span><b>Where:</b> {[slot?.venueName, slot?.area].filter(Boolean).join(", ") || "-"}{food ? ` · ${food}` : ""}</span></div>
@@ -540,7 +534,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
         </div>
       )}
 
-      <div className="wiz-foot">
+      {!(variant === "movies" && step.name === "Date") && <div className="wiz-foot">
         <button className="sbtn-text" type="button" style={{ visibility: cur === 0 ? "hidden" : "visible" }} onClick={() => setCur((c) => Math.max(0, c - 1))}>← Back</button>
         <button className="sbtn sbtn-primary" type="button" disabled={!step.valid || sending || (last && otpSent && otp.length < 4)}
           onClick={() => (last ? submit() : setCur((c) => c + 1))}>
@@ -548,7 +542,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
             ? sending ? "Please wait…" : otpSent ? `Confirm & pay ${passes[pass].price}` : `Verify phone & pay ${passes[pass].price}`
             : "Next"}
         </button>
-      </div>
+      </div>}
     </form>
   );
 }

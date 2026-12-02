@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getActiveMovies, getSlots, portrait } from "../_lib/api";
-import { getPricing, ladiesCard, ladiesFaq, rupees } from "../_lib/pricing";
+import { getPricing, rupees } from "../_lib/pricing";
 import { categoryUrl } from "../_lib/links";
 import { appStoreUrl, playStoreUrl } from "@/lib/storeLinks";
-import { MoviePicksProvider, ShowingRail } from "../_components/MoviePicks";
+import { ShowingRail } from "../_components/MoviePicks";
 import JoinWizard from "../_components/JoinWizard";
 import NextDate from "../_components/NextDate";
 import {
@@ -31,7 +31,7 @@ export default async function MoviesPage() {
     <div className="stl p-movies" id="top">
       <Nav category="movies" cta="Find my group" links={[["#showing", "Now showing"], ["#how", "How it works"], ["#pricing", "Pricing"], ["#safety", "Safety"], ["#faq", "FAQ"]]} />
 
-      <MoviePicksProvider movies={movies}>
+      <>
         <header className="hero">
           <div className="wrap hero-grid">
             <div>
@@ -75,13 +75,13 @@ export default async function MoviesPage() {
             <div className="head-row">
               <div>
                 <div className="eyebrow">Now showing</div>
-                <h2 className="h2">Which ones would you watch?</h2>
-                <p className="sub">Tap every movie you&apos;re up for. When a date&apos;s film isn&apos;t fixed yet, we pick it from what your group chose.</p>
+                <h2 className="h2">Pick a show, we&apos;ll make the group.</h2>
+                <p className="sub">Each poster shows its dates. Tap one to open that show and book your seat.</p>
               </div>
               <span className="live"><i />Live from the SyncTrip app</span>
             </div>
           </div>
-          <ShowingRail />
+          <ShowingRail movies={movies} slots={slots} />
         </div>
 
         <Steps items={[
@@ -124,11 +124,10 @@ export default async function MoviesPage() {
               { icon: "i-clock", label: "Popcorn & chai: pay your own", off: true },
             ]} />
             <PriceCards
-              note={"Tickets are standard 2D seats at the multiplex we pick near your group. IMAX/recliner cost extra. Some dates (like big releases) have their own price: you'll see it on the date before paying." + (pricing.ladiesPass.enabled ? " The Ladies' Pass needs a verified profile." : "")}
+              note={"Tickets are standard 2D seats at the multiplex we pick near your group. IMAX/recliner cost extra. Some dates (like big releases) have their own price: you'll see it on the date before paying."}
               cards={[
-                { pass: "solo", name: "Solo Pass", badge: "Most booked", amount: rupees(pricing.prices.movies.solo), unit: "/ person", fine: "Come alone, we'll put you in a group.", payIcon: "i-ticket", payLine: <><b>1 ticket included</b> in ₹449</>, bullets: ["Your movie ticket, booked by us", "Seated with your group", "Group chat before the show"], cta: "Choose Solo" },
-                ...ladiesCard("movies", pricing),
-                { pass: "duo", name: "Duo Pass", badge: "You + a friend", amount: rupees(pricing.prices.movies.duo), unit: "for 2 people", fine: "Bring a friend. You two join a group together.", payIcon: "i-ticket", payLine: <><b>2 tickets included</b> · ₹400 each</>, bullets: ["Tickets for you and your friend", "You sit next to each other", "Easiest way to try it the first time"], cta: "Choose Duo" },
+                { pass: "solo", name: "Solo Pass", badge: "Most booked", amount: rupees(pricing.prices.movies.solo), unit: "/ person", fine: "Come alone, we'll put you in a group.", payIcon: "i-ticket", payLine: <><b>Movie ticket included</b> in {rupees(pricing.prices.movies.solo)}</>, bullets: ["Your movie ticket, booked by us", "Seated with your group", "Group chat before the show"], cta: "Choose Solo" },
+                { pass: "duo", name: "Duo Pass", badge: "You + a friend", amount: rupees(pricing.prices.movies.duo), unit: "for 2 people", fine: "Bring a friend. You two join a group together.", payIcon: "i-ticket", payLine: <><b>2 movie tickets included</b> · {rupees(Math.round(pricing.prices.movies.duo / 2))} each</>, bullets: ["Tickets for you and your friend", "You sit next to each other", "Easiest way to try it the first time"], cta: "Choose Duo" },
               ]}
             />
           </div>
@@ -142,13 +141,12 @@ export default async function MoviesPage() {
             <JoinWizard variant="movies" slots={slots} pricing={pricing} />
           </div>
         </section>
-      </MoviePicksProvider>
+      </>
 
       <Faq items={[
         ["Is this a dating app?", "No. It's a way to make new friends in Tricity over a movie. Groups are 4-6 people, matched on movies, languages, age and where you live."],
         ["When will I know my group?", "The evening before your date, once bookings close. We send your group, the cinema, show time and seats on WhatsApp, and your group chat opens in the SyncTrip app."],
         ["How do I get my ticket?", "We book seats for the whole group together and send your ticket to the BookMyShow app on your phone number. Your seat number shows in SyncTrip too."],
-        ...ladiesFaq("movies", pricing),
         ["What if you can't find my group?", "If we can't make a group for your date, you get a full refund within 48 hours, or move to the next date if you prefer. Changed your mind? Until bookings close (8 pm the day before) you can cancel in the SyncTrip app: get the full amount back as SyncTrip credit instantly, or to your bank minus a 3% processing fee. After bookings close we've bought your tickets, so it can't be cancelled."],
       ]} />
 
