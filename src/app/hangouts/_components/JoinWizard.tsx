@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ico } from "./Shell";
-import { movieDateHref } from "../_lib/links";
+import { dateHref } from "../_lib/links";
 import { portrait, type Slot } from "../_lib/api";
 import type { RazorpayCheckoutResponse } from "@/app/checkout/checkout.types";
 import { DEFAULT_PRICING, ladiesLine, type Pricing } from "../_lib/pricing";
@@ -153,8 +153,8 @@ function Chips({ options, selected, onToggle, none }: { options: ReactNode[]; se
  * decides the day, time and area. With no open date the form is replaced by "coming soon".
  */
 /**
- * fixedSlot: a single date's own page (movies.synctrip.in/date/<id>): the date is set, so the
- * Date question is skipped. On the movies page a date opens that page instead of being ticked.
+ * fixedSlot: a single date's own page (<category>.synctrip.in/date/<id>): the date is set, so the
+ * Date question is skipped. On a category page a date opens that page instead of being ticked.
  */
 export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRICING, fixedSlot = false }: { variant: Variant; slots?: Slot[]; pricing?: Pricing; fixedSlot?: boolean }) {
   const [slotId, setSlotId] = useState(() => slots.find((s) => !s.full)?.id || "");
@@ -162,6 +162,8 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
   // "Invite a friend" links from the app carry ?slot=<id>: start on that date if it's still bookable.
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("slot");
+    // Old "?slot=" links: that date has its own page now.
+    if (wanted && !fixedSlot && slots.some((s) => s.id === wanted)) { window.location.replace(dateHref(variant, wanted) + window.location.search.replace(/([?&])slot=[^&]*&?/, "$1").replace(/[?&]$/, "")); return; }
     if (wanted && slots.some((s) => s.id === wanted && !s.full)) setSlotId(wanted);
   }, [slots]);
 
@@ -199,8 +201,8 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
   const steps = useMemo(() => {
     const s: { name: string; valid: boolean }[] = [];
     // The date comes first; a date with its own film / sport skips that question.
-    // Movies: a date is picked by opening its page, so this step has no Next of its own.
-    if (!fixedSlot) s.push({ name: "Date", valid: variant !== "movies" && !!slot && !slot.full });
+    // A date is picked by opening its own page, so this step has no Next of its own.
+    if (!fixedSlot) s.push({ name: "Date", valid: false });
     if (variant === "sports") {
       if (!slot?.sport) s.push({ name: "Sport", valid: sports.length > 0 });
       s.push({ name: "Level", valid: !!level && !!gear });
@@ -399,42 +401,26 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
       {step.name === "Date" && (
         <div className="wstep on">
           <h3>Pick your date</h3>
-          <p className="hint">{variant === "movies" ? "Tap a show to open it and book. Everyone on the same show goes into one group." : "Everyone who books the same date goes into one group. Chandigarh Tricity only for now."}</p>
-          {variant === "movies" ? (
+          <p className="hint">Tap a date to open it and book. Everyone on the same date goes into one group.</p>
             <div className="mdates">
               {slots.map((d) => {
                 const inner = (
                   <>
-                    <div className="mdate-art">{d.movie?.image ? <img loading="lazy" src={portrait(d.movie.image, 160, 214)} alt="" /> : <Ico name="i-ticket" />}</div>
+                    <div className="mdate-art">{d.movie?.image ? <img loading="lazy" src={portrait(d.movie.image, 160, 214)} alt="" /> : <img className="mdate-icon" src={`/hangouts/icons/${variant === "sports" ? (SPORTS.find((x) => x.key === d.sport) ? `sport-${SPORTS.find((x) => x.key === d.sport)!.icon}` : "sportIcon") : variant === "hangouts" ? "outingIcon" : "movieIcon"}.png`} alt="" />}</div>
                     <div className="mdate-txt">
-                      <b>{d.movie?.name || d.title || "Movie night"}</b>
+                      <b>{d.movie?.name || d.title || (variant === "sports" ? SPORTS.find((x) => x.key === d.sport)?.name : null) || (variant === "movies" ? "Movie night" : variant === "sports" ? "Game" : "Hangout")}</b>
                       <span>{d.label}</span>
                       <small>{[d.venueName, d.area].filter(Boolean).join(" · ") || "Cinema near your group"}</small>
-                      {!d.full && <small className="by">{d.prices ? <b>{`₹${d.prices.solo.toLocaleString("en-IN")} per person`}</b> : null}Book by {d.cutoffLabel}</small>}
+                      {!d.full && <small className="by">{d.prices ? <b>{`₹${d.prices.solo.toLocaleString("en-IN")} per ${variant === "sports" ? "player" : "person"}`}</b> : null}Book by {d.cutoffLabel}</small>}
                     </div>
                     {d.full ? <span className="slot-full">Full</span> : <span className="mdate-go">Book →</span>}
                   </>
                 );
                 return d.full
                   ? <div key={d.id} className="mdate full">{inner}</div>
-                  : <a key={d.id} className="mdate" href={movieDateHref(d.id)}>{inner}</a>;
+                  : <a key={d.id} className="mdate" href={dateHref(variant, d.id)}>{inner}</a>;
               })}
             </div>
-          ) : (
-          <div className="passes">
-            {slots.map((d) => (
-              <div key={d.id} className={`pass slot${slotId === d.id ? " on" : ""}${d.full ? " full" : ""}`} onClick={() => !d.full && setSlotId(d.id)}>
-                <span className="radio" />
-                <div className="txt">
-                  <b>{d.label}</b>
-                  <small>{[d.movie?.name || d.title, d.venueName, d.area].filter(Boolean).join(" · ")}</small>
-                  {!d.full && <small className="by">{d.ownPrices && d.prices ? <b className="slot-price">₹{d.prices.solo.toLocaleString("en-IN")} {variant === "sports" ? "per player" : "per person"}</b> : null}Book by {d.cutoffLabel}</small>}
-                </div>
-                {d.full && <span className="slot-full">Full</span>}
-              </div>
-            ))}
-          </div>
-          )}
         </div>
       )}
 
@@ -534,7 +520,7 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
         </div>
       )}
 
-      {!(variant === "movies" && step.name === "Date") && <div className="wiz-foot">
+      {step.name !== "Date" && <div className="wiz-foot">
         <button className="sbtn-text" type="button" style={{ visibility: cur === 0 ? "hidden" : "visible" }} onClick={() => setCur((c) => Math.max(0, c - 1))}>← Back</button>
         <button className="sbtn sbtn-primary" type="button" disabled={!step.valid || sending || (last && otpSent && otp.length < 4)}
           onClick={() => (last ? submit() : setCur((c) => c + 1))}>

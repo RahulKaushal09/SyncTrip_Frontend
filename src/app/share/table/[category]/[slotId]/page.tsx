@@ -3,8 +3,7 @@ import { redirect, notFound } from "next/navigation";
 /**
  * /share/table/:category/:slotId - a SyncTrip table date link. With the app installed the OS
  * opens it in the app (universal / app links cover /share/*). Without the app it lands here
- * and forwards to that date on the category site, keeping the utm tags: a movie goes to its
- * show page (movies.synctrip.in/date/<id>), other categories to the booking form.
+ * and forwards to that date's own page (<category>.synctrip.in/date/<id>), keeping the utm tags.
  */
 const SITE: Record<string, string> = {
   movies: "https://movies.synctrip.in",
@@ -27,12 +26,7 @@ export default async function TableShareRedirect({ params, searchParams }: PageP
     const v = sp[k];
     if (typeof v === "string") utm.set(k, v);
   }
-  // Movies: the show's own page (poster, details, share, booking with the date fixed).
-  if (category === "movies") {
-    const qs = utm.toString();
-    redirect(`${base}/date/${encodeURIComponent(slotId)}${qs ? `?${qs}` : ""}`);
-  }
-  const q = new URLSearchParams({ slot: slotId });
-  utm.forEach((v, k) => q.set(k, v));
-  redirect(`${base}/?${q.toString()}#join`);
+  // The date's own page (details, share, booking with the date fixed).
+  const qs = utm.toString();
+  redirect(`${base}/date/${encodeURIComponent(slotId)}${qs ? `?${qs}` : ""}`);
 }
