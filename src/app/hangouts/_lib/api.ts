@@ -39,6 +39,8 @@ export type Slot = {
   /** True when this date has its own price, different from the standard cards. */
   ownPrices?: boolean;
   full: boolean;
+  /** People already signed up; sent only from 10 up. */
+  signedUp?: number | null;
 };
 export type Venue = { id: string; name: string; locality: string; activities: string[]; syncTripHosted: boolean };
 export type City = { id: string; title: string };

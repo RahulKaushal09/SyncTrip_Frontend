@@ -155,3 +155,9 @@ body:has(.stl) .App{overflow-x:clip!important}
 .stl .show-poster-icon img{width:56%;height:auto}
 .stl .mdate-art img.mdate-icon{width:70%;height:auto;object-fit:contain}
 .stl .show-poster img.show-art{box-shadow:var(--shadow);background:none}
+
+/* "N signed up" (shown by the server only from 10 people) */
+.stl .mdate-txt small.signed{display:inline-flex;align-items:center;gap:6px;color:var(--surface-primary);font-weight:800}
+.stl .mdate-txt small.signed i{width:7px;height:7px;border-radius:50%;background:#2B9A66;box-shadow:0 0 0 3px rgba(43,154,102,.18)}
+.stl .show-facts li.signed{font-weight:500;color:var(--text-2);font-size:13px;align-items:center}
+.stl .show-facts li.signed b{color:var(--surface-primary);font-weight:800;font-size:14.5px}

@@ -100,6 +100,7 @@ export default async function ShowPage({ category: c, id }: { category: ShowCate
                 <li><Fi d="M7 3v3M17 3v3M4 9h16M5 5h14v15H5z" />{slot.label}</li>
                 <li><Fi d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" />{[slot.venueName, slot.area].filter(Boolean).join(" · ") || "Near your group"}</li>
                 <li><Fi d="M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" />Book by {slot.cutoffLabel}</li>
+                {!!slot.signedUp && !slot.full && <li className="signed"><Fi d="M16 11a4 4 0 1 0-8 0M4 20a8 8 0 0 1 16 0" /><b>{slot.signedUp} signed up</b>&nbsp;so far</li>}
                 <li className="price"><Fi d="M4 9V6h16v3a3 3 0 0 0 0 6v3H4v-3a3 3 0 0 0 0-6zM13 6v12" /><span><b>{rupees(price)}</b> / {copy.per} · {copy.unit}</span></li>
               </ul>
             </div>
