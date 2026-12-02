@@ -51,16 +51,20 @@ export default async function SharedItineraryPage({ params }: { params: Params }
   const dates = it.startDate ? `${fmt(it.startDate)}${it.endDate && fmt(it.endDate) !== fmt(it.startDate) ? ` - ${fmt(it.endDate)}` : ""}` : "";
   return (
     <main className={s.page}>
-      <header className={s.hero} style={it.cover ? { backgroundImage: `url(${it.cover})` } : undefined}>
-        <div className={s.heroShade} />
-        <div className={s.heroInner}>
-          <span className={s.chip}>Shared itinerary · SyncTrip</span>
-          <h1>{it.title || `${it.locationName} itinerary`}</h1>
-          <p className={s.meta}>
-            <span>📍 {it.locationName}</span>
-            <span>🗓 {it.days.length} day{it.days.length > 1 ? "s" : ""}{dates ? ` · ${dates}` : ""}</span>
-            <span>✦ {stops} stops</span>
-          </p>
+      <header className={s.head}>
+        <div className={s.headCard}>
+          <div className={s.headPhoto}>
+            <img src={it.cover || "/itinerary/place.png"} alt="" />
+          </div>
+          <div className={s.headInfo}>
+            <span className={s.chip}>Shared itinerary</span>
+            <h1>{it.title || `${it.locationName} itinerary`}</h1>
+            <ul className={s.facts}>
+              <li><b>{it.locationName}</b></li>
+              <li>{it.days.length} day{it.days.length > 1 ? "s" : ""}{dates ? ` · ${dates}` : ""}</li>
+              <li>{stops} stops</li>
+            </ul>
+          </div>
         </div>
       </header>
 
