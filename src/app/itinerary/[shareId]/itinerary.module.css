@@ -8,9 +8,8 @@
 .headInfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .headInfo h1{margin:0;font-size:clamp(20px,3.6vw,32px);line-height:1.15;font-weight:800;color:var(--text)}
 .chip{align-self:flex-start;padding:4px 10px;border-radius:99px;background:#E3F5FF;color:#0B8DC4;font-weight:800;font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
-.facts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--text2);font-weight:600;font-size:14px}
+.facts{margin:0;color:var(--text2);font-weight:600;font-size:14px;line-height:1.5}
 .facts b{color:var(--text)}
-.facts li+li::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--text3);margin-right:14px;vertical-align:middle}
 .body{max-width:1100px;margin:0 auto;padding:18px 16px 0}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
 .tab,.tabOn{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:9px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--text);font:inherit}
@@ -59,7 +58,6 @@
   .head{padding-top:84px}
   .headCard{gap:12px;padding:10px}
   .headPhoto{width:112px;aspect-ratio:1/1}
-  .facts{font-size:12.5px;gap:4px 10px}
-  .facts li+li::before{margin-right:10px}
+  .facts{font-size:12.5px}
   .promo,.tips{margin-left:16px;margin-right:16px}
 }

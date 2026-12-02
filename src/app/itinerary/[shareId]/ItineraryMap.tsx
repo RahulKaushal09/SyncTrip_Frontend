@@ -77,9 +77,14 @@ export default function ItineraryMap({ days, routes, day, focus }: Props) {
           .addTo(g);
       });
     });
-    if (all.length === 1) m.setView(all[0], 13);
-    else if (all.length > 1) m.fitBounds(L.latLngBounds(all), { padding: [40, 40] });
-    setTimeout(() => m.invalidateSize(), 50); // the box may have just been laid out
+    const fit = () => {
+      m.invalidateSize(); // the box may have just been laid out
+      if (all.length === 1) m.setView(all[0], 13);
+      else if (all.length > 1) m.fitBounds(L.latLngBounds(all), { padding: [40, 40], animate: false });
+    };
+    fit();
+    const t = setTimeout(fit, 250);
+    return () => clearTimeout(t);
   }, [days, routes, day]);
 
   // Tap a stop in the list → fly there.

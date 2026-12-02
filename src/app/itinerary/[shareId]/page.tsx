@@ -59,11 +59,9 @@ export default async function SharedItineraryPage({ params }: { params: Params }
           <div className={s.headInfo}>
             <span className={s.chip}>Shared itinerary</span>
             <h1>{it.title || `${it.locationName} itinerary`}</h1>
-            <ul className={s.facts}>
-              <li><b>{it.locationName}</b></li>
-              <li>{it.days.length} day{it.days.length > 1 ? "s" : ""}{dates ? ` · ${dates}` : ""}</li>
-              <li>{stops} stops</li>
-            </ul>
+            <p className={s.facts}>
+              <b>{it.locationName}</b> · {it.days.length} day{it.days.length > 1 ? "s" : ""}{dates ? ` · ${dates}` : ""} · {stops} stops
+            </p>
           </div>
         </div>
       </header>
