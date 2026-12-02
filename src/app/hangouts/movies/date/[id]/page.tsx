@@ -57,22 +57,28 @@ export default async function MovieDatePage({ params }: { params: Params }) {
     <div className="stl p-movies" id="top">
       <Nav category="movies" cta="Book this show" links={[["#join", "Book"]]} />
       <header className="show-hero">
-        <div className="wrap show-grid">
-          <div className="show-poster">
-            {slot.movie?.image ? <img src={portrait(slot.movie.image, 480, 640)} alt={name} /> : <div className="show-poster-empty">🎬</div>}
-          </div>
-          <div className="show-info">
-            <a className="show-back" href={back}>← All movie nights</a>
-            <span className="chip">Movie night · Chandigarh Tricity</span>
-            <h1>{name}</h1>
-            <div className="show-facts">
-              <div><small>When</small><b>{slot.label}</b></div>
-              <div><small>Where</small><b>{[slot.venueName, slot.area].filter(Boolean).join(" · ") || "A cinema near your group"}</b></div>
-              <div><small>Price</small><b>{rupees(price)} <em>per person, ticket included</em></b></div>
-              <div><small>Book by</small><b>{slot.cutoffLabel}</b></div>
+        <div className="wrap show-wrap">
+          <a className="show-back" href={back}>← All movie nights</a>
+          <div className="show-top">
+            <div className="show-poster">
+              {slot.movie?.image ? <img src={portrait(slot.movie.image, 480, 640)} alt={name} /> : <div className="show-poster-empty">🎬</div>}
             </div>
-            <p className="lead">Come alone or with a friend. We make a group of 4-6, book your seats together and open your group chat the evening before.</p>
-            {slot.full ? <span className="slot-full">This show is full</span> : <a className="sbtn sbtn-primary" href="#join">Book my seat</a>}
+            <div className="show-head">
+              <span className="show-kicker">Movie night · Tricity</span>
+              <h1>{name}</h1>
+              <dl className="show-facts">
+                <div><dt>When</dt><dd>{slot.label}</dd></div>
+                <div><dt>Where</dt><dd>{[slot.venueName, slot.area].filter(Boolean).join(" · ") || "A cinema near your group"}</dd></div>
+                <div><dt>Book by</dt><dd>{slot.cutoffLabel}</dd></div>
+                <div><dt>Price</dt><dd>{rupees(price)} <em>/ person, ticket included</em></dd></div>
+              </dl>
+            </div>
+          </div>
+          <p className="show-desc">Come alone or with a friend. We make a group of 4-6, book your seats together and open your group chat the evening before.</p>
+          <div className="show-actions">
+            {slot.full
+              ? <span className="show-full">This show is full</span>
+              : <a className="sbtn sbtn-primary show-book" href="#join">Book my seat · {rupees(price)}</a>}
             <ShareShow url={movieDateUrl(slot.id)} text={`Want to watch ${name} with me on ${slot.label}?`} />
           </div>
         </div>
