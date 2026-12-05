@@ -124,7 +124,7 @@ export function GuideHero({
 /* ---------------- Happening on SyncTrip ---------------- */
 
 export function HappeningRail({
-  feed, cityName, title, sub, emptyTitle, track,
+  feed, cityName, title, sub, emptyTitle, track, hostedOnly = false,
 }: {
   /** Store-link attribution for the empty-state CTA. */
   track: StoreTrack;
@@ -133,6 +133,7 @@ export function HappeningRail({
   title: string;
   sub: string;
   emptyTitle: string;
+  hostedOnly?: boolean;
 }) {
   const items = [
     ...feed.events.map((e) => ({ kind: "event" as const, at: e.startsAt, e })),
@@ -146,9 +147,11 @@ export function HappeningRail({
           <h2 id="happening-title" className={styles.h2}>{title}</h2>
           <p className={styles.sub}>{sub}</p>
         </div>
-        <Link href={ROUTES.PLANS} className={styles.btnOutline}>
-          All plans in {cityName} <ArrowRight size={15} aria-hidden />
-        </Link>
+        {!hostedOnly && (
+          <Link href={ROUTES.PLANS} className={styles.btnOutline}>
+            All plans in {cityName} <ArrowRight size={15} aria-hidden />
+          </Link>
+        )}
       </div>
 
       {items.length === 0 ? (
@@ -156,10 +159,12 @@ export function HappeningRail({
           <span className={styles.emptyIcon}><Users size={22} aria-hidden /></span>
           <div>
             <h3>{emptyTitle}</h3>
-            <p>Be the first: post a plan on SyncTrip and people in {cityName} who want the same thing will join.</p>
+            <p>{hostedOnly
+              ? "Follow SyncTrip Chandigarh Club in the app to catch the next date."
+              : `Post a plan on SyncTrip and people in ${cityName} who want the same thing can join.`}</p>
           </div>
           <a className={styles.btnPrimary} href={playStoreUrl({ ...track, content: "rail_empty" })} target="_blank" rel="noopener noreferrer">
-            Start a plan <ArrowRight size={16} aria-hidden />
+            {hostedOnly ? "Get the SyncTrip app" : "Start a plan"} <ArrowRight size={16} aria-hidden />
           </a>
         </div>
       ) : (
@@ -259,12 +264,14 @@ export function GuideFaqList({ faqs, title }: { faqs: GuideFaq[]; title: string 
 
 /* ---------------- App CTA ---------------- */
 
-export function AppCtaBand({ cityName, track }: { cityName: string; track: StoreTrack }) {
+export function AppCtaBand({ cityName, track, community = false }: { cityName: string; track: StoreTrack; community?: boolean }) {
   return (
-    <aside className={styles.ctaBand}>
+    <aside id={community ? "get-app" : undefined} className={styles.ctaBand}>
       <div>
-        <h2 style={{ color: "white" }}>Don&apos;t wait for your group chat to agree.</h2>
-        <p>Post what you want to do in {cityName} and people who are free will join. Free on Android and iOS.{" "}
+        <h2 style={{ color: "white" }}>{community ? "Find your next meetup in the SyncTrip app" : "Don’t wait for your group chat to agree."}</h2>
+        <p>{community
+          ? "Follow SyncTrip Chandigarh Club and see upcoming board games, movies and café tables."
+          : `Post what you want to do in ${cityName} and people who are free will join. Free on Android and iOS.`}{" "}
           <Link href="/friendship-app" style={{ color: "#fff", textDecoration: "underline" }}>How SyncTrip works</Link>
         </p>
       </div>

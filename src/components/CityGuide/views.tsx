@@ -63,6 +63,13 @@ function CompareTable({ compare, venues }: { compare: NonNullable<ActivityGuide[
   );
 }
 
+const chandigarhBookingGuides = new Set(["gaming-board-games", "events-this-weekend", "fun-activities", "cafes-to-meet-people"]);
+
+const upcomingClubEvents = (feed: GuideFeed) => {
+  const now = Date.now();
+  return feed.events.filter((event) => Date.parse(event.startsAt) > now);
+};
+
 /* ======================= /city/<city>/<activity> ======================= */
 
 export function ActivityGuideView({
@@ -77,7 +84,14 @@ export function ActivityGuideView({
   const related = guide.related
     .map((s) => city.activities.find((a) => a.slug === s))
     .filter((a): a is ActivityGuide => !!a);
-  const upcoming = feed.events.length + feed.plans.length;
+  const bookingGuide = city.citySlug === "chandigarh" && chandigarhBookingGuides.has(guide.slug);
+  const boardGames = bookingGuide && guide.slug === "gaming-board-games";
+  const cafeGuide = bookingGuide && guide.slug === "cafes-to-meet-people";
+  const visibleFeed = bookingGuide
+    ? { events: upcomingClubEvents(feed), plans: boardGames ? [] : feed.plans }
+    : feed;
+  const nextBookable = visibleFeed.events.find((event) => !event.soldOut && event.seatsLeft > 0);
+  const upcoming = visibleFeed.events.length + visibleFeed.plans.length;
   const track = { campaign: `city_guide_${city.citySlug}`, term: `${city.citySlug}/${guide.slug}` };
 
   return (
@@ -99,10 +113,27 @@ export function ActivityGuideView({
         ]}
         actions={
           <>
-            <a href="#places" className={styles.btnPrimary}>
-              See places <ArrowRight size={16} aria-hidden />
-            </a>
-            <a href="#happening" className={styles.btnGhost}>What&apos;s on this week</a>
+            {bookingGuide ? (
+              <>
+                {nextBookable && !cafeGuide ? (
+                  <Link href={nextBookable.url} className={styles.btnPrimary}>
+                    {boardGames ? "Book the next game" : "Book the next club event"} <ArrowRight size={16} aria-hidden />
+                  </Link>
+                ) : (
+                  <a href={cafeGuide ? "https://hangouts.synctrip.in/" : "#happening"} className={styles.btnPrimary}>
+                    {cafeGuide ? "See upcoming Café Tables" : "See upcoming events"} <ArrowRight size={16} aria-hidden />
+                  </a>
+                )}
+                <a href="#get-app" className={styles.btnGhost}>Get the SyncTrip app</a>
+              </>
+            ) : (
+              <>
+                <a href="#places" className={styles.btnPrimary}>
+                  See places <ArrowRight size={16} aria-hidden />
+                </a>
+                <a href="#happening" className={styles.btnGhost}>What&apos;s on this week</a>
+              </>
+            )}
           </>
         }
       />
@@ -112,10 +143,13 @@ export function ActivityGuideView({
 
         <HappeningRail
           track={track}
-          feed={feed}
+          feed={visibleFeed}
           cityName={city.cityName}
-          title={`Happening on SyncTrip in ${city.cityName}`}
-          sub="Club events and open plans you can join. Many people come alone, so you won't be the only new face."
+          title={boardGames ? "Upcoming board-game meetups" : `Happening on SyncTrip in ${city.cityName}`}
+          sub={boardGames
+            ? "Come solo or bring a friend. Check each date for the game, venue, and price."
+            : "Club events and open plans you can join. Many people come alone, so you won't be the only new face."}
+          hostedOnly={boardGames}
           emptyTitle={`No ${guide.navLabel.toLowerCase()} plans posted for the next few weeks yet`}
         />
 
@@ -172,7 +206,7 @@ export function ActivityGuideView({
           </div>
         </section>
 
-        <AppCtaBand cityName={city.cityName} track={track} />
+        <AppCtaBand cityName={city.cityName} track={track} community={bookingGuide} />
       </div>
     </div>
   );
@@ -184,7 +218,19 @@ export function CityGuideHubView({ city, venues, feed }: { city: CityGuide; venu
   const counts = new Map(city.activities.map((a) => [a.slug, venuesForGuide(venues, a).length]));
   const track = { campaign: `city_guide_${city.citySlug}`, term: city.citySlug };
   const areaCounts = new Map<string, number>();
+  const isTricity = city.citySlug === "chandigarh";
+  const visibleFeed = isTricity ? { ...feed, events: upcomingClubEvents(feed) } : feed;
   venues.forEach((v) => areaCounts.set(v.area, (areaCounts.get(v.area) || 0) + 1));
+  const happening = (
+    <HappeningRail
+      track={track}
+      feed={visibleFeed}
+      cityName={city.cityName}
+      title={`This week with SyncTrip in ${city.cityName}`}
+      sub="Board-game nights, runs, sports and outings people are organising right now. Join one, or post your own."
+      emptyTitle="Nothing posted for the next few weeks yet"
+    />
+  );
 
   return (
     <div className={styles.page}>
@@ -200,15 +246,39 @@ export function CityGuideHubView({ city, venues, feed }: { city: CityGuide; venu
         ]}
         actions={
           <>
-            <a href="#guides" className={styles.btnPrimary}>
-              Find something to do <ArrowRight size={16} aria-hidden />
+            <a href={isTricity ? "#happening" : "#guides"} className={styles.btnPrimary}>
+              {isTricity ? "See upcoming events" : "Find something to do"} <ArrowRight size={16} aria-hidden />
             </a>
-            <a href="#happening" className={styles.btnGhost}>What&apos;s on this week</a>
+            <a href={isTricity ? "#get-app" : "#happening"} className={styles.btnGhost}>
+              {isTricity ? "Get the SyncTrip app" : "What's on this week"}
+            </a>
           </>
         }
       />
 
       <div className={styles.body}>
+        {isTricity && (
+          <section className={styles.section} aria-labelledby="tricity-title">
+            <div className={styles.sectionHead}>
+              <h2 id="tricity-title" className={styles.h2}>Join a plan in Tri-City</h2>
+            </div>
+            <div className={styles.linkGrid}>
+              <Link href="/city/chandigarh/gaming-board-games" className={styles.linkCard}>
+                <span className={styles.linkTop}>Board-game meetups <ArrowRight size={16} aria-hidden /></span>
+                <span className={styles.linkNote}>Find the next Blood on the Clocktower or board-game session.</span>
+              </Link>
+              <a href="https://movies.synctrip.in/" className={styles.linkCard}>
+                <span className={styles.linkTop}>Movie Tables <ArrowRight size={16} aria-hidden /></span>
+                <span className={styles.linkNote}>Pick a showtime. Your host meets the group with the tickets.</span>
+              </a>
+              <a href="https://hangouts.synctrip.in/" className={styles.linkCard}>
+                <span className={styles.linkTop}>Café Tables <ArrowRight size={16} aria-hidden /></span>
+                <span className={styles.linkNote}>Book one seat and meet a small group at a café.</span>
+              </a>
+            </div>
+          </section>
+        )}
+        {isTricity && happening}
         <section id="guides" className={styles.section} aria-labelledby="guides-title">
           <div className={styles.sectionHead}>
             <div>
@@ -234,14 +304,7 @@ export function CityGuideHubView({ city, venues, feed }: { city: CityGuide; venu
           </div>
         </section>
 
-        <HappeningRail
-          track={track}
-          feed={feed}
-          cityName={city.cityName}
-          title={`This week with SyncTrip in ${city.cityName}`}
-          sub="Board-game nights, runs, sports and outings people are organising right now. Join one, or post your own."
-          emptyTitle="Nothing posted for the next few weeks yet"
-        />
+        {!isTricity && happening}
 
         <section className={styles.section} aria-labelledby="areas-title">
           <div className={styles.sectionHead}>
@@ -288,7 +351,7 @@ export function CityGuideHubView({ city, venues, feed }: { city: CityGuide; venu
 
         <GuideFaqList faqs={city.faqs} title={`Things to do in ${city.cityName}: FAQs`} />
 
-        <AppCtaBand cityName={city.cityName} track={track} />
+        <AppCtaBand cityName={city.cityName} track={track} community={isTricity} />
       </div>
     </div>
   );
