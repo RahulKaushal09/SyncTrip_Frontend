@@ -5,6 +5,7 @@ import { APP_LINKS } from "@/constants/config";
 import { CITY_GUIDES } from "@/data/cityGuides";
 import { getCityFeed, type GuideFeed } from "@/lib/cityGuideApi";
 import { appStoreUrl, playStoreUrl } from "@/lib/storeLinks";
+import AppBar from "@/components/CityGuide/AppBar";
 import { AppCtaBand, GuideFaqList, GuideHero, GuideIcon, HappeningRail } from "@/components/CityGuide/parts";
 import styles from "@/components/CityGuide/CityGuide.module.css";
 
@@ -21,9 +22,9 @@ export const revalidate = 1800;
 const TRACK = { campaign: "friendship_app", term: "friendship-app" };
 
 const URL = "https://synctrip.in/friendship-app";
-const TITLE = "Friendship App to Make Real Friends Offline";
+const TITLE = "Free Friendship App in India: Make Friends Offline";
 const DESCRIPTION =
-  "SyncTrip is a free friendship app for making real friends offline, not dating. Join board-game nights, sports, outings and trips with people near you.";
+  "Download SyncTrip, a free friendship app for making friends offline, not dating. Join board-game nights, sports, outings and trips with people near you.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -59,10 +60,19 @@ const DIFFERENCES = [
   { icon: <MessageCircle size={20} aria-hidden />, title: "Group chat before you go", text: "Every plan has a group chat, so you know who's coming and what the plan is before you leave home." },
 ];
 
+/** Kept to what each app is for: no prices or ratings, which go out of date. */
+const APPS = [
+  { name: "SyncTrip", how: "Join or post a plan with a place and time, then chat as a group and meet there", goodFor: "Friends through games, sports, outings and trips in your city" },
+  { name: "Bumble BFF", how: "Browse profiles and match with people looking for friends", goodFor: "Getting to know someone in chat first" },
+  { name: "Timeleft", how: "Sit down to dinner with a small group of strangers", goodFor: "One planned dinner, with the group chosen for you" },
+  { name: "Meetup", how: "Join interest groups and go to the events they host", goodFor: "Larger groups around one topic, such as tech or hiking" },
+];
+
 const FAQS = [
   { question: "What is the best friendship app in India?", answer: "It depends on what you want. If you want to make real friends you actually meet (for games, sports, outings or trips) rather than chat online, SyncTrip is built for that: you join activities with people near you in cities like Gurgaon, Delhi and Chandigarh." },
   { question: "Is SyncTrip a dating app?", answer: "No. SyncTrip is for friendships and plans: board-game nights, sports, cafés, nights out, rides and trips. You join a plan because of the activity, in a group." },
   { question: "Is SyncTrip free?", answer: "Yes. Downloading SyncTrip and joining or creating plans is free. Some club events, like hosted board-game nights, have a ticket price shown on the event." },
+  { question: "How do I download the SyncTrip friendship app?", answer: "SyncTrip is on Google Play for Android and the App Store for iPhone. Tap the button for your phone on this page, install it, sign up, and you can look through plans near you straight away. The download is free." },
   { question: "How do I make friends in a new city?", answer: "Do things with people regularly: a weekly game night, a sports group, a running club. On SyncTrip you can join those plans from day one, even if you don't know anyone yet. Many people come alone." },
   { question: "Is it safe to meet people from a friendship app?", answer: "Meet in public venues, keep coordination in the plan chat, tell a friend where you're going and arrange your own ride. On SyncTrip you can see who has joined a plan before you go and report anything that doesn't feel right." },
   { question: "Is SyncTrip a good Bumble BFF alternative?", answer: "If you'd rather meet people through activities than one-on-one chats, yes. SyncTrip is built around group plans (games, sports, outings and trips), so you meet several people at once at a real venue." },
@@ -121,11 +131,11 @@ export default async function FriendshipAppPage() {
         <GuideHero
           crumbs={[{ label: "Home", href: "/" }, { label: "Friendship app" }]}
           kicker="Free on Android & iOS"
-          title="The friendship app for making real friends offline"
+          title="The free friendship app for making friends offline"
           intro={[
-            "SyncTrip is a free friendship app, but not the kind where you chat with strangers forever. You join real plans with people near you (board-game nights, badminton and pickleball, café meetups, nights out, rides and weekend trips) and meet them there.",
-            "Not dating. No awkward one-on-ones. Just something to do and people to do it with.",
+            "Join plans with people near you: board-game nights, badminton, café meetups, rides and weekend trips. Not dating, and not endless chatting.",
           ]}
+          actionsFirst
           tone="brand"
           sideImage={{
             src: "/city-guides/friendship-game-night.jpg",
@@ -213,10 +223,32 @@ export default async function FriendshipAppPage() {
             </section>
           ))}
 
+          <section className={styles.section} aria-labelledby="compare-title">
+            <div className={styles.sectionHead}>
+              <div>
+                <h2 id="compare-title" className={styles.h2}>Which friendship app should you download?</h2>
+                <p className={styles.sub}>They do different things. Pick by how you like to meet people.</p>
+              </div>
+            </div>
+            <div className={styles.compareWrap}>
+              <table className={styles.compare}>
+                <thead>
+                  <tr><th scope="col">App</th><th scope="col">How you meet</th><th scope="col">Good if you want</th></tr>
+                </thead>
+                <tbody>
+                  {APPS.map((a) => (
+                    <tr key={a.name}><th scope="row">{a.name}</th><td data-label="How you meet">{a.how}</td><td data-label="Good if you want">{a.goodFor}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <GuideFaqList faqs={FAQS} title="Friendship app FAQs" />
 
           <AppCtaBand cityName="your city" track={TRACK} />
         </div>
+        <AppBar track={TRACK} text="Free friendship app, not dating" />
       </div>
     </>
   );

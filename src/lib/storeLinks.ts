@@ -11,7 +11,9 @@ import { APP_LINKS } from "@/constants/config";
  *
  * iOS: Apple never hands UTM tags to the app. App Store Connect reports installs
  * per campaign token (`ct`) once a provider token (`pt`) is set, in aggregate
- * only. Set NEXT_PUBLIC_APPLE_PROVIDER_TOKEN to enable it.
+ * only. Set NEXT_PUBLIC_APPLE_PROVIDER_TOKEN to enable it. Separately, our own tags
+ * ride in the link's #fragment (Apple ignores it): lib/storeAttribution.ts reads them on
+ * tap and hands them to the app, so iPhone installs keep their page and button too.
  *
  * Only page identifiers go into these URLs, never anything about the visitor.
  */
@@ -27,22 +29,25 @@ export type StoreTrack = {
 const clean = (v: string, max: number) =>
   v.toLowerCase().replace(/^\/+|\/+$/g, "").replace(/[^a-z0-9/_-]+/g, "_").slice(0, max);
 
-export function playStoreUrl(track: StoreTrack): string {
-  const referrer = new URLSearchParams({
+const tagsFor = (track: StoreTrack) =>
+  new URLSearchParams({
     utm_source: "synctrip.in",
     utm_medium: "website",
     utm_campaign: clean(track.campaign, 60),
     ...(track.term ? { utm_term: clean(track.term, 80) || "home" } : {}),
     ...(track.content ? { utm_content: clean(track.content, 40) } : {}),
   }).toString();
-  return `${APP_LINKS.PLAY_STORE}&referrer=${encodeURIComponent(referrer)}`;
+
+export function playStoreUrl(track: StoreTrack): string {
+  return `${APP_LINKS.PLAY_STORE}&referrer=${encodeURIComponent(tagsFor(track))}`;
 }
 
 const APPLE_PT = process.env.NEXT_PUBLIC_APPLE_PROVIDER_TOKEN;
 
 export function appStoreUrl(track: StoreTrack): string {
-  if (!APPLE_PT) return APP_LINKS.APP_STORE;
+  const tags = `#${tagsFor(track)}`;
+  if (!APPLE_PT) return `${APP_LINKS.APP_STORE}${tags}`;
   // Apple's campaign token is limited to 40 characters.
   const ct = clean(`${track.campaign}${track.term ? `-${track.term}` : ""}`, 40);
-  return `${APP_LINKS.APP_STORE}?pt=${encodeURIComponent(APPLE_PT)}&ct=${encodeURIComponent(ct)}&mt=8`;
+  return `${APP_LINKS.APP_STORE}?pt=${encodeURIComponent(APPLE_PT)}&ct=${encodeURIComponent(ct)}&mt=8${tags}`;
 }

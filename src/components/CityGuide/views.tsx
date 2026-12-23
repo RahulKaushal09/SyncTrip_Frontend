@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, Compass, MapPin, Store } from "lucide-react";
 import type { ActivityGuide, CityGuide } from "@/data/cityGuides";
 import { venuesForGuide, type GuideFeed, type GuideVenue } from "@/lib/cityGuideApi";
+import AppBar from "./AppBar";
 import { AppCtaBand, GuideFaqList, GuideHero, GuideIcon, HappeningRail } from "./parts";
 import VenueExplorer from "./VenueExplorer";
 import styles from "./CityGuide.module.css";
@@ -208,6 +209,7 @@ export function ActivityGuideView({
 
         <AppCtaBand cityName={city.cityName} track={track} community={bookingGuide} />
       </div>
+      <AppBar track={track} text={`Find people to go with in ${city.cityName}`} />
     </div>
   );
 }
@@ -353,6 +355,7 @@ export function CityGuideHubView({ city, venues, feed }: { city: CityGuide; venu
 
         <AppCtaBand cityName={city.cityName} track={track} community={isTricity} />
       </div>
+      <AppBar track={track} text={`Find people to go with in ${city.cityName}`} />
     </div>
   );
 }

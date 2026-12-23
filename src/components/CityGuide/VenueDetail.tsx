@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BadgeCheck, Clock, IndianRupee, MapPin, Sparkles, Users } from "lucide-react";
 import type { ActivityGuide, CityGuide } from "@/data/cityGuides";
 import type { GuideFeed, GuideVenue } from "@/lib/cityGuideApi";
+import AppBar from "./AppBar";
 import { AppCtaBand, GuideHero, GuideIcon, HappeningRail } from "./parts";
 import VenueActions from "./VenueActions";
 import styles from "./CityGuide.module.css";
@@ -173,6 +174,7 @@ export default function VenueDetail({
 
         <AppCtaBand cityName={city.cityName} track={track} />
       </div>
+      <AppBar track={track} text={`Find people to go with in ${city.cityName}`} />
     </div>
   );
 }

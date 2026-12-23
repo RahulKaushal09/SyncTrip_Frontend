@@ -28,7 +28,7 @@ export type HeroSideImage = {
 };
 
 export function GuideHero({
-  crumbs, kicker, title, intro, image, actions, stats, sideImage, tone,
+  crumbs, kicker, title, intro, image, actions, stats, sideImage, tone, actionsFirst = false,
 }: {
   crumbs: { label: string; href?: string }[];
   kicker: string;
@@ -41,7 +41,10 @@ export function GuideHero({
   sideImage?: HeroSideImage;
   /** "brand": richer blue→pink background for non-photo heroes. */
   tone?: "brand";
+  /** Buttons straight after the intro, above the stat chips, so phones show them without scrolling. */
+  actionsFirst?: boolean;
 }) {
+  const actionRow = actions && <div className={styles.heroActions}>{actions}</div>;
   const copy = (
     <>
       <nav aria-label="Breadcrumb" className={styles.crumbs}>
@@ -62,6 +65,7 @@ export function GuideHero({
           {p}
         </p>
       ))}
+      {actionsFirst && actionRow}
       {stats && stats.length > 0 && (
         <div className={styles.heroStats}>
           {stats.map((s) => (
@@ -72,7 +76,7 @@ export function GuideHero({
           ))}
         </div>
       )}
-      {actions && <div className={styles.heroActions}>{actions}</div>}
+      {!actionsFirst && actionRow}
     </>
   );
 

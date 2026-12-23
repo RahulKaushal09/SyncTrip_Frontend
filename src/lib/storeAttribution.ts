@@ -37,11 +37,48 @@ const toQuery = (u: Utm) => {
   return q;
 };
 
-/** The button's own tags, read back from a store URL (Play `referrer`, App Store `ct`). */
+const SEARCH_HOSTS: [RegExp, string][] = [
+  [/(^|\.)google\./, "google"], [/(^|\.)bing\.com$/, "bing"], [/(^|\.)duckduckgo\.com$/, "duckduckgo"],
+  [/(^|\.)(chatgpt|openai)\.com$/, "chatgpt"], [/(^|\.)perplexity\.ai$/, "perplexity"],
+  [/(^|\.)instagram\.com$/, "instagram"], [/(^|\.)facebook\.com$/, "facebook"], [/(^|\.)reddit\.com$/, "reddit"],
+];
+
+/**
+ * Where this visit began, as "<first page>~<came from>", e.g. "city/noida/treks-day-trips~google".
+ * Added to the button's utm_content, so someone who lands on a guide from Google and installs
+ * from the navbar is still credited to that guide. Only our own public page paths and the name
+ * of the referring site are used: pages whose address holds an id or code keep just their section.
+ */
+function visitStart(): string | null {
+  try {
+    const a = getWebAttribution();
+    if (!a.landingUrl) return null;
+    const path = new URL(a.landingUrl).pathname.replace(/^\/+|\/+$/g, "").toLowerCase();
+    const named = /^(city|places|location|blogs|games)(\/|$)/.test(path);
+    const page = (named ? path : path.split("/")[0]).replace(/[^a-z0-9/_-]+/g, "_").slice(0, 60) || "home";
+    let from = "direct";
+    if (a.referrer) {
+      const host = new URL(a.referrer).hostname;
+      from = /(^|\.)synctrip\.in$/.test(host) ? "synctrip" : SEARCH_HOSTS.find(([re]) => re.test(host))?.[1] || "other_site";
+    }
+    return `${page}~${from}`;
+  } catch {
+    return null;
+  }
+}
+
+/** The button's own tags plus where the visit began (split: a second tap sees an already tagged link). */
 function buttonUtm(href: string): Utm {
+  const tags = buttonTags(href);
+  const start = visitStart();
+  return start ? { ...tags, utm_content: `${(tags.utm_content || "button").split("~")[0]}~${start}` } : tags;
+}
+
+/** The button's own tags, read back from a store URL (Play `referrer`, App Store #fragment or `ct`). */
+function buttonTags(href: string): Utm {
   try {
     const url = new URL(href);
-    const ref = url.searchParams.get("referrer");
+    const ref = url.searchParams.get("referrer") || (url.hash.includes("utm_source=") ? url.hash.slice(1) : null);
     if (ref) {
       const r = new URLSearchParams(ref);
       if (r.get("utm_source")) return { utm_source: r.get("utm_source")!, utm_medium: r.get("utm_medium") || undefined, utm_campaign: r.get("utm_campaign") || undefined, utm_content: r.get("utm_content") || undefined, utm_term: r.get("utm_term") || undefined };
