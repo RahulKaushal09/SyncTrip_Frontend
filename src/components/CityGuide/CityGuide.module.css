@@ -1440,11 +1440,6 @@
   object-fit: cover;
   border-radius: 14px;
 }
-.photoNote {
-  margin: 0.6rem 0 0;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
 
 /* Box art (games): show the whole box on a white card at its own shape, never crop it. */
 .heroFigureProduct img {

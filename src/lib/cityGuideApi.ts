@@ -14,7 +14,7 @@ export type GuideVenue = {
   priceNote: string;
   hours: string;
   bestFor: string[];
-  photos: { src: string; alt: string; credit: string }[];
+  photos: { src: string; alt: string }[];
   syncTripHosted: boolean;
   featured: boolean;
   mapsUrl: string | null;
@@ -83,7 +83,9 @@ export async function getCityVenues(citySlug: string): Promise<GuideVenue[]> {
     });
     if (!res.ok) throw new Error(`city-guide venues ${res.status}`);
     const data = await res.json();
-    return Array.isArray(data?.venues) ? data.venues : [];
+    const venues: GuideVenue[] = Array.isArray(data?.venues) ? data.venues : [];
+    // Only what the pages show: the API also sends a photo credit, which we don't display.
+    return venues.map((v) => ({ ...v, photos: (v.photos || []).map(({ src, alt }) => ({ src, alt })) }));
   } catch (err) {
     if (isBuild) return [];
     throw err;

@@ -112,7 +112,8 @@ export function GuideHero({
       ) : (
         <div className={styles.heroInner}>{copy}</div>
       )}
-      {image?.credit && (
+      {/* Shown only where the photo's licence requires naming the author (CC BY, CC BY-SA). */}
+      {image?.credit?.license.startsWith("CC BY") && (
         <span className={styles.photoCredit}>
           Photo:{" "}
           <a href={image.credit.url} target="_blank" rel="noopener noreferrer nofollow">

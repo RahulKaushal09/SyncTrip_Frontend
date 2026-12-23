@@ -89,7 +89,6 @@ export default function VenueDetail({
                     <img key={p.src} src={p.src} alt={p.alt || venue.name} loading="lazy" />
                   ))}
                 </div>
-                {venue.photos.some((p) => p.credit) && <p className={styles.photoNote}>Photos: {[...new Set(venue.photos.map((p) => p.credit).filter(Boolean))].join(", ")}</p>}
               </section>
             )}
 
