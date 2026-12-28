@@ -196,7 +196,8 @@ function toPublicClubEvent(raw: Raw | null | undefined): ClubEvent | null {
     refundPolicyLines: strList(raw.refundPolicyLines),
     passes: Array.isArray(raw.passes) && raw.passes.length
       ? raw.passes
-        .filter((p: Raw) => typeof p?.id === "string" && typeof p?.name === "string")
+        // "unavailable" = switched off by the organiser: not shown on the website.
+        .filter((p: Raw) => typeof p?.id === "string" && typeof p?.name === "string" && p.state !== "unavailable")
         .map((p: Raw) => ({
           id: p.id as string,
           name: p.name as string,

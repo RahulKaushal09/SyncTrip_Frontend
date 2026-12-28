@@ -148,8 +148,8 @@ export default async function ReferralInvitePage({
                 </h1>
                 <p className="r1 text-neutral-1 leading-relaxed">
                   You&apos;ll both get{" "}
-                  <span className="font-semibold text-secondary-1">₹50</span> on your
-                  first paid plan.
+                  <span className="font-semibold text-secondary-1">₹50</span> when you
+                  complete your profile.
                 </p>
               </div>
 
