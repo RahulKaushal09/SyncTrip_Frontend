@@ -174,6 +174,7 @@ export interface Location {
     title: string;
     description?: string;
     best_time?: string;
+    ideal_duration?: string;
     href?: string;
     objective?: string;
     rating?: string;
