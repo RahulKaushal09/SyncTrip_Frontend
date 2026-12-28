@@ -108,6 +108,8 @@ export async function book(eventId: string, body: {
   items?: PassCartItem[];
   answers?: PassAnswer[];
   attendeeNames?: string[];
+  /** "Book for someone else" (see GiftBuyPage). */
+  gift?: { recipientName: string; message?: string };
 }): Promise<BookResult> {
   try {
     const r = await http.post<BookResult>(`/web-checkout/club-events/${encodeURIComponent(eventId)}/book`, body);
@@ -125,6 +127,64 @@ export async function verifyPayment(eventId: string, token: string, resp: {
       headers: { Authorization: `Bearer ${token}` },
     });
     return r.data;
+  } catch (e) {
+    throw toError(e);
+  }
+}
+
+// ── Gift a ticket ───────────────────────────────────────────────────────────
+
+export type GiftLink = { token: string; recipientName: string; status: "open" | "claimed" };
+
+export type GiftView = {
+  state: "open" | "claimed" | "cancelled" | "ended";
+  fromName: string | null;
+  recipientName: string | null;
+  message: string | null;
+  event: {
+    id: string; title: string; startsAt: string; endsAt: string | null;
+    imageUrl: string | null; venueName: string | null; locality: string | null;
+  };
+};
+
+export type GiftTicket = { status: "claimed"; bookingCode: string; eventId: string; name: string | null };
+
+/** Which of an event's passes can be bought for someone else (none = gifting is off). */
+export async function getGiftPasses(eventId: string): Promise<string[]> {
+  try {
+    const r = await http.get<{ available: boolean; passIds: string[] }>(`/web-checkout/club-events/${encodeURIComponent(eventId)}/gift`);
+    return r.data.available ? r.data.passIds : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The buyer's links: with the checkout token right after paying, or by OTP later. */
+export async function getGiftLinks(eventId: string, auth: { token: string } | { phone: string; otp: string }): Promise<GiftLink[]> {
+  try {
+    const byToken = "token" in auth;
+    const r = await http.post<{ gifts: GiftLink[] }>(
+      `/web-checkout/club-events/${encodeURIComponent(eventId)}/gift-links`,
+      byToken ? {} : auth,
+      byToken ? { headers: { Authorization: `Bearer ${auth.token}` } } : undefined,
+    );
+    return r.data.gifts;
+  } catch (e) {
+    throw toError(e);
+  }
+}
+
+export async function getGift(token: string): Promise<GiftView> {
+  try {
+    return (await http.get<GiftView>(`/web-checkout/gifts/${encodeURIComponent(token)}`)).data;
+  } catch (e) {
+    throw toError(e);
+  }
+}
+
+export async function claimGift(token: string, body: { phone: string; otp: string; name: string; gender: string }): Promise<GiftTicket> {
+  try {
+    return (await http.post<GiftTicket>(`/web-checkout/gifts/${encodeURIComponent(token)}/claim`, body)).data;
   } catch (e) {
     throw toError(e);
   }

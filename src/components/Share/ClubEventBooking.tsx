@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ClubEvent } from "@/types";
 import { APP_LINKS } from "@/constants/config";
 import { appOpenUrl } from "@/utils/appDeepLink";
+import { getGiftPasses } from "@/utils/clubCheckout.api";
 import { captureWebAttribution } from "@/utils/webAttribution";
 import { trackViewContent } from "@/utils/adTracking";
 import { useClubPixel } from "@/hooks/useClubPixel";
@@ -38,6 +40,9 @@ export default function ClubEventBooking({ event }: { event: ClubEvent }) {
   const isCancelled = event.status === "cancelled";
   const startMs = new Date(event.startsAt).getTime();
   const [started, setStarted] = useState(false);
+  // Off unless the server lists this event for gifting.
+  const [giftable, setGiftable] = useState(false);
+  useEffect(() => { getGiftPasses(event.id).then((ids) => setGiftable(ids.length > 0)); }, [event.id]);
   const soldOut = event.status === "sold_out" || ((event.capacity ?? 0) > 0 && (event.seatsLeft ?? 0) <= 0);
   const bookable = !isCancelled && !started && !soldOut && (event.status === "published");
   const closedLabel = isCancelled ? "Event cancelled" : started ? "Booking closed" : event.status !== "published" && !soldOut ? "Not open for booking" : null;
@@ -78,6 +83,12 @@ export default function ClubEventBooking({ event }: { event: ClubEvent }) {
         appHref={appHref}
         onBook={openBooking}
       />
+
+      {bookable && giftable && (
+        <Link href={`/gift/event/${event.id}`} style={{ display: "block", textAlign: "center", padding: "0.9rem", fontWeight: 700, color: "var(--primary-hover, #007eb2)" }}>
+          Buying for someone else? Gift a ticket
+        </Link>
+      )}
 
       {bookable && (
         <div className={styles.mobileBar}>

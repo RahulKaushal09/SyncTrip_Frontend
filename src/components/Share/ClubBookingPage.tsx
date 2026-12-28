@@ -45,13 +45,13 @@ type Phase = "form" | "otp" | "paying" | "done" | "blocked";
  * (A payment that still lands late: the server re-takes the seats when it can
  * and only refunds when they're gone.)
  */
-function checkoutTimeout(holdExpiresAt?: string | null): number | undefined {
+export function checkoutTimeout(holdExpiresAt?: string | null): number | undefined {
   if (!holdExpiresAt) return undefined;
   const left = Math.floor((new Date(holdExpiresAt).getTime() - Date.now()) / 1000) - 15;
   return Number.isFinite(left) ? Math.max(60, left) : undefined;
 }
 
-function loadRazorpay(): Promise<boolean> {
+export function loadRazorpay(): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   if (window.Razorpay) return Promise.resolve(true);
   return new Promise((resolve) => {
@@ -685,7 +685,7 @@ function Linkified({ text }: { text: string }) {
   );
 }
 
-function Backdrop({ hero }: { hero: string | null }) {
+export function Backdrop({ hero }: { hero: string | null }) {
   return (
     <div className={s.backdrop} aria-hidden="true">
       {hero && (
