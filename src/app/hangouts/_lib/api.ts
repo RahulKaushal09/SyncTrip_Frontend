@@ -4,6 +4,8 @@
  * and cached for 10 minutes. A failed call returns an empty list; pages render
  * their own empty state instead of erroring.
  */
+import { withBuyablePrices } from "@/lib/buyablePrice";
+
 const BASE = process.env.NEXT_PUBLIC_BACKEND_BASE_URL || "https://synctrip.in/api";
 
 /** Movies, hangouts and sports are open in Chandigarh Tricity only for now. */
@@ -99,7 +101,10 @@ export async function getClubEvents(limit = 60, cityId?: string): Promise<ClubEv
   const q = new URLSearchParams({ limit: String(limit) });
   if (cityId) q.set("cityId", cityId);
   const data = await get<{ events?: ClubEvent[] }>(`/club-events/feed?${q}`);
-  return (data?.events || []).sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
+  const events = (data?.events || []).sort((a, b) => +new Date(a.startsAt) - +new Date(b.startsAt));
+  const priced = await withBuyablePrices(events.filter((e) => e.hasPasses).map((e) => ({ id: e.id, price: e.ticketPrice ?? null })));
+  const now = new Map(priced.map((p) => [p.id, p.price]));
+  return events.map((e) => ({ ...e, ticketPrice: now.get(e.id) ?? e.ticketPrice }));
 }
 
 /** GET /clubs/discovery/clubs - the public club directory. */

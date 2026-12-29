@@ -1,3 +1,4 @@
+import { withBuyablePrices } from "@/lib/buyablePrice";
 import { cache } from "react";
 import { Club, ClubEvent, ClubMedia, MegaEvent } from "@/types";
 import apiClient from "./apiClient";
@@ -391,7 +392,7 @@ const getClubUpcomingCards = cache(async (clubId: string, limit = 7): Promise<Ev
 /** GET /club-events/feed - every upcoming public club event, soonest first. */
 const getUpcomingEventCards = cache(async (limit = 50): Promise<EventCard[]> => {
   const data = await getJson<{ events: Raw[] }>(`/club-events/feed?limit=${limit}`);
-  return toCards(data?.events).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  return withBuyablePrices(toCards(data?.events).sort((a, b) => a.startsAt.localeCompare(b.startsAt)));
 });
 
 export type ClubCard = {

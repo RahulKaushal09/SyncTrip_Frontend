@@ -29,7 +29,7 @@ export default async function EventsPage() {
   const events = activeIds.size ? allEvents.filter((e) => !e.venue?.cityId || activeIds.has(e.venue.cityId)) : allEvents;
   const covers = events.filter((e) => e.coverImageUrl).slice(0, 3);
   const fallback = [
-    ["/home/real-boardgame-cafe.webp", "Board game night"],
+    ["/home/real-boardgame-cafe.webp", "Board games"],
     ["/home/real-roundtable.webp", "Social meetup"],
     ["/home/real-cardgame.webp", "Card games"],
   ];
@@ -44,7 +44,7 @@ export default async function EventsPage() {
           <div>
             <span className="chip"><img src="/hangouts/icons/clubsIcon.png" alt="" />Hosted by verified clubs</span>
             <h1>Something fun,<br /><Highlight color="#EC4899">every week.</Highlight></h1>
-            <p className="lead">Board game nights, sports mornings, trips and socials{cityNames ? ` in ${cityNames}` : ""}. Book in a tap, then chat with everyone before you go. Most people come alone.</p>
+            <p className="lead">Board games, sports, trips and socials{cityNames ? ` in ${cityNames}` : ""}. Book in a tap, then chat with everyone before you go. Most people come alone.</p>
             <div className="hero-ctas">
               <a className="sbtn sbtn-primary" href="#whats-on">See what&apos;s on</a>
               <a className="sbtn sbtn-light" href={`${SITE}/for-clubs`}>Run a club? Host here</a>
@@ -55,7 +55,7 @@ export default async function EventsPage() {
                   <span key={src} style={{ backgroundImage: `url(${src})`, backgroundPosition: pos }} />
                 ))}
               </div>
-              <div>Real people at <b>SyncTrip club events</b></div>
+              <div>From <b>SyncTrip club events</b></div>
             </div>
           </div>
           <div className="collage">

@@ -50,7 +50,7 @@ export default function GamesBrowser({ events, cities }: { events: ClubEvent[]; 
   const empty = (
       <div className="g-empty">
         <div className="g-dice" aria-hidden="true">🎲</div>
-        <h2>Next game night drops soon</h2>
+        <h2>Next board games event drops soon</h2>
         <p>We post new dates every week. Follow us on Instagram to hear first, or get the SyncTrip app.</p>
         <div className="g-row">
           <a className="g-btn" href="https://instagram.com/synctrips" target="_blank" rel="noopener noreferrer">Follow @synctrips</a>
@@ -72,7 +72,7 @@ export default function GamesBrowser({ events, cities }: { events: ClubEvent[]; 
       {!next && empty}
       {next && (
         <article className="g-next">
-          <div className="g-label">NEXT GAME NIGHT</div>
+          <div className="g-label">Up next</div>
           <a className="g-cover" href={bookUrl(next)} style={next.coverImageUrl ? { backgroundImage: `url('${next.coverImageUrl}')` } : undefined}>
             <div className="g-date"><small>{wd(next.startsAt)}</small><b>{day(next.startsAt)}</b><small>{mon(next.startsAt)}</small></div>
             {next.activity && <span className="g-cat">{next.activity.emoji} {next.activity.label}</span>}
@@ -95,7 +95,7 @@ export default function GamesBrowser({ events, cities }: { events: ClubEvent[]; 
 
       {rest.length > 0 && (
         <section className="g-more">
-          <h2>More game nights</h2>
+          <h2>More board games</h2>
           {rest.map((e) => (
             <a key={e.id} className="g-ticket" href={bookUrl(e)}>
               <div className="g-stub"><small>{wd(e.startsAt)}</small><b>{day(e.startsAt)}</b><small>{mon(e.startsAt)}</small></div>

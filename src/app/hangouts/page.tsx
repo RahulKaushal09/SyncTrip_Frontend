@@ -51,7 +51,7 @@ export default async function HangoutsPage() {
               <a className="sbtn sbtn-primary" href="#join">Find my hangout group</a>
               <a className="sbtn sbtn-light" href="#types">What&apos;s a hangout?</a>
             </div>
-            <Proof>Real people from <b>SyncTrip meetups</b> in Tricity</Proof>
+            <Proof>From <b>SyncTrip meetups</b> in Tricity</Proof>
           </div>
           <div className="visual">
             <div className="photo" style={{ backgroundImage: "url(/home/real-roundtable.webp)", backgroundPosition: "center 40%" }} />

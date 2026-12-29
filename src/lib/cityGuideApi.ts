@@ -1,4 +1,5 @@
 import { API_CONFIG } from "@/constants/config";
+import { withBuyablePrices } from "@/lib/buyablePrice";
 import type { ActivityGuide, GuideFeedFilter } from "@/data/cityGuides";
 
 /** Public venue shape returned by GET /api/city-guide/:city/venues */
@@ -111,7 +112,7 @@ export async function getCityFeed(citySlug: string, filter: GuideFeedFilter = {}
     if (!res.ok) return { events: [], plans: [] };
     const data = await res.json();
     return {
-      events: ((data?.events || []) as GuideEvent[]).map((e) => ({ ...e, image: e.image ? fixPhoto(e.image) : null })),
+      events: await withBuyablePrices(((data?.events || []) as GuideEvent[]).map((e) => ({ ...e, image: e.image ? fixPhoto(e.image) : null }))),
       plans: data?.plans || [],
     };
   } catch {

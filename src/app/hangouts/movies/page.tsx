@@ -43,7 +43,7 @@ export default async function MoviesPage() {
                 <a className="sbtn sbtn-primary" href="#join">Find my movie group</a>
                 <a className="sbtn sbtn-light" href="#showing">See what&apos;s showing</a>
               </div>
-              <Proof>Real people from <b>SyncTrip meetups</b> in Tricity</Proof>
+              <Proof>From <b>SyncTrip meetups</b> in Tricity</Proof>
             </div>
             <div className="visual">
               <div className="photo" style={{ backgroundImage: "url(/hangouts/img/movieMela.jpg)", backgroundPosition: "center 70%" }} />
@@ -93,9 +93,9 @@ export default async function MoviesPage() {
 
         <section className="real">
           <div className="wrap">
-            <div className="eyebrow">Real SyncTrip people</div>
+            <div className="eyebrow">SyncTrip meetups</div>
             <h2 className="h2">Strangers at 7. Friends by the interval.</h2>
-            <p className="sub">These are real SyncTrip meetups in Tricity. Movies are the easiest way to start: no pressure to talk for two hours, and plenty to talk about after.</p>
+            <p className="sub">Photos from SyncTrip meetups in Tricity. Movies are the easiest way to start: no pressure to talk for two hours, and plenty to talk about after.</p>
             <div className="real-grid">
               <figure className="tall" style={{ backgroundImage: "url(/home/real-roundtable.webp)" }}><figcaption><img src="/hangouts/icons/clubsIcon.png" alt="" />SyncTrip meetup, Chandigarh</figcaption></figure>
               <figure style={{ backgroundImage: "url(/home/real-dinner.webp)" }}><figcaption><img src="/hangouts/icons/outingIcon.png" alt="" />Dinner after a SyncTrip plan</figcaption></figure>

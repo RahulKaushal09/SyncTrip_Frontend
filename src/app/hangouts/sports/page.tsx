@@ -190,7 +190,7 @@ export default async function SportsPage() {
         { icon: "i-shield", title: "Verified players", text: "Phone and live selfie check before anyone is matched." },
         { icon: "i-level", title: "Matched by level", text: "Beginners with beginners, pros with pros. Rate your game after, so the next match is better." },
         { icon: "i-women", tone: "pink", title: "Women-only games", text: "Prefer to play with women only? Choose it and we'll match you only with women." },
-        { icon: "i-court", title: "Real venues", text: "Public courts, sports complexes and turfs. Never a private place." },
+        { icon: "i-court", title: "Public venues", text: "Public courts, sports complexes and turfs. Never a private place." },
         { icon: "i-clock", title: "No-shows get strikes", text: "Miss a game without telling us and you lose the fee. Two strikes and you're out." },
         { icon: "i-flag", title: "Report & block", text: "One tap to report or block. Anyone flagged is removed from future games." },
       ]} />

@@ -155,3 +155,20 @@ body:has(.stl) .App{overflow-x:clip!important}
 .stl .show-poster-icon img{width:56%;height:auto}
 .stl .mdate-art img.mdate-icon{width:70%;height:auto;object-fit:contain}
 .stl .show-poster img.show-art{box-shadow:var(--shadow);background:none}
+
+/* ── Same look as the rest of synctrip.in (Dec 2026) ────────────────────────
+   Flat white cards with a thin line, sky bands, no glows and no small caps labels. */
+.stl{--bg:#f2faff;--bg-2:#fff;--border:#e1e9f0;--text:#16324f;--text-2:#4d6378;--text-3:#4d6378;--shadow:none}
+.stl section{padding:72px 0}
+.stl .hero{padding:44px 0 56px;background:#fff!important}
+.stl .hero h1 .hl svg,.stl .eyebrow{display:none}
+.stl .h2{margin-top:0;text-wrap:balance}
+.stl .hero h1{text-wrap:balance}
+.stl .sbtn-primary,.stl .sbtn-pink{box-shadow:none}
+.stl .sbtn-light{border-color:var(--navy);color:var(--navy)}
+.stl .photo,.stl .poster,.stl.p-events .cv{box-shadow:none}
+.stl .photo{border-radius:22px}
+.stl .group-card,.stl .stoast,.stl.p-events .booked{box-shadow:0 10px 30px -16px rgba(22,50,79,.45)}
+.stl .step,.stl .scard,.stl .sprice,.stl.p-hangouts .type,.stl.p-events .ev{border-radius:18px}
+.stl.p-events .ev:hover{transform:none;box-shadow:none;border-color:var(--navy)}
+@media (max-width:600px){.stl section{padding:52px 0}.stl .hero{padding:28px 0 40px}.stl .hero .chip{font-size:13px;max-width:100%;padding-right:10px}}

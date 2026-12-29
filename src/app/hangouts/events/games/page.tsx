@@ -49,7 +49,7 @@ export default async function SyncGamesPage() {
       <div className="g-grid">
       <section className="g-hero">
         <div>
-          <span className="g-chip">🎲 Game night</span>
+          <span className="g-chip">🎲 Board games</span>
           <h1>
             <span className="g-l1">SYNC</span>
             <span className="g-l2">GAMES</span>
