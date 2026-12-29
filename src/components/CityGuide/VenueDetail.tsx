@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BadgeCheck, Clock, IndianRupee, MapPin, Sparkles, Users } from "lucide-react";
 import type { ActivityGuide, CityGuide } from "@/data/cityGuides";
 import type { GuideFeed, GuideVenue } from "@/lib/cityGuideApi";
+import { photoUrl } from "@/utils/photoUrl";
 import AppBar from "./AppBar";
 import { AppCtaBand, GuideHero, GuideIcon, HappeningRail } from "./parts";
 import VenueActions from "./VenueActions";
@@ -86,7 +87,7 @@ export default function VenueDetail({
                   {venue.photos.slice(0, 6).map((p) => (
                     // Our own uploads, served from the image CDN.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={p.src} src={p.src} alt={p.alt || venue.name} loading="lazy" />
+                    <img key={p.src} src={photoUrl(p.src, 640, 480)} alt={p.alt || venue.name} loading="lazy" />
                   ))}
                 </div>
               </section>

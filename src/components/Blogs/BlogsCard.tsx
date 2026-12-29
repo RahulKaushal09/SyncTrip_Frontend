@@ -95,6 +95,7 @@ import { useRouter } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import "../../../styles/Blogs/blogCard.css";
 import { Clock, Calendar, User, Star, ArrowUpRight } from "lucide-react";
+import { photoUrl } from "@/utils/photoUrl";
 import { useLoader } from '@/components/providers/LoaderContext';
 
 interface BlogCardProps {
@@ -149,7 +150,7 @@ const BlogCard = ({
             onClick={handleClick}
         >
             <div className="pbc-image-wrapper">
-                <img src={image} alt={title} className="pbc-image" loading="lazy" />
+                <img src={featured ? photoUrl(image, 1200, 800) : photoUrl(image, 720, 450)} alt={title} className="pbc-image" loading="lazy" />
                 
                 {/* Scrim for featured cards to make text pop */}
                 {isFeatured && <div className="pbc-scrim" />}

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BadgeCheck, Clock, ExternalLink, IndianRupee, MapPin, Star, Users, X } from "lucide-react";
 import { ROUTES } from "@/constants/config";
 import { appStoreUrl, playStoreUrl, type StoreTrack } from "@/lib/storeLinks";
+import { photoUrl } from "@/utils/photoUrl";
 import type { GuideVenue } from "@/lib/cityGuideApi";
 import GuideIcon from "./GuideIcon";
 import styles from "./CityGuide.module.css";
@@ -74,7 +75,7 @@ export default function VenueExplorer({
                 {cover ? (
                   // Our own uploads served from the image CDN.
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={cover.src} alt={cover.alt || v.name} loading="lazy" />
+                  <img src={photoUrl(cover.src, 640, 480)} alt={cover.alt || v.name} loading="lazy" />
                 ) : (
                   <div className={styles.venueFallback} aria-hidden>
                     <span className={styles.venueFallbackIcon}><GuideIcon name={icon} size={20} /></span>

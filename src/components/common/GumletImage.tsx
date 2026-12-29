@@ -25,6 +25,31 @@ function extractHostname(url: string) {
 }
 
 const GUMLET_HOST = "synctrip.gumlet.io";
+const SIZE_PARAMS = ["w", "h", "q", "dpr", "format", "fit", "sharp"];
+const STEP = 160;
+
+/**
+ * One size per link. API links often arrive with a size already on them; with two,
+ * Gumlet ignores both and sends the full-size JPEG. Widths go up in steps so screens
+ * of nearly the same width share one cached copy.
+ */
+function sizedUrl(url: string, width: number, height: number, dpr: number, whole: boolean) {
+    if (extractHostname(url) !== GUMLET_HOST) return url;
+    try {
+        const u = new URL(url);
+        SIZE_PARAMS.forEach((p) => u.searchParams.delete(p));
+        const w = Math.min(1600, Math.ceil((width * Math.min(dpr, 2)) / STEP) * STEP);
+        const h = Math.max(1, Math.round((w * height) / width));
+        // "contain" shows the whole photo, so only its width is set.
+        const params = whole
+            ? { w, q: 75, format: "auto" }
+            : { w, h, q: 75, format: "auto", fit: "crop", sharp: 1 };
+        Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, String(v)));
+        return u.toString();
+    } catch {
+        return url;
+    }
+}
 
 const ORIGIN_HOSTS = [
     "synctrip.in",
@@ -47,6 +72,8 @@ export default function GumletImage({
     ...rest
 }: GumletImageProps) {
     const containerRef = useRef<HTMLDivElement>(null);
+    const loaded = useRef({ src: "", width: 0, ratio: 0 });
+    const whole = rest.style?.objectFit === "contain";
     const [finalUrl, setFinalUrl] = useState<string | null>(null);
     // const [boxWidth, setBoxWidth] = useState(0);
     // const [boxHeight, setBoxHeight] = useState(0);
@@ -79,21 +106,14 @@ export default function GumletImage({
             // setBoxWidth(width);
             // setBoxHeight(height);
 
-            const dpr = Math.ceil(window.devicePixelRatio || 1);
+            // Small layout changes and shrinking keep the photo that is already loaded.
+            const last = loaded.current;
+            const ratio = height / width;
+            const sameShape = whole || Math.abs(ratio - last.ratio) < last.ratio * 0.15;
+            if (last.src === src && width <= last.width * 1.1 && sameShape) return;
+            loaded.current = { src, width, ratio };
 
-            let quality = 80;
-            if (width > 600) quality = 90;
-            if (width < 200) quality = 60;
-
-            const params = `w=${Math.round(width)}&h=${Math.round(
-                height
-            )}&dpr=${dpr}&q=${quality}&format=auto&fit=crop&sharp=1`;
-
-            const final = updatedUrl.includes("?")
-                ? `${updatedUrl}&${params}`
-                : `${updatedUrl}?${params}`;
-
-            setFinalUrl(final);
+            setFinalUrl(sizedUrl(updatedUrl, width, height, Math.ceil(window.devicePixelRatio || 1), whole));
         };
 
         updateSize();
@@ -104,7 +124,7 @@ export default function GumletImage({
         }
 
         return () => observer.disconnect();
-    }, [src]);
+    }, [src, whole]);
 
     const { width, height, ...otherProps } = rest;
     if (!finalUrl) return (

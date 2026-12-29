@@ -4,6 +4,7 @@ import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, MapPin, Ticket, Us
 import { ROUTES } from "@/constants/config";
 import type { GuideFaq, GuideImage } from "@/data/cityGuides";
 import type { GuideFeed } from "@/lib/cityGuideApi";
+import { photoUrl } from "@/utils/photoUrl";
 import { appStoreUrl, playStoreUrl, type StoreTrack } from "@/lib/storeLinks";
 import styles from "./CityGuide.module.css";
 
@@ -181,7 +182,7 @@ export function HappeningRail({
                   {it.e.image ? (
                     // Remote club cover, already compressed by our pipeline.
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={it.e.image} alt="" loading="lazy" />
+                    <img src={photoUrl(it.e.image, 640, 360)} alt="" loading="lazy" />
                   ) : (
                     <Ticket size={34} aria-hidden />
                   )}
