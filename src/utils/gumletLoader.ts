@@ -1,5 +1,5 @@
 // utils/gumletLoader.ts
-const GUMLET_HOST = "synctrip.gumlet.io";
+import { IMAGE_HOST as GUMLET_HOST } from "@/constants/images";
 const ORIGIN_HOSTS = [
     "synctrip.in",
     "www.synctrip.in",

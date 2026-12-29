@@ -62,6 +62,7 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'images.unsplash.com', pathname: '/**' },
       { protocol: 'https', hostname: 'images.synctrip.in', pathname: '/**' },
       { protocol: 'https', hostname: 'synctrip.gumlet.io', pathname: '/**' },
+      { protocol: 'https', hostname: 'image-synctrip.gumlet.io', pathname: '/**' },
     ],
   },
 

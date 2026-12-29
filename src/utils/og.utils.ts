@@ -7,7 +7,7 @@
  * correctly-proportioned JPEG at a URL they can reach.
  */
 
-const GUMLET_HOST = "synctrip.gumlet.io";
+import { isOurImageHost } from "@/constants/images";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_DOMAIN_BASE_URL?.replace(/\/$/, "") ||
@@ -35,7 +35,7 @@ export function toOgImageUrl(url?: string | null): string {
 
   try {
     const parsed = new URL(url);
-    if (parsed.hostname !== GUMLET_HOST) return url;
+    if (!isOurImageHost(parsed.hostname)) return url;
 
     parsed.search = "";
     parsed.searchParams.set("w", String(OG_IMAGE_WIDTH));

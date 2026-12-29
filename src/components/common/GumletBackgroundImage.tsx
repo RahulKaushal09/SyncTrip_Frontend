@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useMemo } from "react";
+import { IMAGE_HOST as GUMLET_HOST } from "@/constants/images";
 
 function normalizeUrl(url: string) {
     if (!url) return "";
@@ -23,7 +24,6 @@ function extractHostname(url: string) {
     return url.replace(/^https?:\/\//, "").split("/")[0];
 }
 
-const GUMLET_HOST = "synctrip.gumlet.io";
 
 const ORIGIN_HOSTS = [
     "synctrip.in",

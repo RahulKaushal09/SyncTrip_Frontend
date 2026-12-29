@@ -1,3 +1,4 @@
+import { IMAGE_BASE_URL } from "@/constants/images";
 import { API_CONFIG } from "@/constants/config";
 import { withBuyablePrices } from "@/lib/buyablePrice";
 import type { ActivityGuide, GuideFeedFilter } from "@/data/cityGuides";
@@ -68,7 +69,7 @@ export type GuideFeed = { events: GuideEvent[]; plans: GuidePlan[] };
 const dashes = (t: string | null | undefined) => (t ?? "").replace(/\s*\u2014\s*/g, " - ").replace(/\u2013/g, "-");
 
 /** A server without its image address set sends "undefined/photo.jpg"; the photo itself is on our CDN. */
-export const fixPhoto = (src: string) => src.replace(/^(?:undefined|null)\//, "https://synctrip.gumlet.io/");
+export const fixPhoto = (src: string) => src.replace(/^(?:undefined|null)\//, `${IMAGE_BASE_URL}/`);
 
 const BASE = API_CONFIG.BACKEND_BASE_URL;
 

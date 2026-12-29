@@ -1,3 +1,4 @@
+import { IMAGE_BASE_URL } from "@/constants/images";
 import 'bootstrap/dist/css/bootstrap.min.css';
 // import { Toaster } from 'react-hot-toast';
 // import { LoginProvider } from '@/components/providers/LoginProvider';
@@ -107,7 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/manifest.json" />
-        <link rel="preconnect" href="https://synctrip.gumlet.io" />
+        <link rel="preconnect" href={IMAGE_BASE_URL} />
         <div className="App">
           {/* <LoaderProvider>
             <LoginProvider> */}

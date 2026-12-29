@@ -1,3 +1,5 @@
+import { IMAGE_BASE_URL } from "@/constants/images";
+
 /**
  * City photos from the backend `cities.imageUrl` (the same images the app shows),
  * served and resized by Gumlet. If a city photo is replaced in the panel its file id
@@ -12,7 +14,7 @@ const CITY_IMAGE_IDS: Record<string, { id: string; alt: string }> = {
 
 export function cityImage(slug: string, width = 1600): { src: string; alt: string } | null {
   const c = CITY_IMAGE_IDS[slug];
-  return c ? { src: `https://synctrip.gumlet.io/compressed/cities/${c.id}.jpg?w=${width}&format=auto`, alt: c.alt } : null;
+  return c ? { src: `${IMAGE_BASE_URL}/compressed/cities/${c.id}.jpg?w=${width}&format=auto`, alt: c.alt } : null;
 }
 
 /** Absolute URL for an image src that may be site-relative ("/city-guides/…") or already absolute. */

@@ -1,3 +1,4 @@
+import { IMAGE_BASE_URL } from "./images";
 /**
  * Application configuration constants
  */
@@ -92,7 +93,7 @@ export const TRIPS_HOME = [
     id: "1",
     locationName: "Rishikesh",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Rishikesh/photos/24_dest_wiki_13641.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Rishikesh/photos/24_dest_wiki_13641.jpg`,
       tripName: "Epic Weekend Chandrashila Trek",
       startDate: "2026-05-01T00:00:00.000Z",
       endDate: "2026-05-03T00:00:00.000Z",
@@ -105,7 +106,7 @@ export const TRIPS_HOME = [
     id: "2",
     locationName: "Manali",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Manali/photos/51_shutterstock_633164246_20190904103856_20190904103926.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Manali/photos/51_shutterstock_633164246_20190904103856_20190904103926.jpg`,
       tripName: "Into the Wild: Spiti Valley",
       startDate: "2026-05-25T00:00:00.000Z",
       endDate: "2026-05-31T00:00:00.000Z",
@@ -118,7 +119,7 @@ export const TRIPS_HOME = [
     id: "3",
     locationName: "Goa",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Goa/photos/28_dest_wiki_5241.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Goa/photos/28_dest_wiki_5241.jpg`,
       tripName: "Sun, Sand & Sea Escape",
       startDate: "2026-04-14T00:00:00.000Z",
       endDate: "2026-04-16T00:00:00.000Z",
@@ -131,7 +132,7 @@ export const TRIPS_HOME = [
     id: "4",
     locationName: "Rishikesh",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Rishikesh/photos/0_RISHIKESH.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Rishikesh/photos/0_RISHIKESH.jpg`,
       tripName: "River Rafting & Yoga Retreat",
       startDate: "2026-05-03T00:00:00.000Z",
       endDate: "2026-05-05T00:00:00.000Z",
@@ -144,7 +145,7 @@ export const TRIPS_HOME = [
     id: "5",
     locationName: "Goa",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Goa/photos/3_shutterstock_1122030473_20191021122828.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Goa/photos/3_shutterstock_1122030473_20191021122828.jpg`,
       tripName: "Tropical Escape & Chill",
       startDate: "2026-04-26T00:00:00.000Z",
       endDate: "2026-04-30T00:00:00.000Z",
@@ -157,7 +158,7 @@ export const TRIPS_HOME = [
     id: "6",
     locationName: "Manali",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Manali/photos/45_10479609393_1c882d0f36_b_20190207103501.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Manali/photos/45_10479609393_1c882d0f36_b_20190207103501.jpg`,
       tripName: "Snowy Retreat in Manali",
       startDate: "2026-05-01T00:00:00.000Z",
       endDate: "2026-05-04T00:00:00.000Z",
@@ -170,7 +171,7 @@ export const TRIPS_HOME = [
     id: "7",
     locationName: "Goa",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Goa/photos/46_3195.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Goa/photos/46_3195.jpg`,
       tripName: "Discovering the Secrets of the Sea",
       startDate: "2026-06-05T00:00:00.000Z",
       endDate: "2026-06-09T00:00:00.000Z",
@@ -183,7 +184,7 @@ export const TRIPS_HOME = [
     id: "8",
     locationName: "Rishikesh",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Rishikesh/photos/23_3755.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Rishikesh/photos/23_3755.jpg`,
       tripName: "Spiritual Awakening Backpacking",
       startDate: "2026-05-02T00:00:00.000Z",
       endDate: "2026-05-03T00:00:00.000Z",
@@ -196,7 +197,7 @@ export const TRIPS_HOME = [
     id: "9",
     locationName: "Goa",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Goa/photos/14_5679.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Goa/photos/14_5679.jpg`,
       tripName: "Luxury North Goa Experience",
       startDate: "2026-04-17T00:00:00.000Z",
       endDate: "2026-04-20T00:00:00.000Z",
@@ -209,7 +210,7 @@ export const TRIPS_HOME = [
     id: "10",
     locationName: "Goa",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Goa/photos/30_3202.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Goa/photos/30_3202.jpg`,
       tripName: "Finding Peace by the Beach",
       startDate: "2026-04-30T00:00:00.000Z",
       endDate: "2026-05-05T00:00:00.000Z",
@@ -222,7 +223,7 @@ export const TRIPS_HOME = [
     id: "11",
     locationName: "Manali",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Manali/photos/9_28022192021_b8e82eb874_b_20190320141704.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Manali/photos/9_28022192021_b8e82eb874_b_20190320141704.jpg`,
       tripName: "High Altitude Adventures",
       startDate: "2026-04-24T00:00:00.000Z",
       endDate: "2026-04-30T00:00:00.000Z",
@@ -235,7 +236,7 @@ export const TRIPS_HOME = [
     id: "12",
     locationName: "Goa",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Goa/photos/9_3201.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Goa/photos/9_3201.jpg`,
       tripName: "Cross-Country Road Trip",
       startDate: "2026-05-07T00:00:00.000Z",
       endDate: "2026-05-12T00:00:00.000Z",
@@ -248,7 +249,7 @@ export const TRIPS_HOME = [
     id: "13",
     locationName: "Rishikesh",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Rishikesh/photos/7_541954932_d9a3b67806_o_20190408175523_20190408175539_20190803125513.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Rishikesh/photos/7_541954932_d9a3b67806_o_20190408175523_20190408175539_20190803125513.jpg`,
       tripName: "Mystic Himalayan Journey",
       startDate: "2026-04-13T00:00:00.000Z",
       endDate: "2026-04-18T00:00:00.000Z",
@@ -261,7 +262,7 @@ export const TRIPS_HOME = [
     id: "14",
     locationName: "Goa",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Goa/photos/41_Palolem_sunset_20190312153725.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Goa/photos/41_Palolem_sunset_20190312153725.jpg`,
       tripName: "Ultimate Goa Sunset Chase",
       startDate: "2026-04-30T00:00:00.000Z",
       endDate: "2026-05-04T00:00:00.000Z",
@@ -274,7 +275,7 @@ export const TRIPS_HOME = [
     id: "15",
     locationName: "Goa",
     tripSnapshot: {
-      tripImage: "https://synctrip.gumlet.io/compressed/Location/Goa/photos/30_3202.jpg",
+      tripImage: `${IMAGE_BASE_URL}/compressed/Location/Goa/photos/30_3202.jpg`,
       tripName: "Making Connections at Morjim",
       startDate: "2026-04-11T00:00:00.000Z",
       endDate: "2026-04-15T00:00:00.000Z",

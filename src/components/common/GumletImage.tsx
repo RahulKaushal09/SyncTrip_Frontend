@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import Image, { ImageProps } from "next/image";
+import { isOurImageHost } from "@/constants/images";
 import ImageNotFound from "../../assets/images/ImageNotFound.png";
 
 function normalizeUrl(url: string) {
@@ -24,7 +25,6 @@ function extractHostname(url: string) {
     return url.replace(/^https?:\/\//, "").split("/")[0];
 }
 
-const GUMLET_HOST = "synctrip.gumlet.io";
 const SIZE_PARAMS = ["w", "h", "q", "dpr", "format", "fit", "sharp"];
 const STEP = 160;
 
@@ -34,7 +34,7 @@ const STEP = 160;
  * of nearly the same width share one cached copy.
  */
 function sizedUrl(url: string, width: number, height: number, dpr: number, whole: boolean) {
-    if (extractHostname(url) !== GUMLET_HOST) return url;
+    if (!isOurImageHost(extractHostname(url))) return url;
     try {
         const u = new URL(url);
         SIZE_PARAMS.forEach((p) => u.searchParams.delete(p));
