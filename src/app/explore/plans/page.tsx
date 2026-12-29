@@ -31,8 +31,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@synctrip44398',
-    creator: '@synctrip44398',
+    site: '@synctrip',
+    creator: '@synctrip',
     title: 'Explore Local Plans & Meetups in India',
     description: 'Find and join upcoming rides, movie plans, sports matches, and casual hangouts near you.',
     images: ['https://synctrip.in/logo_main_withoutBG.png'],

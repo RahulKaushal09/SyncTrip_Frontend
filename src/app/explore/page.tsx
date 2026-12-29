@@ -34,8 +34,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@synctrip44398',
-    creator: '@synctrip44398',
+    site: '@synctrip',
+    creator: '@synctrip',
     title: 'Explore Travel Destinations in India | SyncTrip',
     description: 'Browse 500+ Indian destinations and find verified travel companions.',
     images: ['https://synctrip.in/og-home.png'],
@@ -60,8 +60,8 @@ export default async function ExplorePage() {
 
       <section className={x.top}>
         <div className={x.say}>
-          <h1 className={s.h1}>Where to next?</h1>
-          <p className={s.lead}>Pick a place and see who&apos;s planning a trip there. Join one you like, or start your own.</p>
+          <h1 className={s.h1}>Explore travel destinations in India</h1>
+          <p className={s.lead}>Where to next? Pick a place and see who&apos;s planning a trip there. Join one you like, or start your own.</p>
           <PlaceSearch />
           <nav aria-label="Kinds of place" className={x.jump}>
             {hills.length > 0 && <a href="#hills">Hills</a>}

@@ -175,7 +175,7 @@ export function CategoryFooter({ current, blurb }: { current: Category; blurb: s
 }
 
 /** Left column next to the join form. */
-export function JoinAside({ eyebrow, title, last }: { eyebrow: string; title: string; last: [string, string, string] }) {
+export function JoinAside({ eyebrow, title, last, feeStays = false }: { eyebrow: string; title: string; last: [string, string, string]; feeStays?: boolean }) {
   return (
     <div className="join-aside">
       <div className="eyebrow">{eyebrow}</div>
@@ -183,7 +183,7 @@ export function JoinAside({ eyebrow, title, last }: { eyebrow: string; title: st
       <div className="list">
         <div><IBox name="i-phone" /><div><b>Tell us about you</b>Name, birthday and phone. We create your SyncTrip profile.</div></div>
         <div><IBox name="i-shield" /><div><b>Pay securely</b>UPI, cards and wallets via Razorpay.</div></div>
-        <div><IBox name="i-users" /><div><b>We make your group</b>On WhatsApp the evening before your date. Full refund if we can&apos;t.</div></div>
+        <div><IBox name="i-users" /><div><b>We make your group</b>On WhatsApp the evening before your date. {feeStays ? "Ticket money back" : "Full refund"} if we can&apos;t.</div></div>
         <div><IBox name={last[0]} /><div><b>{last[1]}</b>{last[2]}</div></div>
       </div>
       {/* A preview of the app, not a loading state: no spinner, and it is labelled "In the app". */}

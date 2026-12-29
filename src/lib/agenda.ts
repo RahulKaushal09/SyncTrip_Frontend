@@ -29,18 +29,18 @@ export type AgendaItem = {
 const IST = "Asia/Kolkata";
 export const istDay = (d: string | number) => new Date(d).toLocaleDateString("en-CA", { timeZone: IST });
 
-function tidyCity(name: string | null, venue?: string | null): string {
+export function tidyCity(name: string | null, venue?: string | null): string {
   const key = cityOf({ lat: null, lng: null, venueName: name, locality: null }) ?? cityOf({ lat: null, lng: null, venueName: venue, locality: null });
   return key ? CITIES[key].name : (name ?? "").trim();
 }
 
 const TIME: Record<string, string> = { morning: "Morning", afternoon: "Afternoon", evening: "Evening", night: "Night" };
 const OUTING: Record<string, string> = { cafe: "Café meetup", mall: "Mall outing", nightlife: "Night out", other: "Hangout" };
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-const words = (s: string) => cap(s.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim());
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const words = (s: string) => cap(s.replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim());
 /** "DLF CyberHub (Gurugram, Haryana)" → "DLF CyberHub" */
-const venue = (s: string | null) => (s ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
-const isCity = (v: string, city: string) => !v || tidyCity(v) === v || v.toLowerCase() === city.toLowerCase() || /^(gurugram|gurgaon|delhi|new delhi|noida|chandigarh|mohali)$/i.test(v);
+export const venue = (s: string | null) => (s ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+export const isCity = (v: string, city: string) => !v || v.toLowerCase() === city.toLowerCase() || /^(gurugram|gurgaon|delhi|new delhi|noida|chandigarh|mohali)$/i.test(v);
 
 /** "Evening, DLF CyberHub, Gurgaon" without repeating the city or an empty part. */
 const line = (time: string | null, place: string, city: string) =>

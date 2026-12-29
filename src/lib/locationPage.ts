@@ -177,4 +177,25 @@ export function nearbyLocations(all: LocationIndexRow[], slug: string, count = 8
   return [...same.slice(i + 1), ...same.slice(0, i)].slice(0, count);
 }
 
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+
+/**
+ * Months (0-11) named in text such as "October to March" or "Mid May to June, September - October".
+ * Empty when it names none, or covers the whole year, when a calendar would say nothing.
+ */
+export function bestMonths(text?: string | null): number[] {
+  const found = [...(text || "").toLowerCase().matchAll(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/g)];
+  const set = new Set<number>();
+  found.forEach((m, i) => {
+    const at = MONTHS.indexOf(m[1]);
+    set.add(at);
+    const next = found[i + 1];
+    if (!next) return;
+    const between = text!.slice(m.index! + m[0].length, next.index).replace(/\b(mid|early|late)\b-?/gi, "").trim();
+    if (!/^(to|-|\u2013)$/i.test(between)) return;
+    for (let k = at; k !== MONTHS.indexOf(next[1]); k = (k + 1) % 12) set.add(k);
+  });
+  return set.size === 12 ? [] : [...set].sort((a, b) => a - b);
+}
+
 export { photoUrl } from "@/utils/photoUrl";

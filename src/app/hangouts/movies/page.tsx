@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getActiveMovies, getSlots, portrait } from "../_lib/api";
-import { getPricing, rupees } from "../_lib/pricing";
+import { getPricing, rupees, feeStays, refundAnswer } from "../_lib/pricing";
 import { categoryUrl } from "../_lib/links";
 import { appStoreUrl, playStoreUrl } from "@/lib/storeLinks";
 import { ShowingRail } from "../_components/MoviePicks";
@@ -137,7 +137,7 @@ export default async function MoviesPage() {
 
         <section id="join">
           <div className="wrap join-grid">
-            <JoinAside eyebrow="Join the next group" title="2 minutes, then we take it from here." last={["i-bell", "Get your ticket", "Seat details and the ticket arrive in the app."]} />
+            <JoinAside feeStays={feeStays(pricing)} eyebrow="Join the next group" title="2 minutes, then we take it from here." last={["i-bell", "Get your ticket", "Seat details and the ticket arrive in the app."]} />
             <JoinWizard variant="movies" slots={slots} pricing={pricing} />
           </div>
         </section>
@@ -147,7 +147,7 @@ export default async function MoviesPage() {
         ["Is this a dating app?", "No. It's a way to make new friends in Tricity over a movie. Groups are 4-6 people, matched on movies, languages, age and where you live."],
         ["When will I know my group?", "The evening before your date, once bookings close. We send your group, the cinema, show time and seats on WhatsApp, and your group chat opens in the SyncTrip app."],
         ["How do I get my ticket?", "We book seats for the whole group together and send your ticket to the BookMyShow app on your phone number. Your seat number shows in SyncTrip too."],
-        ["What if you can't find my group?", "If we can't make a group for your date, you get a full refund within 48 hours, or move to the next date if you prefer. Changed your mind? Until bookings close (8 pm the day before) you can cancel in the SyncTrip app: get the full amount back as SyncTrip credit instantly, or to your bank minus a 3% processing fee. After bookings close we've bought your tickets, so it can't be cancelled."],
+        ["What if you can't find my group?", refundAnswer(pricing, "group", "your tickets")],
       ]} />
 
       <Final title={<>Your next movie night<br />is one tap away.</>} text="Pick your movie night. We'll handle the group, the seats and the chat." cta="Find my movie group" />

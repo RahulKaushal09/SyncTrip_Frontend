@@ -276,12 +276,30 @@
 
 .gallery { display: grid; gap: 14px; }
 .gallery img { width: 100%; height: 100%; object-fit: cover; border-radius: 18px; background: var(--sky); }
-.gallery[data-n="1"] { height: 420px; }
-.gallery[data-n="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); height: 380px; }
+/* Fixed rows: with automatic ones a tall photo grows past the box and covers the text below. */
+.gallery[data-n="1"] { grid-template: 420px / minmax(0, 1fr); }
+.gallery[data-n="2"] { grid-template: 380px / repeat(2, minmax(0, 1fr)); }
 .gallery[data-n="3"] { grid-template: repeat(2, 228px) / 2fr 1fr; }
 .gallery[data-n="3"] img:first-child { grid-row: span 2; }
 .placeFacts { display: flex; flex-direction: column; gap: 16px; font-size: 17px; }
 .placeMain { min-width: 0; display: flex; flex-direction: column; gap: 44px; }
+
+.cityTiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.site .cityTiles a { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 84px; padding: 0 22px; border-radius: 18px; background: var(--sky); color: var(--navy); font: 600 21px/1.2 var(--head); text-decoration: none; }
+.site .cityTiles a:hover { background: #cdeafb; }
+.cityTiles svg { flex: none; }
+
+/* Picture or text beside the page title */
+.lead2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; align-items: center; }
+.leadText { min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+
+/* Row of number buttons, and the sky box around it */
+.pick { display: flex; flex-direction: column; gap: 18px; padding: 32px 34px; border-radius: 28px; background: #b8e8ff; }
+.pick > p { font-weight: 700; }
+.numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 8px; }
+.site .numbers button { min-height: 54px; padding: 0; border: 0; border-radius: 14px; background: #fff; color: var(--navy); font: 600 21px/1 var(--head); cursor: pointer; }
+.site .numbers button:hover { background: var(--sky); }
+.site .numbers button[aria-pressed="true"] { background: var(--navy); color: #fff; }
 
 /* ---------- Tablet ---------- */
 
@@ -294,13 +312,14 @@
   .mosaic .wide b { font-size: 22px; }
   .mosaic[data-odd="true"] .tile:first-child { grid-column: span 2; }
   .cityCards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .four, .cityTiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lead2 { gap: 32px; }
   .clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .venue { align-items: flex-start; }
   .venueActs { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 760px) {
-  .halves, .faq { grid-template-columns: minmax(0, 1fr); }
+  .halves, .faq, .lead2 { grid-template-columns: minmax(0, 1fr); }
   .topVenue, .site .story { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .posts, .lines.twoCols, .clubs { grid-template-columns: minmax(0, 1fr); }
 }
@@ -342,6 +361,10 @@
   .planBuy { margin-left: 118px; flex-direction: row; gap: 10px; }
 
   .week { gap: 36px; }
+  .cityTiles { gap: 12px; }
+  .site .cityTiles a { min-height: 68px; padding: 0 16px; font-size: 18px; }
+  .pick { padding: 24px 18px; border-radius: 24px; }
+  .numbers { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .story b { font-size: 28px; }
   .cityCards { display: flex; gap: 12px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
   .site .cityCard { flex: none; width: 150px; }
@@ -366,7 +389,7 @@
   .venueText { flex: 1 1 calc(100% - 110px); }
   .venueText .h3 { font-size: 18px; }
   .venueActs { flex-direction: row; margin-left: 110px; }
-  .gallery { display: flex; gap: 10px; height: auto !important; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
+  .gallery { display: flex; gap: 10px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; }
   .gallery img { flex: none; width: 310px; height: 230px; }
   .gallery[data-n="1"] img { width: 100%; }
 }

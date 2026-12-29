@@ -21,6 +21,9 @@ export type CityActivity = {
   blurb: string;
   /** Real, locally-known spots. These carry the long-tail keywords. */
   spots: string[];
+  /** Photo and ready-made plan title, shown on the city's landing page. */
+  image?: { src: string; alt: string };
+  post?: string;
 };
 
 export type CityGetaway = {
@@ -29,6 +32,7 @@ export type CityGetaway = {
   slug: string;
   distance: string;
   note: string;
+  image?: string;
 };
 
 export type CityPage = {
@@ -43,6 +47,9 @@ export type CityPage = {
   keywords: string[];
   h1: string;
   intro: string[];
+  photo?: { src: string; small: string; alt: string };
+  /** Free-licence photos on the page: the credit line must stay. */
+  credits?: { label: string; author: string; license: string; url: string }[];
   activities: CityActivity[];
   /** Neighbourhood names — the "<activity> in <locality>" long tail. */
   localities: string[];
@@ -453,9 +460,9 @@ const FARIDABAD: CityPage = {
   name: "Faridabad",
   state: "Haryana",
   geo: { lat: 28.4089, lng: 77.3178 },
-  seoTitle: "Make Friends in Faridabad – Weekend Plans & Rides",
+  seoTitle: "Things to Do in Faridabad & Make Friends Near You",
   seoDescription:
-    "Find people to do things with in Faridabad. Join Aravalli rides, turf games, Surajkund weekend outings and movie nights with verified people near you.",
+    "Find people to do things with in Faridabad: Aravalli rides, turf games, Surajkund walks, weekend plans and movies. Post a plan or join one, free.",
   keywords: [
     "make friends in faridabad",
     "things to do in faridabad",
@@ -465,92 +472,72 @@ const FARIDABAD: CityPage = {
     "surajkund weekend",
     "faridabad meetups",
   ],
-  h1: "Make Friends in Faridabad: Weekend Plans, Rides and Meetups Near You",
+  h1: "Things to do in Faridabad, and people to do them with",
   intro: [
-    "Faridabad sits closer to the Aravallis than any other part of NCR, which makes it the easiest place in the region to get out of the city on a Sunday morning — and the hardest to find four other people who want to.",
-    "SyncTrip is where those plans get made: a ride to Damdama through the hills, a turf slot that needs two more players, a Surajkund morning, a late show after.",
+    "Faridabad has the Aravallis at its door. The hard part is finding four other people who are free on Sunday morning. Post what you want to do, and people nearby can join.",
+  ],
+  photo: { src: "/city-guides/faridabad-lake.webp", small: "/city-guides/faridabad-lake-800.webp", alt: "Blue water between rocky Aravalli cliffs near Faridabad" },
+  credits: [
+    { label: "Aravalli lake", author: "Sumitgupta02sg", license: "CC BY-SA 4.0", url: "https://commons.wikimedia.org/w/index.php?curid=49702949" },
+    { label: "Surajkund", author: "Varun Shiv Kapur", license: "CC BY 2.0", url: "https://commons.wikimedia.org/w/index.php?curid=7739801" },
+    { label: "Gurgaon-Faridabad road (brightened)", author: "Akash Bhairav Gupta", license: "CC BY-SA 3.0", url: "https://commons.wikimedia.org/w/index.php?curid=21866727" },
   ],
   activities: [
     {
       id: "rides",
-      icon: "🏍️",
-      title: "Aravalli rides and riders clubs",
-      blurb: "The best hill road in NCR starts twenty minutes from most of Faridabad.",
-      spots: [
-        "Faridabad–Gurgaon road through the Aravalli ridge",
-        "Damdama Lake and Sohna breakfast runs",
-        "Pali–Dhauj and the Badkhal loop",
-        "Longer weekend hauls to Neemrana and Alwar",
-      ],
+      icon: "",
+      title: "Rides through the Aravallis",
+      blurb: "The Gurgaon road, Pali and Dhauj, the Badkhal loop, or a breakfast run to Damdama Lake and Sohna.",
+      spots: ["Faridabad-Gurgaon road", "Damdama Lake and Sohna", "Pali and Dhauj", "Badkhal loop"],
+      image: { src: "/city-guides/faridabad-road.webp", alt: "The Gurgaon-Faridabad road through low Aravalli scrub" },
+      post: "Sunday ride to Damdama",
     },
     {
       id: "outings",
-      icon: "☕",
-      title: "Weekend outings and walks",
-      blurb: "The parts of Faridabad worth a Saturday, with people to see them with.",
-      spots: [
-        "Surajkund and the crafts mela grounds",
-        "Badkhal Lake and the Aravalli trails",
-        "Sector 15 and Crown Interiorz for the evening crowd",
-      ],
-    },
-    {
-      id: "sports",
-      icon: "🏏",
-      title: "Turf games and sports partners",
-      blurb: "Post the slot, fill the missing players, split the booking.",
-      spots: [
-        "Box cricket and football turfs around Sector 15 and NIT Faridabad",
-        "Badminton courts across the Greater Faridabad sectors",
-        "Morning running and cycling groups on the bypass road",
-      ],
+      icon: "",
+      title: "Surajkund and slow mornings",
+      blurb: "A walk round the old stone steps, the Aravalli trails, or the crafts mela when it is on in February.",
+      spots: ["Surajkund", "Crafts mela grounds", "Aravalli trails"],
+      image: { src: "/city-guides/faridabad-surajkund.webp", alt: "The stone steps of Surajkund" },
+      post: "Surajkund walk, then chai",
     },
     {
       id: "movies",
-      icon: "🎬",
-      title: "Movie nights",
-      blurb: "Someone else is waiting for the same release.",
-      spots: ["Crown Interiorz and SRS Mall screens", "Late shows with dinner after"],
+      icon: "",
+      title: "Movies and late dinners",
+      blurb: "Someone nearby is waiting for the same film. Pick a show at Crown Interiorz and go together.",
+      spots: ["Crown Interiorz"],
+      image: { src: "/city-guides/faridabad-movie.webp", alt: "A cinema screen before the film starts" },
+      post: "Friday late show, who is in?",
+    },
+    {
+      id: "sports",
+      icon: "",
+      title: "Turf, badminton and runs",
+      blurb: "Box cricket or football near Sector 15 and NIT, a badminton court in Greater Faridabad, or a morning run on the bypass road.",
+      spots: ["Turfs near Sector 15 and NIT", "Badminton in Greater Faridabad", "Bypass road"],
+      image: { src: "/city-guides/faridabad-turf.webp", alt: "A box cricket turf lit up at night" },
+      post: "Need 2 for box cricket",
     },
   ],
-  localities: [
-    "Sector 15",
-    "NIT Faridabad",
-    "Greater Faridabad (Neharpar)",
-    "Sector 21",
-    "Ballabgarh",
-    "Surajkund",
-    "Sector 88–89",
-  ],
-  localitiesNote: "Plans are pinned to where they happen, so an Old Faridabad meetup is not offered to someone in Neharpar on a weeknight.",
-  clubsNote: "Follow a local club to get into its chat room and hear about the next ride or meetup first.",
+  localities: ["Sector 15", "NIT Faridabad", "Greater Faridabad (Neharpar)", "Sector 21", "Ballabgarh", "Surajkund", "Sector 88 and 89"],
+  localitiesNote: "Every plan shows where it happens, so you can pick one close to home. Posting your own? Choose Delhi as the city in the app, then add your spot in Faridabad.",
+  clubsNote: "",
   getaways: [
-    { name: "Delhi NCR", slug: "things-to-do-in-delhi-ncr-india", distance: "~1 hr", note: "The rest of the region" },
-    { name: "Neemrana", slug: "things-to-do-in-neemrana-rajasthan", distance: "~2.5 hrs", note: "Fort palace day trip" },
-    { name: "Alwar", slug: "things-to-do-in-alwar-rajasthan", distance: "~3 hrs", note: "Siliserh lake and Sariska" },
-    { name: "Agra", slug: "things-to-do-in-agra-uttar-pradesh", distance: "~3 hrs", note: "Day trip by expressway" },
-    { name: "Jaipur", slug: "things-to-do-in-jaipur-rajasthan", distance: "~4.5 hrs", note: "Long weekend" },
-    { name: "Rishikesh", slug: "things-to-do-in-rishikesh-uttarakhand", distance: "~7 hrs", note: "River weekend" },
+    { name: "Neemrana", slug: "things-to-do-in-neemrana-rajasthan", distance: "About 2.5 hours", note: "A fort palace on a hillside", image: "/city-guides/faridabad-neemrana.webp" },
+    { name: "Alwar", slug: "things-to-do-in-alwar-rajasthan", distance: "About 3 hours", note: "Siliserh lake and Sariska", image: "/city-guides/faridabad-alwar.webp" },
+    { name: "Agra", slug: "things-to-do-in-agra-uttar-pradesh", distance: "About 3 hours", note: "The Taj, there and back in a day", image: "/city-guides/faridabad-agra.webp" },
+    { name: "Jaipur", slug: "things-to-do-in-jaipur-rajasthan", distance: "About 4.5 hours", note: "Forts, bazaars, a long weekend", image: "/city-guides/faridabad-jaipur.webp" },
+    { name: "Rishikesh", slug: "things-to-do-in-rishikesh-uttarakhand", distance: "About 7 hours", note: "Rafting and river cafés", image: "/city-guides/faridabad-rishikesh.webp" },
   ],
   reads: [
-    { title: "Hidden gems in Delhi you would not find on Google Maps", slug: "hidden-gems-in-delhi-you-would-not-find-on-google-maps" },
+    { title: "Hidden gems in Delhi", slug: "hidden-gems-in-delhi-you-would-not-find-on-google-maps" },
   ],
   faqs: [
-    {
-      question: "How do I meet new people in Faridabad?",
-      answer:
-        "Join an activity rather than an introduction. SyncTrip shows verified people heading to the same ride, turf slot, walk or movie near you, and you can read the group chat before deciding to go.",
-    },
-    {
-      question: "Are there bike riding groups in Faridabad?",
-      answer:
-        "Yes — the Aravalli ridge road towards Gurgaon and the Damdama–Sohna loop are the standard Sunday runs, and Pali–Dhauj is the short version. Ride pace and distance are listed before you join.",
-    },
-    {
-      question: "What is there to do in Faridabad on a weekend?",
-      answer:
-        "Surajkund and Badkhal Lake in the morning, the Aravalli trails if you want to walk or ride, a turf game in the evening, and Neemrana or Alwar if you would rather leave the city entirely.",
-    },
+    { question: "How do I make friends in Faridabad?", answer: "Do something together. Join a ride, a turf game, a walk or a film near you on SyncTrip, and say hello in the group chat before you go." },
+    { question: "What is there to do in Faridabad on a weekend?", answer: "Walk around Surajkund, ride through the Aravallis, book a turf in the evening, or drive out to Neemrana or Alwar." },
+    { question: "Are there bike riding groups in Faridabad?", answer: "You can start one. The Aravalli road towards Gurgaon and the Damdama run are the usual Sunday routes. Say your pace and distance when you post." },
+    { question: "Is SyncTrip free?", answer: "Yes. The app is free, and so is posting or joining a plan." },
   ],
   nearby: ["gurgaon", "delhi", "noida"],
 };

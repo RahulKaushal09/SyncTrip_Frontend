@@ -1,446 +1,49 @@
-/* City landing pages (Delhi NCR cluster). Same visual system as the rest of
-   Home_new — glass cards, kicker chip, gradient CTA — so this reads as part of
-   the site rather than a bolted-on SEO page. */
+/* City page without a full guide. Colours, headings and buttons come from Site.module.css. */
 
-.page {
-  overflow-x: hidden;
-  color: #0f172a;
-  margin-top: -45px;
+.intro { max-width: 46em; font-size: 20px; line-height: 1.5; }
+
+.ideas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 44px 24px; }
+.idea { grid-column: span 5; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.idea:nth-child(4n + 1), .idea:nth-child(4n) { grid-column: span 7; }
+.idea img { width: 100%; height: 270px; margin-bottom: 8px; border-radius: 24px; object-fit: cover; }
+.idea h3 { margin: 0; color: var(--navy); font: 600 24px/1.2 var(--head); overflow-wrap: anywhere; }
+a.post { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; margin-top: 8px; padding: 8px 18px; border-radius: 999px; background: var(--sky); color: var(--navy) !important; font-weight: 700; line-height: 1.3; text-decoration: none; }
+a.post:hover { background: #cdeafb; }
+.post svg { flex: none; color: var(--link); }
+
+.areas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 20px 48px; align-items: center; padding: 44px 48px; border-radius: 28px; background: #b8e8ff; }
+.areas p { margin-top: 10px !important; }
+.areas ul { display: flex; flex-wrap: wrap; gap: 10px; }
+.areas li { display: inline-flex; align-items: center; min-height: 46px; padding: 0 18px; border-radius: 999px; background: #fff; font-weight: 700; }
+
+.trips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; }
+a.trip { min-width: 0; display: flex; flex-direction: column; color: var(--navy); line-height: 1.4; text-decoration: none; }
+.trip img { width: 100%; aspect-ratio: 4 / 3; margin-bottom: 10px; border-radius: 18px; object-fit: cover; }
+.trip span { font-size: 15px; }
+.trip b { font-size: 18px; }
+.trip small { font-size: 15px; color: var(--soft); }
+a.trip:hover b { text-decoration: underline; text-underline-offset: 3px; }
+
+.near { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.near a { height: 230px; }
+
+@media (max-width: 999px) {
+  /* A sideways row; the last card peeks in from the edge. */
+  .trips { display: flex; gap: 14px; margin: 0 -32px; padding: 0 32px 6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 32px; scrollbar-width: none; }
+  .trips::-webkit-scrollbar { display: none; }
+  a.trip { flex: none; width: 210px; scroll-snap-align: start; }
 }
-
-/* --- Hero --- */
-.hero {
-  position: relative;
-  padding: 4.5rem 1.5rem 3.5rem;
-  background: linear-gradient(135deg, #c2e3f7 0%, #F2FAFF 45%, #F7FAFC 100%);
+@media (max-width: 760px) {
+  .ideas { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .ideas .idea { grid-column: auto; }
+  .idea img { height: auto; aspect-ratio: 16 / 9; border-radius: 20px; }
+  .areas { grid-template-columns: minmax(0, 1fr); padding: 30px 22px; }
 }
-
-.heroInner {
-  max-width: 1080px;
-  margin: 0 auto;
-}
-
-.kickerWrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(8px);
-  padding: 8px 16px;
-  border-radius: 100px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  margin-bottom: 1.25rem;
-}
-
-.kickerDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10B981;
-}
-
-.kicker {
-  color: #1e293b;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.h1 {
-  margin: 0 0 1.25rem;
-  color: #0f172a;
-  font-size: clamp(2rem, 4.6vw, 3.1rem);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  max-width: 22ch;
-  overflow-wrap: anywhere;
-}
-
-.intro {
-  margin: 0 0 1rem;
-  max-width: 62ch;
-  color: #475569;
-  font-size: 1.05rem;
-  line-height: 1.75;
-}
-
-.heroCtaRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem;
-  margin-top: 1.75rem;
-}
-
-.ctaPrimary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 14px 30px;
-  border-radius: 100px;
-  background: linear-gradient(135deg, #4bbef5, #F3359E);
-  color: #ffffff !important;
-  font-size: 0.95rem;
-  font-weight: 800;
-  text-decoration: none;
-  box-shadow: 0 12px 30px rgba(75, 190, 245, 0.32);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.ctaPrimary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 18px 40px rgba(243, 53, 158, 0.26);
-}
-
-.ctaSecondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 14px 28px;
-  border-radius: 100px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  color: #0f172a;
-  font-size: 0.95rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.ctaSecondary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-}
-
-/* Photo hero: the city's own photo behind the copy, as a rounded panel below the
-   fixed navbar (its links are dark, so the photo can't sit under them). */
-.heroPhoto {
-  margin: 100px 12px 0;
-  min-height: 480px;
-  display: flex;
-  align-items: flex-end;
-  border-radius: 28px;
-  overflow: hidden;
-  isolation: isolate;
-  background: #0b2541;
-}
-
-.heroPhoto .heroInner {
-  width: 100%;
-}
-
-.heroImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -2;
-}
-
-.heroShade {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(180deg, rgba(7, 16, 24, 0.3) 0%, rgba(7, 16, 24, 0.6) 45%, rgba(7, 16, 24, 0.92) 100%);
-}
-
-.heroPhoto .h1 {
-  color: #fff;
-}
-
-.heroPhoto .intro {
-  color: rgba(255, 255, 255, 0.86);
-}
-
-.heroPhoto .ctaSecondary {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.35);
-  /* globals.css colours every link, hence !important (as on .ctaPrimary) */
-  color: #fff !important;
-  backdrop-filter: blur(8px);
-}
-
 @media (max-width: 640px) {
-  .heroPhoto {
-    margin-top: 88px;
-    min-height: 420px;
-    border-radius: 22px;
-    padding: 3rem 1.1rem 2.5rem;
-  }
-}
-
-/* --- Body --- */
-.body {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 3.5rem 1.5rem 4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 3.25rem;
-}
-
-.sectionTitle {
-  margin: 0 0 0.6rem;
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #0f172a;
-  line-height: 1.2;
-}
-
-.sectionLead {
-  margin: 0 0 1.75rem;
-  max-width: 62ch;
-  color: #64748b;
-  font-size: 1rem;
-  line-height: 1.7;
-}
-
-/* --- Activity cards --- */
-.cardGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.25rem;
-}
-
-.card {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 24px;
-  padding: 1.75rem;
-  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
-}
-
-.cardIcon {
-  font-size: 1.6rem;
-  line-height: 1;
-  display: block;
-  margin-bottom: 0.85rem;
-}
-
-.cardTitle {
-  margin: 0 0 0.6rem;
-  font-size: 1.12rem;
-  font-weight: 800;
-  color: #0f172a;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-
-.cardBlurb {
-  margin: 0 0 1.1rem;
-  color: #475569;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-.spotList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.6rem;
-}
-
-.spotItem {
-  display: flex;
-  gap: 0.6rem;
-  align-items: flex-start;
-  color: #64748b;
-  font-size: 0.9rem;
-  line-height: 1.55;
-}
-
-.spotDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4bbef5;
-  flex-shrink: 0;
-  margin-top: 0.5rem;
-}
-
-/* --- Chips (localities) --- */
-.chipRow {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.55rem;
-  margin-bottom: 1.1rem;
-}
-
-.chip {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #0f172a;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  padding: 0.55rem 1.05rem;
-  border-radius: 100px;
-}
-
-.note {
-  margin: 0;
-  max-width: 62ch;
-  color: #64748b;
-  font-size: 0.95rem;
-  line-height: 1.7;
-}
-
-/* --- Getaways --- */
-.linkGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 0.85rem;
-}
-
-.linkCard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1.05rem 1.2rem;
-  border-radius: 18px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  text-decoration: none;
-  color: inherit;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.linkCard:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
-}
-
-.linkTop {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.linkName {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #0f172a;
-}
-
-.linkDistance {
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #2b7fb8;
-  white-space: nowrap;
-}
-
-.linkNote {
-  font-size: 0.85rem;
-  color: #64748b;
-  line-height: 1.5;
-}
-
-/* --- Clubs band --- */
-.band {
-  background: linear-gradient(135deg, #16324F, #0c1c2e);
-  border-radius: 28px;
-  padding: 2.5rem;
-  color: #ffffff;
-}
-
-.bandTitle {
-  margin: 0 0 0.75rem;
-  color: #ffffff;
-  font-size: clamp(1.4rem, 2.4vw, 1.9rem);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-
-.bandText {
-  margin: 0 0 1.75rem;
-  max-width: 58ch;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 1rem;
-  line-height: 1.7;
-}
-
-/* --- FAQ --- */
-.faqList {
-  display: grid;
-  gap: 1.25rem;
-}
-
-.faqItem {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  border-radius: 20px;
-  padding: 1.4rem 1.6rem;
-}
-
-.faqQ {
-  margin: 0 0 0.55rem;
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: #0f172a;
-  line-height: 1.35;
-}
-
-.faqA {
-  margin: 0;
-  color: #475569;
-  font-size: 0.97rem;
-  line-height: 1.75;
-}
-
-/* --- Inline link rows --- */
-.inlineLinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.inlineLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.6rem 1.1rem;
-  border-radius: 100px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  color: #0f172a;
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.inlineLink:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
-}
-
-/* --- Responsiveness --- */
-@media (max-width: 860px) {
-  .cardGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .hero {
-    padding: 5.25rem 1.25rem 2.75rem;
-  }
-
-  .body {
-    padding: 2.5rem 1.25rem 3rem;
-    gap: 2.5rem;
-  }
-
-  .band {
-    padding: 1.75rem;
-  }
-
-  .ctaPrimary,
-  .ctaSecondary {
-    width: 100%;
-    justify-content: center;
-  }
+  .intro { font-size: 18px; }
+  .trips { margin: 0 -20px; padding: 0 20px 6px; scroll-padding: 20px; }
+  .near { gap: 10px; }
+  .near a { height: 150px; }
+  .near a > span { padding: 40px 10px 12px; }
+  .near b { font-size: 17px; }
 }

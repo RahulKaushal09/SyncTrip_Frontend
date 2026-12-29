@@ -2,16 +2,23 @@ import type React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import {
-  ArrowRight, Check, Compass, Image as ImageIcon, ListChecks, Map, MapPin, MessageCircle, Mic, Mountain, QrCode,
-  ShieldCheck, Star, Ticket, Users, Wallet,
-} from "lucide-react";
+import { ArrowRight, Bike, Check, QrCode, Star, Users } from "lucide-react";
 import { CITY_GUIDES } from "@/data/cityGuides";
-import { getAllGuideVenues, getCityFeed, venuesForGuide, type GuideFeed, type GuideVenue } from "@/lib/cityGuideApi";
+import { getAllGuideVenues, getCityFeed, venuesForGuide, type GuideVenue } from "@/lib/cityGuideApi";
 import { appStoreUrl, playStoreUrl } from "@/lib/storeLinks";
 import styles from "@/components/HomeV3/HomeV3.module.css";
 import CityIdeas, { type CityIdea } from "@/components/HomeV3/CityIdeas";
-import { Faqs, s as site, siteClass } from "@/components/Site/parts";
+import { CityChoice } from "@/components/Home/cityChoice";
+import PauseButton from "@/components/Home/PauseButton";
+import WhatsOn, { type CityOn, type OnCard } from "@/components/Home/WhatsOn";
+import h from "@/components/Home/Home.module.css";
+import AppBar from "@/components/CityGuide/AppBar";
+import { formatTime } from "@/components/Share/shareFormat";
+import { Faqs, siteClass } from "@/components/Site/parts";
+import { brandFonts } from "@/fonts/brand";
+import { agendaDay, feedItems } from "@/lib/agenda";
+import { cityImage } from "@/lib/cityImages";
+import { ClubApiService } from "@/utils/club.api.utils";
 import { photoUrl } from "@/utils/photoUrl";
 import LazyLoopVideo from "@/components/HomeV3/LazyLoopVideo";
 import ScrollReveal from "@/components/HomeV3/ScrollReveal";
@@ -20,15 +27,15 @@ import GetItOnPlayStore from "@/assets/icons/GetOnPlayStoreSVG.svg";
 import GetItOnAppStore from "@/assets/icons/GetOnAppStore.svg";
 
 /**
- * Homepage. Shows everything SyncTrip does (plans, club events, group trips,
- * SyncMap, chats, SyncTrust, rewards), one clear section each, with real app
- * screens and real meetup photos. Built as /newhome and swapped in on 2026-10-12;
- * the previous homepage is kept unrouted in src/app/_old (see its README to revert).
+ * Homepage. The hero is the one that brings the installs, so it stays as it is
+ * (HomeV3.module.css). Everything below it follows the 29 Dec 2026 design: what's on by
+ * city, the meetup video, plans / events / trips, the app (SyncMap, chats, SyncTrust,
+ * rewards), places by city, questions (Home.module.css).
  *
  * Keyword map (Keyword Planner, India, 12 Oct 2026; monthly searches):
  *   title/meta  make friends 1.3k, meetup groups 18.1k, social app 2.9k (india), new friends 2.9k
  *   H1          make friends · friends near me 2.9k
- *   H2s         social app / new friends (overview) · weekend plans + plans near me 720 (plans)
+ *   H2s, H3s    social app / new friends (overview) · weekend plans + plans near me 720 (plans)
  *               meetup groups 18.1k + events (clubs) · group trips 1.3k + travel buddy 2.4k (trips)
  *               things to do near me 90.5k (SyncMap) · things to do with friends 590 (guides)
  *               meetups + friends near me (cities) · FAQ: how to make friends 18.1k
@@ -58,44 +65,58 @@ export const metadata: Metadata = {
     type: "website",
     images: [{ url: "https://synctrip.in/og-home.png", alt: "SyncTrip: make friends through real plans near you" }],
   },
-  twitter: { card: "summary_large_image", site: "@synctrip44398", title: TITLE, description: DESCRIPTION, images: ["https://synctrip.in/og-home.png"] },
+  twitter: { card: "summary_large_image", site: "@synctrip", title: TITLE, description: DESCRIPTION, images: ["https://synctrip.in/og-home.png"] },
   robots: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
 };
 
 const TRACK = { campaign: "home_v3", term: "home" };
 
+/** Fills the moving strip between the plans and events that are live now. */
 const IDEAS = [
-  { title: "Need 3 for badminton at 7", meta: "Sports plan" },
-  { title: "Sunday brunch, anyone?", meta: "Hangout" },
-  { title: "Board-game night this Friday", meta: "Club event" },
-  { title: "Breakfast ride to Damdama", meta: "Ride" },
-  { title: "5-a-side, short of 2 players", meta: "Sports plan" },
-  { title: "First-day-first-show, who's in?", meta: "Movie plan" },
-  { title: "Weekend trip to Kasauli", meta: "Group trip" },
-  { title: "Pottery class, first timers", meta: "Club event" },
+  { title: "Need 3 for badminton at 7", image: "/home/strip-badminton.webp" },
+  { title: "Sunday brunch, anyone?", image: "/home/strip-brunch.webp" },
+  { title: "First day, first show. Who's in?", image: "/home/strip-movie.webp" },
+  { title: "Breakfast ride to Damdama", image: null },
+  { title: "5-a-side, short of 2 players", image: "/home/strip-turf.webp" },
+  { title: "Weekend trip to Kasauli", image: "/home/strip-kasauli.webp" },
+  { title: "Pottery class, first timers", image: "/home/strip-pottery.webp" },
 ];
 
-/** The overview grid: one tile per thing SyncTrip does, each jumping to its section. */
-const FEATURES = [
-  { id: "plans", icon: Users, title: "Plans", text: "Join or post sports, movies, rides and hangouts." },
-  { id: "clubs", icon: Ticket, title: "Club events", text: "Game nights, open mics and socials by verified clubs." },
-  { id: "trips", icon: Mountain, title: "Group trips", text: "Weekend getaways with people going your way." },
-  { id: "syncmap", icon: Map, title: "SyncMap", text: "See plans and events around you on a map." },
-  { id: "chats", icon: MessageCircle, title: "Chats & communities", text: "Group chats for every plan, open chats for your city." },
-  { id: "synctrust", icon: ShieldCheck, title: "SyncTrust", text: "Scan to confirm you met. Reviews from real meetups." },
-  { id: "rewards", icon: Wallet, title: "Rewards", text: "Earn wallet credit for going out and meeting people." },
-  { id: "guides", icon: Compass, title: "City guides", text: "The best places to go with friends in your city." },
+const FEATURES = ["Plans", "Club events", "Group trips", "SyncMap", "Chats & communities", "SyncTrust", "Rewards", "City guides"];
+
+/** Shown when a city has fewer than three things on: ideas to post, or what SyncTrip hosts in the Tricity. */
+const PLAN_IDEAS: OnCard[] = [
+  { title: "Need 3 for badminton at 7", image: "/city-guides/activity-pickleball.jpg" },
+  { title: "Sunday brunch, anyone?", image: "/city-guides/activity-cafe-meetup.webp" },
+  { title: "First day, first show. Who's in?", image: "/home/idea-movie.webp" },
+].map((x) => ({ ...x, key: x.title, href: "#get-app", photo: true, when: "Plan idea", where: "Post this plan in the app" }));
+
+/** Plans rarely have a photo of their own, so show the activity. */
+function planPhoto(kind: string, title: string) {
+  if (/movie|film|cinema/i.test(title)) return "/home/idea-movie.webp";
+  if (/football|cricket|turf|5-a-side/i.test(title)) return "/city-guides/chandigarh-box-cricket.jpg";
+  if (/bowling/i.test(title)) return "/city-guides/activity-bowling.jpg";
+  return kind === "sport" ? "/city-guides/activity-pickleball.jpg" : "/city-guides/activity-cafe-meetup.webp";
+}
+
+const HOSTED: OnCard[] = [
+  { title: "Board games", image: "/home/meet-group.webp", where: "We seat you with a group and teach you", href: "/city/chandigarh/gaming-board-games" },
+  { title: "Paint & Pass", image: "/home/meet-paint.webp", where: "One canvas, passed around the table", href: "/city/chandigarh/workshops" },
+  { title: "Pickleball and badminton", image: "/city-guides/activity-pickleball.jpg", where: "No partner needed", href: "/city/chandigarh/pickleball-badminton" },
+].map((x) => ({ ...x, key: x.title, photo: true, when: "We host this" }));
+
+const WAYS = [
+  { id: "plans", name: "Plans", title: "Join weekend plans near you", href: "/explore/plans", img: "/home/way-plans.webp", alt: "A group selfie in a park with a frisbee" },
+  { id: "clubs", name: "Events", title: "Meetup groups and events by local clubs", href: "/events", img: "/home/way-events.webp", alt: "Four people playing a board game in a cafe" },
+  { id: "trips", name: "Trips", title: "Group trips with travel buddies", href: "/explore", img: "/home/way-trips.webp", alt: "Sunset over the hills in Kasauli" },
 ];
 
-/** Chat bubbles around the "post a plan" screen (TripBFF-style). */
-const BUBBLES = [
-  { text: "anyone for badminton at 7? 🏸" },
-  { text: "I'm in 🙌", mine: true },
-  { text: "board games tonight?" },
-  { text: "let's meet at 8", mine: true },
-  { text: "chai after? ☕" },
-  { text: "ride to Kasauli on Sunday?", mine: true },
-];
+const CITY_NOTES: Record<string, string> = {
+  chandigarh: "Mohali, Panchkula, Zirakpur",
+  gurgaon: "Cyber Hub, Golf Course Road",
+  delhi: "Hauz Khas, CP, South Delhi",
+  noida: "Sector 18, 62, Greater Noida",
+};
 
 const VIBES: { title: string; img: string; slug: string }[] = [
   { title: "Board games & gaming", img: "/city-guides/gaming-loop-poster.webp", slug: "gaming-board-games" },
@@ -109,19 +130,14 @@ const VIBES: { title: string; img: string; slug: string }[] = [
 ];
 
 const FAQS = [
-  { q: "What is SyncTrip?", a: "SyncTrip is a free app for meeting new people through real plans. Join or post plans (sports, movies, bike rides, hangouts and weekend trips), book club events like board-game nights and open mics, chat with the group, and meet at the venue." },
-  { q: "How do I make friends as an adult?", a: "Show up to the same kind of thing regularly. A weekly game night, a sports group or a running club turns strangers into familiar faces, and familiar faces into friends. SyncTrip makes that easy: join a plan or a club event near you, chat with the group, and keep meeting the people you click with." },
-  { q: "How do I make new friends in a new city?", a: "Do things with people regularly: a weekly game night, a sports group or a running club. On SyncTrip you can join those plans from day one, even if you don't know anyone yet. Many people join alone." },
-  { q: "Is SyncTrip a dating app?", a: "No. SyncTrip is for friendships and plans. You join because of the activity, usually in a group, at a real venue." },
-  { q: "Is it safe to meet people from SyncTrip?", a: "Plans happen in groups at public venues. When you meet, you scan each other's SyncTrust QR, so reviews only come from people who actually met you. SyncMap shows approximate locations only, and if something felt off you can report it privately to our safety team." },
-  { q: "How do SyncTrip rewards work?", a: "You earn wallet credit for real meetups: ₹5 for each new person you meet and scan at a plan, up to ₹25 for reviewing a club event, and ₹20 when 3 people show up to a plan you host. Use it on club event tickets and SyncTrip Plus. Credit isn't cash, lasts 20 days, and is capped at ₹150 a month." },
-  { q: "Which cities is SyncTrip in?", a: "SyncTrip is active in Gurgaon, Delhi, Noida and Chandigarh (with Mohali, Panchkula and Zirakpur), with more cities coming." },
-  { q: "Is SyncTrip free?", a: "Yes. Downloading the app and joining or creating plans is free. Some club events are ticketed, and the club sets the price." },
-  { q: "I run a club or host events. Can I list them?", a: "Yes. Verified clubs can publish events, sell tickets and keep a community chat for their members in the SyncTrip app. Get in touch through the Contact page and we'll help you get verified." },
+  { q: "Can I come alone?", a: "Yes. Many people come to SyncTrip club events on their own, and there is a group chat so you can say hello." },
+  { q: "Is SyncTrip free?", a: "The app is free, and so is joining or posting a plan. Events we host have a ticket price, shown before you book." },
+  { q: "Is SyncTrip a dating app?", a: "No. SyncTrip is for friendships and plans. You join because of the activity, usually in a group." },
+  { q: "Is it safe to meet people from SyncTrip?", a: "Plans happen in groups at public places. The map shows a rough area, never your exact spot, and you can report anything that feels off to our team." },
+  { q: "How do I make friends as an adult?", a: "Show up to the same kind of thing regularly. A weekly board games table, a sports group or a running club turns strangers into familiar faces, and familiar faces into friends. SyncTrip makes that easy: join a plan or a club event near you, chat with the group, and keep meeting the people you click with." },
+  { q: "How do I make new friends in a new city?", a: "Do things with the same people regularly. On SyncTrip you can join plans and events from day one, even if you don't know anyone yet." },
+  { q: "Which cities is SyncTrip in?", a: "Events we host are in Chandigarh, Mohali and Panchkula. Plans are open in Delhi, Gurgaon and Noida too. Trips can start anywhere in India." },
 ];
-
-const IST = "Asia/Kolkata";
-const day = (d: string) => new Intl.DateTimeFormat("en-IN", { timeZone: IST, weekday: "short", day: "numeric", month: "short" }).format(new Date(d));
 
 function jsonLd() {
   return {
@@ -134,7 +150,7 @@ function jsonLd() {
         name: "SyncTrip: Meet People & Plans",
         operatingSystem: "Android, iOS",
         applicationCategory: "SocialNetworkingApplication",
-        featureList: FEATURES.map((f) => f.title).join(", "),
+        featureList: FEATURES.join(", "),
         offers: { "@type": "Offer", price: 0, priceCurrency: "INR" },
         publisher: { "@id": "https://synctrip.in/#org" },
       },
@@ -174,41 +190,31 @@ function Phone({ src, alt, children, eager, video }: { src: string; alt: string;
   );
 }
 
-/** One feature section: copy on one side, the app on the other. */
-function Feature({
-  id, eyebrow, title, lead, points, links, visual, flip, tint,
-}: {
-  id: string;
-  eyebrow: string;
-  title: string;
-  lead: string;
-  points: string[];
-  links?: { href: string; label: string }[];
-  visual: React.ReactNode;
-  flip?: boolean;
-  tint: string;
+/** "Global Foyer Mall, Golf Course Road, Sector 43" + "Golf Course Road" → "Golf Course Road, Sector 43" */
+function shortPlace(locality: string, area: string) {
+  const parts = (locality || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const last = parts.slice(-2);
+  return (last.length < 2 && area && !last.includes(area) ? [...last, area] : last).join(", ");
+}
+
+/** One part of the app: words and a phone screen. */
+function Panel({ id, tone, wide, kind, title, text, points, img, alt, note }: {
+  id: string; tone: string; wide?: boolean; kind: string; title: string; text: string; points: string[]; img: string; alt: string; note?: string;
 }) {
   return (
-    <section id={id} data-reveal className={`${styles.feature} ${flip ? styles.flip : ""}`} style={{ ["--tint" as string]: tint } as React.CSSProperties} aria-labelledby={`${id}-h`}>
-      <div className={styles.featureCopy}>
-        <span className={styles.eyebrow}>{eyebrow}</span>
-        <h2 id={`${id}-h`} className={styles.h2}>{title}</h2>
-        <p className={styles.lead}>{lead}</p>
-        <ul className={styles.points}>
-          {points.map((p) => (
-            <li key={p}><Check size={18} aria-hidden /> <span>{p}</span></li>
-          ))}
-        </ul>
-        {links && (
-          <div className={styles.featureLinks}>
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} className={styles.textLink}>{l.label} <ArrowRight size={15} aria-hidden /></Link>
-            ))}
-          </div>
-        )}
+    <article id={id} className={`${h.panel} ${tone} ${wide ? h.wide : ""}`}>
+      <div className={h.panelText}>
+        <span className={h.kind}>{kind}</span>
+        <h3>{title}</h3>
+        <p>{text}</p>
+        <ul>{points.map((p) => <li key={p}><Check size={20} strokeWidth={2.6} aria-hidden /><span>{p}</span></li>)}</ul>
+        {note && <p className={h.small}>{note}</p>}
       </div>
-      <div className={styles.featureVisual}>{visual}</div>
-    </section>
+      <div className={h.screen}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- static, pre-compressed screenshot */}
+        <img src={img} alt={alt} loading="lazy" />
+      </div>
+    </article>
   );
 }
 
@@ -218,14 +224,14 @@ export default async function NewHomePage() {
     Promise.all(citySlugs.map((c) => getCityFeed(c, {}, 6))),
     getAllGuideVenues(citySlugs),
   ]);
-  const feed: GuideFeed = { events: feeds.flatMap((f) => f.events), plans: feeds.flatMap((f) => f.plans) };
-
-  // Real plans first (marked live), then generic ideas so the strip is never empty.
-  const live = [
-    ...feed.events.map((e) => ({ live: true, title: e.title, meta: `${day(e.startsAt)} · ${e.venueName || e.locality}`, href: e.url as string | undefined })),
-    ...feed.plans.map((p) => ({ live: true, title: p.title, meta: `${day(p.date)}${p.venueName ? ` · ${p.venueName}` : ""}`, href: p.url as string | undefined })),
-  ];
-  const strip = [...live, ...IDEAS.map((i) => ({ ...i, live: false, href: undefined as string | undefined }))].slice(0, 12);
+  // Moving strip: what is live now, with two plan ideas after each so it is never empty.
+  const live = feeds.flatMap((f, i) => feedItems(f, CITY_GUIDES[i].cityName)).filter((x) => !x.full).slice(0, 8).map((x) => ({
+    live: true, title: x.title, href: x.href,
+    meta: `${agendaDay(x.at)}, ${x.kind === "event" ? x.where.split(", ").slice(-2).join(", ") : x.where}`,
+    wide: !!x.image, image: x.image ? x.image.replace("w=480", "w=280") : x.kind === "sport" ? IDEAS[0].image : IDEAS[1].image,
+  }));
+  const ideaCards = IDEAS.map((x) => ({ ...x, live: false, wide: false, href: "#get-app", meta: "Post this plan" }));
+  const strip = Array.from({ length: Math.max(live.length, 4) }, (_, i) => [...live.slice(i, i + 1), ...ideaCards.slice(i * 2, i * 2 + 2)]).flat();
 
   // Popular places: hosted and featured first, then the ones with a photo.
   const rank = (v: GuideVenue) => (v.featured ? 4 : 0) + (v.syncTripHosted ? 2 : 0) + (v.photos.length ? 1 : 0);
@@ -244,7 +250,32 @@ export default async function NewHomePage() {
         .filter((v) => !/day trips/i.test(v.area))
         .sort((x, y) => rank(y) - rank(x))
         .slice(0, 4)
-        .map((v) => ({ slug: v.slug, name: v.name, where: [v.locality, v.area].filter(Boolean).join(", "), photo: v.photos[0] ? photoUrl(v.photos[0].src, 480, 320) : null })),
+        .map((v) => ({ slug: v.slug, name: v.name, where: shortPlace(v.locality, v.area), photo: v.photos[0] ? photoUrl(v.photos[0].src, 480, 320) : null })),
+    };
+  });
+
+  // Three cards per city: what is on first, then ideas (or what we host, in the Tricity) to fill the row.
+  const quiet = !feeds[citySlugs.indexOf("chandigarh")]?.events.length;
+  const club = quiet ? (await ClubApiService.getPublicClubs().catch(() => [])).find((c) => /synctrip/i.test(c.name) && /chandigarh/i.test(c.name)) : null;
+  const whatsOn = CITY_GUIDES.map((c, i): CityOn => {
+    const tricity = c.citySlug === "chandigarh";
+    const cards = feedItems(feeds[i], c.cityName).filter((x) => x.kind === "event" || !x.full).slice(0, 3).map((x): OnCard => ({
+      key: x.id, href: x.href, image: x.image?.replace("w=480", "w=720") ?? (x.kind === "event" ? null : planPhoto(x.kind, x.title)), photo: x.kind !== "event", title: x.title, where: x.where, full: x.full,
+      when: `${agendaDay(x.at)}${x.kind === "event" ? `, ${formatTime(x.at)}` : ""}`,
+    }));
+    const on = cards.length > 0;
+    const fill = (tricity ? HOSTED : PLAN_IDEAS).filter((x) => !cards.some((k) => k.image === x.image));
+    return {
+      slug: c.citySlug,
+      name: c.cityName,
+      title: on ? `What's on in ${c.cityName}` : tricity ? `Next up in ${c.cityName}` : `Start something in ${c.cityName}`,
+      line: tricity
+        ? on ? "Hosted by us. Come alone if you like." : "The next dates are being set. Follow the SyncTrip club in the app to hear when tickets open."
+        : on ? "Join one, or post your own. It is free." : "Pick an idea, set the time and place, and see who near you is in. It is free to post.",
+      cards: [...cards, ...fill].slice(0, 3),
+      more: tricity
+        ? on ? { href: "/events", label: "See all events" } : { href: club ? `/share/club/${club.id}` : "#get-app", label: "Follow the club in the app" }
+        : { href: "/explore/plans", label: "See all plans" },
     };
   });
 
@@ -309,240 +340,123 @@ export default async function NewHomePage() {
         <div className={styles.marqueeWrap} aria-label="Plans on SyncTrip">
           <div className={styles.marquee}>
             {[...strip, ...strip].map((p, i) => {
-              const body = (
-                <>
-                  <span className={`${styles.planTag} ${p.live ? styles.planTagLive : ""}`}>{p.live ? "● On SyncTrip" : "Plan idea"}</span>
-                  <span className={styles.planTitle}>{p.title}</span>
-                  <span className={styles.planMeta}>{p.meta}</span>
-                </>
-              );
               const hidden = i >= strip.length;
-              return p.href ? (
-                <Link key={i} href={p.href} className={styles.planCard} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined}>{body}</Link>
-              ) : (
-                <div key={i} className={styles.planCard} aria-hidden={hidden || undefined}>{body}</div>
+              return (
+                <Link key={i} href={p.href} className={`${h.stripCard} ${brandFonts} ${p.live ? h.stripLive : ""}`} aria-hidden={hidden || undefined} tabIndex={hidden ? -1 : undefined}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- CDN or local, already sized */}
+                  {p.image ? <img src={p.image} alt="" className={p.wide ? h.stripWide : undefined} loading="lazy" /> : <i aria-hidden="true"><Bike size={42} strokeWidth={1.8} /></i>}
+                  <span>
+                    <small>{p.live ? "On SyncTrip" : "Plan idea"}</small>
+                    <b>{p.title}</b>
+                    <span>{p.meta}</span>
+                  </span>
+                </Link>
               );
             })}
           </div>
         </div>
       </header>
 
-      <main className={styles.wrap}>
-        {/* ---------- Real meetups ---------- */}
-        <section className={styles.reel} data-reveal aria-labelledby="reel-h">
-          <LazyLoopVideo src="/home/meetup-reel.mp4" poster="/home/meetup-reel-poster.webp" />
-          <div className={styles.reelCopy}>
-            <span className={styles.eyebrow}>Real meetups</span>
-            <h2 id="reel-h" className={styles.h2}>This is what a SyncTrip game night looks like</h2>
-            <p>Strangers at 7, a group chat by 10. Board games, chess and card nights, hosted by SyncTrip clubs.</p>
-          </div>
-        </section>
+      <CityChoice first={citySlugs[0]}>
+        <main className={`${siteClass} ${h.home}`}>
+          <WhatsOn cities={whatsOn} />
 
-        {/* ---------- Everything in one place ---------- */}
-        <section className={`${styles.section} ${styles.center}`} data-reveal-head aria-labelledby="all">
-          <span className={styles.eyebrow}>One app for your social life</span>
-          <h2 id="all" className={styles.h2}>The social app for making new friends offline</h2>
-          <p className={styles.lead}>Making friends as an adult is hard because nobody makes the plan. SyncTrip gives you the plan, the people and the place.</p>
-          <nav className={styles.bento} aria-label="SyncTrip features">
-            {FEATURES.map(({ id, icon: Icon, title, text }, i) => (
-              <a key={id} href={`#${id}`} className={styles.bentoTile} data-reveal style={{ ["--i" as string]: i } as React.CSSProperties}>
-                <span className={styles.bentoIcon}><Icon size={20} aria-hidden /></span>
-                <b>{title}</b>
-                <span>{text}</span>
-              </a>
-            ))}
-          </nav>
-        </section>
+          {/* ---------- Meetup video ---------- */}
+          <section className={h.video} data-reveal aria-labelledby="reel-h">
+            <LazyLoopVideo src="/home/meetup-reel.mp4" poster="/home/meetup-reel-poster.webp" />
+            <div className={h.videoText}>
+              <div>
+                <h2 id="reel-h" className={h.big}>This is what a SyncTrip game night looks like</h2>
+                <p>Strangers at 7, a group chat by 10. Board games, chess and card nights, hosted by SyncTrip clubs.</p>
+              </div>
+              <PauseButton className={h.pause} />
+            </div>
+          </section>
 
-        <Feature
-          id="plans"
-          tint="#eaf4ff"
-          eyebrow="Plans"
-          title="Join weekend plans near you, or post your own"
-          lead="Short of players for badminton? Want company for a movie or a Sunday ride? Pick what you want to do, add when and where, and people nearby who are up for it join in."
-          points={[
-            "Trips, bike rides, movies, hangouts, sports and community plans",
-            "Set the time, place and how many people you need",
-            "Free to join and free to post. Many people come alone",
-          ]}
-          links={[{ href: "/explore/plans", label: "Browse plans near you" }]}
-          visual={
-            <Phone src="/home/app-create.webp" alt="Creating a plan on SyncTrip: plan a trip, start a ride, movie plan, casual outing, sports match or community">
-              {BUBBLES.map((b, i) => (
-                <span key={b.text} className={`${styles.bubble} ${b.mine ? styles.bubbleMine : ""}`} style={{ ["--i" as string]: i } as React.CSSProperties} aria-hidden>
-                  {b.text}
-                </span>
+          {/* ---------- Plans, events, trips ---------- */}
+          <section className={h.ways} aria-labelledby="all">
+            <div className={h.waysHead}>
+              <h2 id="all" className={h.big}>The social app for making new friends offline</h2>
+              <p>Making friends is hard when nobody makes the plan. SyncTrip gives you the plan, the people and the place.</p>
+            </div>
+            <div>
+              {WAYS.map((w) => (
+                <Link key={w.id} id={w.id} href={w.href} className={h.way}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- local file, already sized */}
+                  <img src={w.img} alt={w.alt} width={396} height={252} loading="lazy" />
+                  <div>
+                    <b>{w.name}</b>
+                    <h3>{w.title}</h3>
+                  </div>
+                  <ArrowRight size={22} aria-hidden />
+                </Link>
               ))}
-            </Phone>
-          }
-        />
-
-        <Feature
-          id="clubs"
-          flip
-          tint="#f4efff"
-          eyebrow="Club events"
-          title="Meetup groups and events by verified clubs"
-          lead="Board-game nights, open mics, sports socials and workshops, run by local clubs. Book a seat in the app, show up, and you're in the club's community chat afterwards."
-          points={[
-            "Verified clubs only, with tickets and entry codes in the app",
-            "Follow clubs to hear about their next event first",
-            "Pay part of a ticket with your SyncTrip wallet credit",
-          ]}
-          links={[
-            { href: "/city/chandigarh", label: "Events in Chandigarh" },
-            { href: "/city/gurgaon", label: "Events in Gurgaon" },
-          ]}
-          visual={
-            <Phone src="/home/app-clubs.webp" alt="SyncTrip clubs list: table tennis, poetry and bowling clubs in Chandigarh">
-              {/* eslint-disable @next/next/no-img-element -- real SyncTrip club events, pre-compressed */}
-              <figure className={`${styles.polaroid} ${styles.snap} ${styles.s1}`}><img src="/home/real-boardgame-cafe.webp" alt="Board-game night at a café, hosted by a SyncTrip club" loading="lazy" /><figcaption>board-game night</figcaption></figure>
-              <figure className={`${styles.polaroid} ${styles.snap} ${styles.s2}`}><img src="/home/real-chess.webp" alt="Players at a SyncTrip chess meetup" loading="lazy" /><figcaption>chess meetup</figcaption></figure>
-              <figure className={`${styles.polaroid} ${styles.snap} ${styles.s3}`}><img src="/home/real-cardgame.webp" alt="A table of new friends playing a card game" loading="lazy" /><figcaption>card games</figcaption></figure>
-              {/* eslint-enable @next/next/no-img-element */}
-            </Phone>
-          }
-        />
-
-        <Feature
-          id="trips"
-          tint="#ecfbf6"
-          eyebrow="Group trips"
-          title="Group trips with travel buddies going your way"
-          lead="Join a group trip someone already planned, or post yours and find travel buddies. Split the plan, share the ride, and come back with new friends."
-          points={[
-            "Hill getaways, heritage stays and day trips from your city",
-            "See who's going before you join",
-            "Plan the itinerary together in the group chat",
-          ]}
-          // /trips redirects to / (next.config.ts), so link the destinations page only.
-          links={[{ href: "/explore", label: "Explore destinations" }]}
-          visual={
-            <div className={styles.collage}>
-              {/* eslint-disable @next/next/no-img-element -- static, pre-compressed assets */}
-              <img className={styles.cA} src="/city-guides/landmark-kasauli.jpg" alt="Hills at Kasauli, a weekend trip from Chandigarh" loading="lazy" />
-              <img className={styles.cB} src="/city-guides/gurgaon-neemrana.jpg" alt="Neemrana Fort, a day trip from Gurgaon" loading="lazy" />
-              <img className={styles.cC} src="/city-guides/landmark-morni-tikkar-taal.jpg" alt="Tikkar Taal lake in the Morni Hills" loading="lazy" />
-              {/* eslint-enable @next/next/no-img-element */}
-              <div className={`${styles.float} ${styles.fE}`}>
-                <span className={styles.floatIcon} style={{ background: "#059669" }}><Mountain size={16} aria-hidden /></span>
-                <span><b>Weekend in Kasauli</b><small>5 of 8 going</small></span>
-              </div>
             </div>
-          }
-        />
+          </section>
 
-        <Feature
-          id="syncmap"
-          flip
-          tint="#eef7ff"
-          eyebrow="SyncMap"
-          title="Things to do near you, on one map"
-          lead="SyncMap puts plans, club events and people nearby on one map, so you can find something to do tonight in a couple of taps."
-          points={[
-            "Filter by plans, club events, rides and more",
-            "Tap a pin to see the plan and who's going",
-            "Approximate locations only. Your exact spot stays private",
-          ]}
-          visual={<Phone src="/home/app-syncmap.webp" alt="SyncMap showing plans and a board-games club event on a map of Chandigarh" />}
-        />
-
-        <Feature
-          id="chats"
-          tint="#fff4ec"
-          eyebrow="Chats & communities"
-          title="Group chats for every plan, open chats for your city"
-          lead="Every plan gets its own group chat, so you can sort the details and say hi before you meet. City rooms and interest groups keep the conversation going after."
-          points={[
-            "Photos, voice notes, polls, GIFs and location sharing",
-            "City open chats and interest groups like riders and travel lovers",
-            "Mute and report, built in",
-          ]}
-          visual={
-            <div className={styles.phoneStage}>
-              <div className={`${styles.phone} ${styles.chat}`} role="img" aria-label="Example SyncTrip group chat with a poll, a voice note and a shared location">
-                <div className={styles.chatHead}><b>Sunday Smash Social</b><small>6 members</small></div>
-                <div className={styles.chatBody}>
-                  <span className={styles.sys}>Riya joined the group</span>
-                  <p className={styles.them}><i>Arjun</i>Court&apos;s booked for 9. Bring your racquets 🏸</p>
-                  <div className={`${styles.them} ${styles.poll}`}>
-                    <i>Riya</i>
-                    <span className={styles.pollQ}><ListChecks size={15} aria-hidden /> Brunch after?</span>
-                    <span className={styles.pollBar} style={{ ["--w" as string]: "80%" } as React.CSSProperties}><span>Yes, obviously</span><b>4</b></span>
-                    <span className={styles.pollBar} style={{ ["--w" as string]: "20%" } as React.CSSProperties}><span>Can&apos;t today</span><b>1</b></span>
-                  </div>
-                  <p className={`${styles.me} ${styles.voice}`}><Mic size={15} aria-hidden /><span className={styles.wave} />0:07</p>
-                  <div className={`${styles.them} ${styles.loc}`}>
-                    <i>Arjun</i>
-                    <span><MapPin size={15} aria-hidden /> Sector 17 Smash Club</span>
-                    <small>Shared location</small>
-                  </div>
-                  <p className={styles.me}>See you all there! <ImageIcon size={14} aria-hidden /></p>
-                </div>
-                <div className={styles.chatInput}>Message…</div>
-              </div>
+          {/* ---------- The app ---------- */}
+          <section className={h.app} aria-labelledby="app-h">
+            <h2 id="app-h" className={h.big}>Everything after hello is in the app</h2>
+            <div className={h.panels}>
+              <Panel
+                id="syncmap" wide tone={h.light} kind="SyncMap" title="Things to do near you, on one map"
+                text="Plans, club events and people nearby, so you can find something for tonight."
+                points={["Filter by plans, events and rides", "Tap a pin for the details", "Your exact spot stays private"]}
+                img="/home/app-syncmap.webp" alt="SyncMap with a board games event open"
+              />
+              <Panel
+                id="chats" tone={h.navy} kind="Chats and communities" title="Group chats for every plan, open chats for your city"
+                text="Say hello before you go, and keep talking after."
+                points={["Polls, voice notes, photos and location"]}
+                img="/home/app-chat.webp" alt="A badminton group chat with a poll about chai after the game"
+              />
+              <Panel
+                id="synctrust" tone={h.cream} kind="SyncTrust" title="Know who you are meeting"
+                text="Scan each other when you meet. It proves you met in person."
+                points={["Reviews only from people who met you", "Reports go privately to our team"]}
+                img="/home/app-synced.webp" alt="The screen after two people scan each other"
+              />
+              <Panel
+                id="rewards" wide tone="" kind="Rewards" title="Go out, meet people, earn credit"
+                text="Credit lands in your wallet and pays for part of your next event."
+                points={["₹5 for every new person you meet and scan", "Up to ₹25 for reviewing a club event", "₹20 when 3 people show up to your plan"]}
+                note="Up to ₹150 a month. Not cash, and it lasts 20 days."
+                img="/home/app-wallet.webp" alt="The SyncTrip wallet"
+              />
             </div>
-          }
-        />
+          </section>
 
-        <Feature
-          id="synctrust"
-          flip
-          tint="#eefbf3"
-          eyebrow="SyncTrust"
-          title="Know who's real before you meet"
-          lead="When you meet someone at a plan, you scan each other's SyncTrust QR. It proves you met in person, builds your trust level, and unlocks a review."
-          points={[
-            "Reviews only from people who actually met you",
-            "Trust levels grow with every real meetup",
-            "\"Felt unsafe\" reports go privately to our safety team",
-          ]}
-          visual={<Phone src="/home/app-synced.webp" alt="SyncTrust scan result: ₹5 added to wallet for meeting someone new and a trust level up" />}
-        />
+          <CityIdeas cities={ideas} />
 
-        <Feature
-          id="rewards"
-          tint="#fdf0f7"
-          eyebrow="Rewards"
-          title="Go out, meet people, earn credit"
-          lead="SyncTrip rewards real meetups, not screen time. Credit lands in your wallet and pays for part of your next event."
-          points={[
-            "₹5 for every new person you meet and scan",
-            "Up to ₹25 for reviewing a club event you went to",
-            "₹20 when 3 people show up to a plan you host",
-          ]}
-          visual={
-            <Phone src="/home/app-wallet.webp" alt="SyncTrip wallet with reward credit and transaction history">
-              <div className={`${styles.float} ${styles.fF}`}>
-                <span className={styles.floatIcon} style={{ background: "#f59e0b" }}><Wallet size={16} aria-hidden /></span>
-                <span><b>Use it on tickets</b><small>Club events & SyncTrip Plus</small></span>
-              </div>
-            </Phone>
-          }
-        />
-        <p className={`${styles.fine} ${styles.center}`}>Up to ₹150 a month. Credit is for use in SyncTrip, isn&apos;t cash, and lasts 20 days.</p>
-      </main>
+          {/* ---------- Cities ---------- */}
+          <section className={h.app} aria-labelledby="cities-h">
+            <h2 id="cities-h" className={h.big} style={{ maxWidth: "none" }}>Find meetups and friends near you</h2>
+            <div className={h.cities}>
+              {CITY_GUIDES.map((c) => (
+                <Link key={c.citySlug} href={`/city/${c.citySlug}`} className={h.city}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- CDN, already sized */}
+                  <img src={cityImage(c.citySlug, 640)?.src ?? c.image.src} alt="" loading="lazy" />
+                  <span><b>{c.cityName}</b>{CITY_NOTES[c.citySlug]}</span>
+                </Link>
+              ))}
+            </div>
+            <p>Looking for a friendship app that gets you off your phone? <Link href="/friendship-app" className={h.inline}>See how SyncTrip works</Link></p>
+          </section>
 
-      {/* ---------- City guides, questions, download ---------- */}
-      <div className={siteClass}>
-        <CityIdeas cities={ideas} />
+          <Faqs title="Good to know" items={FAQS.map((f) => ({ question: f.q, answer: f.a }))} />
+        </main>
+      </CityChoice>
 
-        <Faqs
-          title="Good to know"
-          items={FAQS.map((f) => ({ question: f.q, answer: f.a }))}
-          side={<p>Looking for a friendship app that gets you off your phone? <Link href="/friendship-app" className={site.link}>See how SyncTrip works</Link></p>}
-        />
-
-        <section className={site.dark} aria-labelledby="final">
-          {/* eslint-disable-next-line @next/next/no-img-element -- local file, already sized */}
-          <img src="/events/hero.webp" alt="" loading="lazy" />
-          <div className={site.darkText}>
-            <h2 id="final" className={site.h2}>Your next plan is one tap away.</h2>
-            <p>Play board games, find a doubles partner or plan a weekend trip with people near you. Free on Android and iOS.</p>
-            <StoreButtons content="final_cta" light />
-          </div>
-        </section>
-      </div>
+      {/* ---------- Download ---------- */}
+      <section id="get-app" className={`${h.end} ${brandFonts}`} aria-labelledby="final">
+        {/* eslint-disable-next-line @next/next/no-img-element -- local file, already sized */}
+        <img src="/events/hero.webp" alt="" loading="lazy" />
+        <div className={h.endText}>
+          <h2 id="final">Your next plan is one tap away.</h2>
+          <StoreButtons content="final_cta" light />
+        </div>
+      </section>
+      <AppBar track={TRACK} text="Free. 4.8 on Google Play" after="whats-on" />
     </div>
   );
 }

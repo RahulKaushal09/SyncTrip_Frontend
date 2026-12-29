@@ -6,13 +6,14 @@ import { Map as MapIcon, Share2, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { redirectToStore } from "@/utils/redirectToStore";
 import type { MapPin } from "./GuideMap";
+import s from "@/components/Site/Site.module.css";
 import styles from "./LocationGuide.module.css";
 
 const GuideMap = dynamic(() => import("./GuideMap"), { ssr: false, loading: () => <div className={styles.mapCanvas} /> });
 
 export function AppButton({ children, spot, slug, variant = "solid" }: { children: React.ReactNode; spot: string; slug: string; variant?: "solid" | "outline" }) {
   return (
-    <button type="button" className={variant === "solid" ? styles.btnSolid : styles.btnOutline}
+    <button type="button" className={variant === "solid" ? s.cta : styles.outline}
       onClick={() => redirectToStore({ campaign: "location_page", term: `location/${slug}`, content: spot })}>
       {children}
     </button>
@@ -29,7 +30,7 @@ export function ShareButton({ name }: { name: string }) {
       if ((err as Error)?.name !== "AbortError") toast.error("Could not share. Copy the link from your browser.");
     }
   };
-  return <button type="button" className={`${styles.btnOutline} ${styles.shareBtn}`} onClick={share}><Share2 size={16} aria-hidden /> <span>Share</span></button>;
+  return <button type="button" className={s.link} onClick={share}><Share2 size={18} aria-hidden /> Share</button>;
 }
 
 /** The map loads only when asked for: it is heavy and most people scroll the list. */
@@ -37,8 +38,8 @@ export function PlacesMapToggle({ pins }: { pins: MapPin[] }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className={styles.btnOutline} onClick={() => setOpen(!open)} aria-expanded={open}>
-        {open ? <X size={16} aria-hidden /> : <MapIcon size={16} aria-hidden />} {open ? "Hide map" : "Show map"}
+      <button type="button" className={s.link} onClick={() => setOpen(!open)} aria-expanded={open}>
+        {open ? <X size={16} aria-hidden /> : <MapIcon size={16} aria-hidden />} {open ? "Hide map" : "Show on map"}
       </button>
       {open && <div className={styles.map}><GuideMap pins={pins} /></div>}
     </>

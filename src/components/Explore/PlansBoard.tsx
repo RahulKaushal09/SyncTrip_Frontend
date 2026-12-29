@@ -52,15 +52,19 @@ export default function PlansBoard({ items, initialCat, cities, club }: Props) {
   return (
     <>
       <header className={s.head}>
-        <h1 className={`${s.h1} ${s.plansTitle}`}>
-          Plans in{" "}
-          <label className={s.citySelect}>
-            <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)}>
-              {[ALL, ...cities].map((c) => <option key={c}>{c}</option>)}
-            </select>
-            <ChevronDown size={28} strokeWidth={2.4} aria-hidden="true" />
-          </label>
-        </h1>
+        {/* The city menu sits beside the heading: inside it, Google reads every city name as the title. */}
+        <div className={s.plansTitle}>
+          <h1 className={s.h1}>Plans near you</h1>
+          <span className={s.plansTitle} style={{ flexWrap: "nowrap", minWidth: 0 }}>
+            <span className={s.h1} style={{ flex: "none" }} aria-hidden="true">in</span>
+            <label className={s.citySelect} style={{ flex: "0 1 auto", minWidth: 0 }}>
+              <select aria-label="City" value={city} onChange={(e) => setCity(e.target.value)}>
+                {[ALL, ...cities].map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <ChevronDown size={28} strokeWidth={2.4} aria-hidden="true" />
+            </label>
+          </span>
+        </div>
         <p className={s.lead}>Movies, rides, hangouts and hosted events with people nearby. Join one, or post your own.</p>
         <div className={ui.chips} role="group" aria-label="Kind of plan">
           {kinds.map((k) => (

@@ -28,6 +28,10 @@ export type Game = {
   intro: string[];
   /** Teams or roles, one line each. */
   sides: { name: string; text: string }[];
+  /** How many of each `sides` entry, in the same order, by number of players. Sides past the end run the game. */
+  counts?: Record<number, number[]>;
+  /** Games with a night and a day are shown side by side; `howToPlay` is used for the rest. */
+  phases?: { setup: string; night: string[]; day: string[] };
   howToPlay: string[];
   winning: string[];
   tips: string[];
@@ -46,11 +50,11 @@ export const GAMES: Game[] = [
     keywords: ["mafia game", "mafia game rules", "how to play mafia", "mafia party game", "mafia card game", "mafia game roles"],
     h1: "Mafia game rules: how to play Mafia with friends",
     tagline: "The classic party game of lying, accusing and voting people out.",
-    players: "6–15+ players",
-    time: "20–40 min",
+    players: "6-15+ players",
+    time: "20-40 min",
     intro: [
       "Mafia is the party game behind Werewolf, Secret Hitler and most social deduction games. A small Mafia team hides among the townspeople; every night they quietly remove someone, and every day the town argues, accuses and votes to eliminate whoever they think is guilty.",
-      "You need nothing but people and a narrator. A deck of playing cards works as role cards, which is why Mafia is a staple of college hostels, office parties and game nights.",
+      "You need nothing but people and a narrator. A deck of playing cards works as role cards, which is why Mafia is a staple of college hostels and house parties.",
     ],
     sides: [
       { name: "Mafia", text: "About one in every four players. They know each other and pick a victim each night." },
@@ -59,6 +63,22 @@ export const GAMES: Game[] = [
       { name: "Detective", text: "A townsperson who secretly learns one player's team each night." },
       { name: "Narrator", text: "Not a player. Hands out roles, runs the night and keeps the game moving." },
     ],
+    counts: { 6: [1, 3, 1, 1], 7: [1, 4, 1, 1], 8: [2, 4, 1, 1], 9: [2, 5, 1, 1], 10: [2, 6, 1, 1], 11: [2, 7, 1, 1], 12: [3, 7, 1, 1], 13: [3, 8, 1, 1], 14: [3, 9, 1, 1], 15: [3, 10, 1, 1] },
+    phases: {
+      setup: "The narrator gives everyone one secret card: for example, aces for Mafia, a king for the Doctor, a queen for the Detective and number cards for everyone else.",
+      night: [
+        "Everyone closes their eyes.",
+        "The Mafia wake and silently agree on a victim.",
+        "The Doctor picks someone to save.",
+        "The Detective points at someone and gets a thumbs up or down.",
+      ],
+      day: [
+        "Everyone opens their eyes. The narrator says who is out, unless the Doctor saved them.",
+        "The town talks, accuses and defends. Anyone can name a suspect.",
+        "Vote. A majority sends that player out, and most groups then show the role.",
+        "Go back to night until one side wins.",
+      ],
+    },
     howToPlay: [
       "The narrator deals one secret role card to each player (for example, aces for Mafia, a king for the Doctor, a queen for the Detective, number cards for townspeople).",
       "Night: everyone closes their eyes. The narrator wakes the Mafia, who silently agree on a victim, then the Doctor (who picks someone to save) and the Detective (who points at someone and is shown a thumbs up or down).",
@@ -79,7 +99,7 @@ export const GAMES: Game[] = [
       { question: "How many players do you need for Mafia?", answer: "At least six, and it plays best with eight to fifteen. With more than fifteen, add a second Detective or Doctor and an extra Mafia member." },
       { question: "What is the difference between Mafia and Werewolf?", answer: "They're the same game with a different theme. Werewolf replaces the Mafia with werewolves and the Detective with a Seer, and commercial versions add many extra roles." },
       { question: "Can you play Mafia with playing cards?", answer: "Yes. Pick a card for each role (aces for Mafia, a king for the Doctor, a queen for the Detective) and number cards for townspeople, and deal them face down." },
-      { question: "Where can I play Mafia with new people?", answer: "SyncTrip clubs host board-game and social deduction nights at cafés; see the upcoming ones on this page, or post your own Mafia night on the app. Most people come alone." },
+      { question: "Where can I play Mafia with new people?", answer: "SyncTrip clubs host board games at cafés. See the upcoming ones on this page. Many people come alone." },
     ],
     related: ["werewolf", "secret-hitler", "blood-on-the-clocktower"],
   },
@@ -93,7 +113,7 @@ export const GAMES: Game[] = [
     keywords: ["secret hitler", "secret hitler game", "secret hitler rules", "how to play secret hitler", "secret hitler board game", "secret hitler online"],
     h1: "Secret Hitler rules: how to play, explained simply",
     tagline: "A tense game of elections, policies and a hidden leader, set in 1930s Germany.",
-    players: "5–10 players",
+    players: "5-10 players",
     time: "~45 min",
     intro: [
       "Secret Hitler is a social deduction game by Goat Wolf & Cabbage. Players are secretly split into Liberals and Fascists, and one Fascist is Hitler. The Liberals are the majority but don't know who anyone is; the Fascists know each other and need to stay hidden long enough to take over.",
@@ -104,8 +124,9 @@ export const GAMES: Game[] = [
       { name: "Fascists", text: "The minority. They know each other (and who Hitler is) and try to pass Fascist laws or get Hitler elected." },
       { name: "Hitler", text: "On the Fascist team. In larger games Hitler doesn't know who the Fascists are, so has to play it safe." },
     ],
+    counts: { 5: [3, 1, 1], 6: [4, 1, 1], 7: [4, 2, 1], 8: [5, 2, 1], 9: [5, 3, 1], 10: [6, 3, 1] },
     howToPlay: [
-      "Deal secret roles. The Fascists open their eyes to see each other and Hitler (in 5–6 player games Hitler sees them too).",
+      "Deal secret roles. The Fascists open their eyes to see each other and Hitler (in 5-6 player games Hitler sees them too).",
       "The presidency rotates around the table. The presidential candidate nominates a Chancellor, and everyone votes Ja! (yes) or Nein! (no) at the same time.",
       "If the vote fails, the presidency moves on; three failed elections in a row and the top law is passed automatically.",
       "If it passes, the President secretly draws three policy cards, discards one and hands two to the Chancellor, who discards one and enacts the other. The deck has more Fascist than Liberal policies, so bad luck and lies look the same.",
@@ -122,8 +143,8 @@ export const GAMES: Game[] = [
     ],
     faqs: [
       { question: "How many players do you need for Secret Hitler?", answer: "Five to ten. It plays best with seven to ten, when Hitler no longer knows the other Fascists." },
-      { question: "How long does a game of Secret Hitler take?", answer: "Around 30–45 minutes, plus a few minutes to explain the rules on a first game." },
-      { question: "Where can I play Secret Hitler in India?", answer: "Board-game cafés and SyncTrip game nights run social deduction games like Secret Hitler. See the upcoming nights on this page, or post your own table on the SyncTrip app." },
+      { question: "How long does a game of Secret Hitler take?", answer: "Around 30-45 minutes, plus a few minutes to explain the rules on a first game." },
+      { question: "Where can I play Secret Hitler in India?", answer: "Board game cafés and SyncTrip clubs run social deduction games like Secret Hitler. See the upcoming dates on this page, or post your own table on the SyncTrip app." },
     ],
     related: ["avalon", "mafia", "coup"],
   },
@@ -137,8 +158,8 @@ export const GAMES: Game[] = [
     keywords: ["blood on the clocktower", "blood on the clocktower rules", "how to play blood on the clocktower", "botc", "blood on the clocktower trouble brewing"],
     h1: "Blood on the Clocktower: how to play, for first-timers",
     tagline: "The deepest social deduction game there is, run by a Storyteller.",
-    players: "5–20 players",
-    time: "60–120 min",
+    players: "5-20 players",
+    time: "60-120 min",
     intro: [
       "Blood on the Clocktower, by The Pandemonium Institute, is Mafia grown up. A Demon and its Minions hide in a small town; every player has a unique character with an ability, and a Storyteller runs the game and can bend it to keep it close. Dead players stay in the game, keep talking and still get one last vote, so nobody sits out.",
       "It is best learned at a table with an experienced Storyteller. SyncTrip clubs run Clocktower nights in Chandigarh, and newcomers are always welcome.",
@@ -150,6 +171,20 @@ export const GAMES: Game[] = [
       { name: "Demon (evil)", text: "Kills one player most nights. If the Demon dies, good wins." },
       { name: "Storyteller", text: "Runs the game, gives out information at night, and keeps the game balanced and fun." },
     ],
+    counts: { 5: [3, 0, 1, 1], 6: [3, 1, 1, 1], 7: [5, 0, 1, 1], 8: [5, 1, 1, 1], 9: [5, 2, 1, 1], 10: [7, 0, 2, 1], 11: [7, 1, 2, 1], 12: [7, 2, 2, 1], 13: [9, 0, 3, 1], 14: [9, 1, 3, 1], 15: [9, 2, 3, 1] },
+    phases: {
+      setup: "The Storyteller deals each player a secret character from a script. The starter script, Trouble Brewing, is the one to learn on.",
+      night: [
+        "Players close their eyes.",
+        "The Storyteller wakes characters one by one to use their abilities and gives them information.",
+        "The Demon chooses a victim.",
+      ],
+      day: [
+        "Players talk in groups, swap claims and hunt for the Demon. Minions and some good characters may have been told false information.",
+        "Players nominate and vote. If the votes reach at least half of the living players, the top-voted player is executed at the end of the day.",
+        "Dead players keep their eyes open and keep talking, and each has one ghost vote for the rest of the game.",
+      ],
+    },
     howToPlay: [
       "The Storyteller deals each player a secret character from a script. The starter script, Trouble Brewing, is the one to learn on.",
       "Night: players close their eyes. The Storyteller wakes characters one by one to use their abilities and give them information; the Demon chooses a victim.",
@@ -184,11 +219,11 @@ export const GAMES: Game[] = [
     keywords: ["werewolf game", "werewolf game rules", "how to play werewolf", "werewolf card game", "one night ultimate werewolf"],
     h1: "Werewolf game rules: how to play Werewolf",
     tagline: "Hunt the werewolves in your village before they eat everyone.",
-    players: "6–20 players",
-    time: "20–45 min",
+    players: "6-20 players",
+    time: "20-45 min",
     intro: [
       "Werewolf is Mafia with a village theme: a few werewolves hide among villagers, kill someone each night, and the village votes each day to find them. Published versions like Ultimate Werewolf add dozens of special roles.",
-      "One Night Ultimate Werewolf squeezes the idea into a single ten-minute round, which makes it a great warm-up at a game night.",
+      "One Night Ultimate Werewolf squeezes the idea into a single ten-minute round, which makes it a great warm-up before longer games.",
     ],
     sides: [
       { name: "Werewolves", text: "Know each other and pick a villager to eliminate each night." },
@@ -196,6 +231,20 @@ export const GAMES: Game[] = [
       { name: "Seer", text: "A villager who secretly learns one player's role each night." },
       { name: "Moderator", text: "Runs the game, wakes roles at night and reveals what happened." },
     ],
+    counts: { 6: [1, 4, 1], 7: [1, 5, 1], 8: [2, 5, 1], 9: [2, 6, 1], 10: [2, 7, 1], 11: [2, 8, 1], 12: [3, 8, 1], 13: [3, 9, 1], 14: [3, 10, 1], 15: [3, 11, 1], 16: [4, 11, 1], 17: [4, 12, 1], 18: [4, 13, 1], 19: [4, 14, 1], 20: [5, 14, 1] },
+    phases: {
+      setup: "The moderator deals one role card to each player, face down. Use about one werewolf for every four or five players.",
+      night: [
+        "Everyone closes their eyes.",
+        "The werewolves wake and choose a victim together.",
+        "The Seer wakes and checks one player's role.",
+      ],
+      day: [
+        "Everyone opens their eyes. The moderator says who was eliminated.",
+        "The village talks, then votes to eliminate a suspect.",
+        "Go back to night until one side wins.",
+      ],
+    },
     howToPlay: [
       "Deal one role card per player, face down. Use about one werewolf for every four or five players.",
       "Night: everyone closes their eyes. The moderator wakes the werewolves to choose a victim, then the Seer to check one player.",
@@ -213,8 +262,8 @@ export const GAMES: Game[] = [
     ],
     faqs: [
       { question: "Is Werewolf the same as Mafia?", answer: "Yes, it's the same core game with a different theme. Werewolf versions usually add more special roles." },
-      { question: "What is One Night Ultimate Werewolf?", answer: "A one-round version for 3–10 players that takes about ten minutes, with no moderator needed thanks to an app." },
-      { question: "Where can I play Werewolf with new people?", answer: "Join a SyncTrip game night (upcoming ones are listed on this page) or post your own Werewolf night on the app and let people nearby join." },
+      { question: "What is One Night Ultimate Werewolf?", answer: "A one-round version for 3-10 players that takes about ten minutes, with no moderator needed thanks to an app." },
+      { question: "Where can I play Werewolf with new people?", answer: "Join a SyncTrip board games event (upcoming ones are listed on this page) or post your own Werewolf night on the app and let people nearby join." },
     ],
     related: ["mafia", "blood-on-the-clocktower", "spyfall"],
   },
@@ -224,11 +273,11 @@ export const GAMES: Game[] = [
     name: "Spyfall",
     seoTitle: "Spyfall Rules: How to Play the Spy Game",
     seoDescription:
-      "Spyfall rules in two minutes: one spy, one secret location, a round of questions and a vote. Perfect for 3–8 players. Find game nights near you.",
+      "Spyfall rules in two minutes: one spy, one secret location, a round of questions and a vote. Perfect for 3-8 players. Find game nights near you.",
     keywords: ["spyfall", "spyfall game", "spyfall online", "how to play spyfall", "spyfall rules"],
     h1: "Spyfall rules: how to play the spy game",
     tagline: "Everyone knows where you are, except the spy.",
-    players: "3–8 players",
+    players: "3-8 players",
     time: "~10 min a round",
     intro: [
       "Spyfall, by Alexandr Ushan, is a fast question-and-answer game. Everyone gets the same secret location, like a beach or a submarine, except one player: the spy, who has no idea where they are.",
@@ -256,7 +305,7 @@ export const GAMES: Game[] = [
     faqs: [
       { question: "How many players do you need for Spyfall?", answer: "Three to eight. It's at its best with five to eight players." },
       { question: "Can you play Spyfall online?", answer: "Yes, there are free web versions that deal locations to everyone's phone, which also works around a table." },
-      { question: "Where can I play party games like Spyfall?", answer: "SyncTrip game nights often mix quick party games like Spyfall with longer social deduction games. See what's coming up on this page." },
+      { question: "Where can I play party games like Spyfall?", answer: "SyncTrip board games events often mix quick party games like Spyfall with longer social deduction games. See what's coming up on this page." },
     ],
     related: ["werewolf", "coup", "mafia"],
   },
@@ -270,11 +319,11 @@ export const GAMES: Game[] = [
     keywords: ["coup card game", "coup board game", "coup rules", "how to play coup"],
     h1: "Coup card game rules: how to play Coup",
     tagline: "A 15-minute bluffing game where anyone might be lying.",
-    players: "2–6 players",
+    players: "2-6 players",
     time: "~15 min",
     intro: [
       "Coup, by Rikki Tahta, is a tiny card game about bluffing your way to power. Each player has two face-down character cards (their influence) and a couple of coins, and can claim to be any character, whether they hold it or not.",
-      "Lose both cards and you're out. Last player standing wins. It's quick, cheap and a favourite warm-up at game nights.",
+      "Lose both cards and you're out. Last player standing wins. It's quick, cheap and a favourite warm-up before longer games.",
     ],
     sides: [
       { name: "Duke", text: "Take three coins as tax. Blocks Foreign Aid." },
@@ -311,7 +360,7 @@ export const GAMES: Game[] = [
     keywords: ["avalon board game", "the resistance avalon", "avalon rules", "how to play avalon"],
     h1: "Avalon rules: how to play The Resistance: Avalon",
     tagline: "Arthur's knights against Mordred's spies, with no player eliminations.",
-    players: "5–10 players",
+    players: "5-10 players",
     time: "~30 min",
     intro: [
       "The Resistance: Avalon, by Don Eskridge, is a social deduction game where nobody gets eliminated. Good players try to complete quests while hidden evil players sabotage them, and Merlin knows who's evil but can't say so openly.",
@@ -323,6 +372,7 @@ export const GAMES: Game[] = [
       { name: "Minions of Mordred (evil)", text: "Know each other and try to fail quests." },
       { name: "Assassin (evil)", text: "Gets one guess at Merlin if good completes three quests." },
     ],
+    counts: { 5: [2, 1, 1, 1], 6: [3, 1, 1, 1], 7: [3, 1, 2, 1], 8: [4, 1, 2, 1], 9: [5, 1, 2, 1], 10: [5, 1, 3, 1] },
     howToPlay: [
       "Deal roles. Evil players open their eyes to see each other; then Merlin is shown who is evil.",
       "The leader proposes a team for the quest. Everyone votes openly to approve or reject.",

@@ -1,178 +1,107 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
-import { CityPage, getCityPage } from "@/data/cityPages";
+import { ArrowRight } from "lucide-react";
+import { getCityPage, type CityPage } from "@/data/cityPages";
 import { ROUTES } from "@/constants";
-import { cityImage } from "@/lib/cityImages";
+import { Band, Crumbs, Faqs, MoreLink, s, siteClass } from "@/components/Site/parts";
+import AppBar from "@/components/CityGuide/AppBar";
 import styles from "./CityLanding.module.css";
 
-type Props = {
-  city: CityPage;
-};
-
 /**
- * A city landing page for the Delhi NCR cluster.
- *
- * Two jobs, in this order:
- *  1. Answer the search ("make friends in gurgaon", "weekend plans", "turf near
- *     me") with specific, locally true copy rather than a signup wall.
- *  2. Be the internal-linking hub the homepage never was — every getaway links
- *     to its /location page, every activity to /explore/plans, and each city to
- *     its neighbours. That link graph is what gets 776 orphaned pages crawled.
+ * /city/<city> for a city without a full guide yet (today: Faridabad). Answers
+ * "things to do / make friends in <city>" with ideas to post, since nothing is
+ * hosted there, and links on to the getaways and the nearby city guides.
  */
-export default function CityLanding({ city }: Props) {
+export default function CityLanding({ city }: { city: CityPage }) {
+  const track = { campaign: `city_guide_${city.slug}`, term: city.slug };
   const nearby = city.nearby.map(getCityPage).filter((c): c is CityPage => c !== null);
-  // The city's photo from the backend, when it has one (Faridabad doesn't yet).
-  const photo = cityImage(city.slug);
 
   return (
-    <div className={styles.page}>
-      <header className={`${styles.hero} ${photo ? styles.heroPhoto : ""}`}>
-        {photo && (
-          <>
-            {/* LCP image; Gumlet resizes and picks the format. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={styles.heroImg} src={photo.src} alt={photo.alt} fetchPriority="high" />
-            <div className={styles.heroShade} />
-          </>
+    <div className={siteClass}>
+      <Crumbs items={[{ label: "Home", href: "/" }, { label: city.name }]} />
+
+      <header className={s.cityHero}>
+        {/* eslint-disable @next/next/no-img-element -- local files, already sized */}
+        {city.photo && (
+          <img src={city.photo.src} srcSet={`${city.photo.small} 800w, ${city.photo.src} 1600w`} sizes="(max-width: 640px) 100vw, 1100px" alt={city.photo.alt} fetchPriority="high" />
         )}
-        <div className={styles.heroInner}>
-          <div className={styles.kickerWrap}>
-            <span className={styles.kickerDot} />
-            <span className={styles.kicker}>
-              {city.name}
-              {city.altName ? ` · ${city.altName}` : ""} · {city.state}
-            </span>
-          </div>
-
-          <h1 className={styles.h1}>{city.h1}</h1>
-
-          {city.intro.map((paragraph) => (
-            <p key={paragraph.slice(0, 40)} className={styles.intro}>
-              {paragraph}
-            </p>
-          ))}
-
-          <div className={styles.heroCtaRow}>
-            <Link href={ROUTES.PLANS} className={styles.ctaPrimary}>
-              See plans near {city.name}
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-            <Link href={ROUTES.EXPLORE} className={styles.ctaSecondary}>
-              Explore destinations
-            </Link>
+        <div className={s.cityHeroText}>
+          <h1 className={s.h1}>{city.h1}</h1>
+          <div className={s.actions}>
+            <a href="#get-app" className={s.cta}>Post a plan</a>
+            <Link href={ROUTES.PLANS} className={`${s.pill} ${s.onPhoto}`} style={{ minHeight: 50 }}>See plans near you</Link>
           </div>
         </div>
       </header>
 
-      <div className={styles.body}>
-        <section>
-          <h2 className={styles.sectionTitle}>What people do together in {city.name}</h2>
-          <p className={styles.sectionLead}>
-            Four kinds of plan run all week here. Every one of them is easier with three or four other people, and every
-            one of them is on SyncTrip.
-          </p>
+      {city.intro.map((t) => <p key={t} className={styles.intro}>{t}</p>)}
 
-          <div className={styles.cardGrid}>
-            {city.activities.map((activity) => (
-              <article key={activity.id} className={styles.card}>
-                <span className={styles.cardIcon} aria-hidden="true">
-                  {activity.icon}
-                </span>
-                <h3 className={styles.cardTitle}>{activity.title}</h3>
-                <p className={styles.cardBlurb}>{activity.blurb}</p>
-                <ul className={styles.spotList}>
-                  {activity.spots.map((spot) => (
-                    <li key={spot} className={styles.spotItem}>
-                      <span className={styles.spotDot} aria-hidden="true" />
-                      {spot}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            ))}
-          </div>
-        </section>
+      <section className={s.section} aria-labelledby="ideas-title">
+        <div>
+          <h2 id="ideas-title" className={s.h2}>Start one of these</h2>
+          <p className={s.soft}>Pick one and post it in the app. Change the time and place to suit you.</p>
+        </div>
+        <div className={styles.ideas}>
+          {city.activities.map((a) => (
+            <article key={a.id} className={styles.idea}>
+              {a.image && <img src={a.image.src} alt={a.image.alt} loading="lazy" />}
+              <h3>{a.title}</h3>
+              <p className={s.soft}>{a.blurb}</p>
+              {a.post && <a href="#get-app" className={styles.post}>Post: {a.post}<ArrowRight size={18} aria-hidden="true" /></a>}
+            </article>
+          ))}
+        </div>
+      </section>
 
-        <section>
-          <h2 className={styles.sectionTitle}>Where {city.name} meets up</h2>
-          <div className={styles.chipRow}>
-            {city.localities.map((locality) => (
-              <span key={locality} className={styles.chip}>
-                {locality}
-              </span>
-            ))}
-          </div>
-          <p className={styles.note}>{city.localitiesNote}</p>
-        </section>
+      <section className={styles.areas} aria-labelledby="areas-title">
+        <div>
+          <h2 id="areas-title" className={s.h2}>Which side of town?</h2>
+          <p>{city.localitiesNote}</p>
+        </div>
+        <ul>{city.localities.map((l) => <li key={l}>{l}</li>)}</ul>
+      </section>
 
-        <section className={styles.band}>
-          <h2 className={styles.bandTitle}>Clubs and club events in {city.name}</h2>
-          <p className={styles.bandText}>{city.clubsNote}</p>
-          <Link href={ROUTES.PLANS} className={styles.ctaPrimary}>
-            Discover clubs &amp; events
-            <ArrowRight size={18} aria-hidden="true" />
-          </Link>
-        </section>
+      <section className={s.section} aria-labelledby="getaways-title">
+        <h2 id="getaways-title" className={s.h2}>Get out for a day or two</h2>
+        <div className={styles.trips}>
+          {city.getaways.map((g) => (
+            <Link key={g.slug} href={`/location/${g.slug}`} className={styles.trip}>
+              {g.image && <img src={g.image} alt="" loading="lazy" />}
+              <span className={s.when}>{g.distance}</span>
+              <b>{g.name}</b>
+              <small>{g.note}</small>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-        <section>
-          <h2 className={styles.sectionTitle}>Weekend getaways from {city.name}</h2>
-          <p className={styles.sectionLead}>
-            Drive times are the realistic ones, not the ones Google shows at 4am. Each destination has a guide with what
-            to see and who else is planning a trip there.
-          </p>
-          <div className={styles.linkGrid}>
-            {city.getaways.map((getaway) => (
-              <Link key={getaway.slug} href={`/location/${getaway.slug}`} className={styles.linkCard}>
-                <span className={styles.linkTop}>
-                  <span className={styles.linkName}>{getaway.name}</span>
-                  <span className={styles.linkDistance}>{getaway.distance}</span>
-                </span>
-                <span className={styles.linkNote}>{getaway.note}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
+      <section className={s.section} aria-labelledby="nearby-title">
+        <h2 id="nearby-title" className={s.h2}>Close by in Delhi NCR</h2>
+        <div className={styles.near}>
+          {nearby.map((c) => (
+            <Link key={c.slug} href={`/city/${c.slug}`} className={s.tile}>
+              <img src={`/city-guides/faridabad-near-${c.slug}.webp`} alt="" loading="lazy" />
+              <span><b>{c.name}</b></span>
+            </Link>
+          ))}
+        </div>
+        {/* eslint-enable @next/next/no-img-element */}
+        {city.reads.map((r) => <MoreLink key={r.slug} href={`/blogs/${r.slug}`}>{r.title}</MoreLink>)}
+      </section>
 
-        {city.reads.length > 0 && (
-          <section>
-            <h2 className={styles.sectionTitle}>Worth reading before you plan</h2>
-            <div className={styles.inlineLinks}>
-              {city.reads.map((read) => (
-                <Link key={read.slug} href={`/blogs/${read.slug}`} className={styles.inlineLink}>
-                  {read.title}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+      <Faqs title={`New to ${city.name}?`} items={city.faqs} />
 
-        <section>
-          <h2 className={styles.sectionTitle}>Questions people ask about meeting people in {city.name}</h2>
-          <div className={styles.faqList}>
-            {city.faqs.map((faq) => (
-              <article key={faq.question} className={styles.faqItem}>
-                <h3 className={styles.faqQ}>{faq.question}</h3>
-                <p className={styles.faqA}>{faq.answer}</p>
-              </article>
-            ))}
-          </div>
-        </section>
+      <Band id="get-app" title="Don't wait for your group chat to agree." text={`Post what you want to do in ${city.name}. People who are free can join.`} track={track} />
 
-        {nearby.length > 0 && (
-          <section>
-            <h2 className={styles.sectionTitle}>Nearby in Delhi NCR</h2>
-            <div className={styles.inlineLinks}>
-              {nearby.map((other) => (
-                <Link key={other.slug} href={`/city/${other.slug}`} className={styles.inlineLink}>
-                  <MapPin size={15} aria-hidden="true" />
-                  Plans in {other.name}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
+      {city.credits && (
+        <p className={s.fine}>
+          Photos:{" "}
+          {city.credits.map((c, i) => (
+            <React.Fragment key={c.url}>{i > 0 && "; "}{c.label} by <a href={c.url} target="_blank" rel="noopener noreferrer nofollow">{c.author} ({c.license})</a></React.Fragment>
+          ))}.
+        </p>
+      )}
+      <AppBar track={track} text={`Find people to go with in ${city.name}`} />
     </div>
   );
 }

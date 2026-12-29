@@ -4,6 +4,7 @@ import { ArrowRight, Bike, ChevronDown, Clapperboard, Coffee, Ticket, Trophy } f
 import { agendaDay, type AgendaItem } from "@/lib/agenda";
 import { formatTime } from "@/components/Share/shareFormat";
 import { brandFonts } from "@/fonts/brand";
+import { CITY_GUIDES } from "@/data/cityGuides";
 import { appStoreUrl, playStoreUrl, type StoreTrack } from "@/lib/storeLinks";
 import page from "@/components/Share/EventPage.module.css";
 import s from "./Site.module.css";
@@ -131,5 +132,16 @@ export function HappeningCards({ id = "happening", title, sub, items, empty }: {
         </div>
       ) : <div className={s.panel}>{empty}</div>}
     </section>
+  );
+}
+
+/** One tile per guide city, or per city's guide for one activity. */
+export function CityTiles({ activity }: { activity?: string }) {
+  return (
+    <div className={s.cityTiles}>
+      {CITY_GUIDES.map((c) => (
+        <Link key={c.citySlug} href={`/city/${c.citySlug}${activity ? `/${activity}` : ""}`}>{c.cityName}<ArrowRight size={18} aria-hidden="true" /></Link>
+      ))}
+    </div>
   );
 }

@@ -14,6 +14,10 @@ export type PassPrices = { solo: number; duo: number; ladies?: number };
 export type Pricing = {
   prices: Record<Variant, PassPrices>;
   ladiesPass: { enabled: boolean; creditBack: boolean };
+  /** Booking fee inside the price, as a % of the ticket. 0 = off, or an older server. */
+  feePct: number;
+  /** The fee comes back too when we can't make the group. */
+  feeBackIfWeFail: boolean;
 };
 
 const BASE = process.env.NEXT_PUBLIC_BACKEND_BASE_URL || "https://synctrip.in/api";
@@ -25,6 +29,8 @@ export const DEFAULT_PRICING: Pricing = {
     sports: { solo: 249, ladies: 99, duo: 449 },
   },
   ladiesPass: { enabled: true, creditBack: true },
+  feePct: 0,
+  feeBackIfWeFail: false,
 };
 
 /** Server-side, cached 5 minutes. */
@@ -35,14 +41,35 @@ export async function getPricing(): Promise<Pricing> {
     const data = await res.json();
     const prices = { ...DEFAULT_PRICING.prices, ...(data?.prices || {}) } as Pricing["prices"];
     const lp = data?.ladiesPass;
+    const bf = data?.bookingFee;
     return {
       prices,
       // Older servers send no ladiesPass: the Ladies' Pass is on with money back (the old ₹99 deposit).
       ladiesPass: lp ? { enabled: lp.enabled !== false, creditBack: lp.creditBack !== false } : DEFAULT_PRICING.ladiesPass,
+      feePct: bf?.enabled && Number(bf.pct) > 0 ? Number(bf.pct) : 0,
+      feeBackIfWeFail: bf?.backIfWeFail === true,
     };
   } catch {
     return DEFAULT_PRICING;
   }
+}
+
+/** The booking fee inside a price. Same maths as the server and the app. */
+export const feeIn = (amount: number, p: Pricing) =>
+  p.feePct > 0 && amount > 1 ? Math.min(Math.round((amount * p.feePct) / (100 + p.feePct)), amount - 1) : 0;
+
+/** True when a refund from us keeps the booking fee, so "full refund" would be wrong. */
+export const feeStays = (p: Pricing) => p.feePct > 0 && !p.feeBackIfWeFail;
+
+/** The "What if you can't find my group?" answer. */
+export function refundAnswer(p: Pricing, what: "group" | "game", booked: string) {
+  const back = feeStays(p)
+    ? "you get your ticket money back within 48 hours (the booking fee isn't refundable)"
+    : "you get a full refund within 48 hours";
+  const cancel = p.feePct > 0
+    ? "get the full amount back as SyncTrip credit instantly"
+    : "get the full amount back as SyncTrip credit instantly, or to your bank minus a 3% processing fee";
+  return `If we can't make a ${what} for your date, ${back}, or move to the next date if you prefer. Changed your mind? Until bookings close (8 pm the day before) you can cancel in the SyncTrip app: ${cancel}. After bookings close we've booked ${booked}, so it can't be cancelled.`;
 }
 
 export const rupees = (n?: number | null) => (n ? `₹${n.toLocaleString("en-IN")}` : "");

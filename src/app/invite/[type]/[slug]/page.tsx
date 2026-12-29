@@ -1,19 +1,14 @@
-import TripPreviewClient from "@/components/Trips/TripPreviewClient";
-import PlanPreviewClient from "@/components/Trips/PlanPreviewClient";
+import PlanInvite from "@/components/Invite/PlanInvite";
+import OpenInApp from "@/components/Invite/OpenInApp";
+import { inviteSummary, isPlanType, planInvite, type InviteData } from "@/lib/planInvite";
+import { tripInvite, tripPlace } from "@/lib/tripInvite";
+import { photoUrl } from "@/utils/photoUrl";
 import { UserTripPreview, PlanPreview } from "@/types";
 import { ApiService } from "@/utils";
 import { Metadata } from "next";
 import { notFound } from "next/navigation"; // 👈 Import notFound for 404 handling
-import { redirect } from "next/navigation";
-import { redirectToStore } from "@/utils/redirectToStore";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
-
-type SeoData = {
-  seo_title?: string;
-  seo_description?: string;
-  seo_keywords?: string[];
-};
 
 type JsonLd = {
   "@context": string;
@@ -24,12 +19,11 @@ type InviteType = "trips" | "sports" | "riders" | "outing" | "movies";
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-const PLAN_TYPE_LABELS: Record<string, string> = {
-  sports: "Sports Plan",
-  riders: "Ride",
-  outing: "Outing",
-  movies: "Movie Plan",
-};
+const SITE = "https://synctrip.in";
+const APP_STORE_ID = "6761762665";
+
+/** Plan text is written by users: "<" must never close the script tag it sits in. */
+const jsonLdHtml = (data: JsonLd) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
 
 const getTripIdFromSlug = (slug: string): string => {
   const parts = slug.split("_");
@@ -69,60 +63,32 @@ async function getPlanData(type: InviteType, planId: string): Promise<PlanPrevie
 
 // ─── JSON-LD builders ────────────────────────────────────────────────────────
 
-function buildTripJsonLd(trip: UserTripPreview, seo: SeoData, slug: string): JsonLd {
+/** 1200 x 630, the shape link previews use. */
+const tripImage = (trip: UserTripPreview) => (trip.tripImage ? photoUrl(trip.tripImage, 1200, 630) : `${SITE}/og-home.png`);
+
+function buildTripJsonLd(trip: UserTripPreview, x: InviteData, url: string): JsonLd {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        name: "SyncTrip",
-        url: "https://synctrip.in",
-        logo: "https://synctrip.in/logo_main_withoutBG.png",
-        foundingDate: "2025",
-        description: "A collaborative travel planning platform letting groups synchronise trips, rides, sports and outings in real-time.",
-      },
-      {
-        "@type": "TouristTrip",
-        name: seo.seo_title || trip.tripName,
-        description: seo.seo_description || trip.tripDescription,
-        image: trip.tripImage,
-        url: `${process.env.NEXT_PUBLIC_BASE_URL}/invite/trips/${slug}`,
-        startDate: trip.startDate,
-        endDate: trip.endDate,
-        location: {
-          "@type": "Place",
-          name: trip.placeName || trip.locationName,
-        },
-      },
+      { "@type": "Organization", name: "SyncTrip", url: SITE, logo: `${SITE}/logo_main_withoutBG.png`, foundingDate: "2025" },
+      { "@type": "TouristTrip", name: x.title, description: inviteSummary(x), image: tripImage(trip), url, touristType: x.likes?.length ? x.likes : undefined },
     ],
   };
 }
 
-function buildPlanJsonLd(plan: PlanPreview, type: string, seo: SeoData, slug: string): JsonLd {
+function buildPlanJsonLd(plan: PlanPreview, x: InviteData, url: string): JsonLd {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Organization",
-        name: "SyncTrip",
-        url: "https://synctrip.in",
-        logo: "https://synctrip.in/logo_main_withoutBG.png",
-        foundingDate: "2025",
-        description: "A collaborative travel planning platform letting groups synchronise trips, rides, sports and outings in real-time.",
-      },
+      { "@type": "Organization", name: "SyncTrip", url: SITE, logo: `${SITE}/logo_main_withoutBG.png`, foundingDate: "2025" },
       {
         "@type": "SocialEvent",
-        name: seo.seo_title || plan.title,
-        description: seo.seo_description || plan.description,
-        image: plan.image ?? "https://synctrip.in/logo_main_withoutBG.png",
-        url: `${process.env.NEXT_PUBLIC_BASE_URL}/invite/${type}/${slug}`,
+        name: x.title,
+        description: inviteSummary(x),
+        image: plan.image ?? `${SITE}${x.photo?.src ?? "/og-home.png"}`,
+        url,
         startDate: plan.scheduleDate ?? undefined,
-        location: plan.venueName || plan.locationName
-          ? {
-            "@type": "Place",
-            name: plan.venueName || plan.locationName,
-          }
-          : undefined,
+        location: x.where ? { "@type": "Place", name: x.where.replace(/^Starts from /, "") } : undefined,
       },
     ],
   };
@@ -138,65 +104,42 @@ export async function generateMetadata({
   const { type, slug } = await params;
   const id = getTripIdFromSlug(slug);
 
-  const KNOWN_TYPES = ["trips", "sports", "riders", "outing", "movies"];
-  if (!KNOWN_TYPES.includes(type)) redirectToStore();
+  const other = { "apple-itunes-app": `app-id=${APP_STORE_ID}, app-argument=${SITE}/invite/${type}/${slug}` };
+  if (type !== "trips" && !isPlanType(type)) return { title: "You have an invite", robots: { index: false }, other };
 
   if (type === "trips") {
     const trip = await getTripData(id);
-
-    // 👈 Handle null trip gracefully for metadata
-    if (!trip) {
-      return { title: "Trip Not Found | SyncTrip" };
-    }
-
-    const seo: SeoData = (trip as UserTripPreview)?.seo || {};
-    const title = seo.seo_title || `${trip.tripName} · ${trip.locationName}`;
-    const description = seo.seo_description || trip.tripDescription;
-
+    if (!trip) return { title: "Trip not found" };
+    const x = tripInvite(trip);
+    const url = `${SITE}/invite/trips/${slug}`;
+    const description = inviteSummary(x);
+    const image = tripImage(trip);
     return {
-      title,
+      title: x.title,
       description,
-      keywords: seo.seo_keywords || trip.interests?.join(", "),
-      openGraph: {
-        title,
-        description,
-        url: `${process.env.NEXT_PUBLIC_BASE_URL}/invite/trips/${slug}`,
-        images: trip.tripImage ? [{ url: trip.tripImage, alt: trip.tripName }] : undefined,
-      },
-      alternates: {
-        canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/invite/trip/${slug}`,
-      },
+      openGraph: { title: x.title, description, url, siteName: "SyncTrip", type: "website", images: [{ url: image, alt: x.title }] },
+      twitter: { card: "summary_large_image", site: "@synctrip", title: x.title, description, images: [image] },
+      alternates: { canonical: url },
+      other,
     };
   }
 
-  // Non-trip types
-  const plan = await getPlanData(type as InviteType, id);
+  const plan = isPlanType(type) ? await getPlanData(type, id) : null;
+  if (!plan || !isPlanType(type)) return { title: "Plan not found" };
 
-  // 👈 Handle null plan gracefully for metadata
-  if (!plan) {
-    return { title: "Plan Not Found | SyncTrip" };
-  }
-
-  const seo: SeoData = {
-    seo_title: plan.title,
-    seo_description: plan.description || `${PLAN_TYPE_LABELS[type] ?? type} on SyncTrip`,
-  };
-  const typeLabel = PLAN_TYPE_LABELS[type] ?? type;
-  const title = seo.seo_title || `${plan.title} · ${typeLabel}`;
-  const description = seo.seo_description || plan.description || `Join this ${typeLabel.toLowerCase()} on SyncTrip`;
+  const x = planInvite(plan, type);
+  const title = x.title;
+  const description = inviteSummary(x);
+  const url = `${SITE}/invite/${type}/${slug}`;
+  const image = plan.image ?? `${SITE}${x.photo?.src ?? "/og-home.png"}`;
 
   return {
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      url: `${process.env.NEXT_PUBLIC_BASE_URL}/invite/${type}/${slug}`,
-      images: plan.image ? [{ url: plan.image, alt: plan.title }] : { url: "https://synctrip.in/logo_main_withoutBG.png", alt: plan.title },
-    },
-    alternates: {
-      canonical: `${process.env.NEXT_PUBLIC_BASE_URL}/invite/${type}/${slug}`,
-    },
+    openGraph: { title: x.title, description, url, siteName: "SyncTrip", type: "website", images: [{ url: image, alt: x.title }] },
+    twitter: { card: "summary_large_image", site: "@synctrip", title: x.title, description, images: [image] },
+    alternates: { canonical: url },
+    other,
   };
 }
 
@@ -210,50 +153,32 @@ const InvitePage = async ({
   const { type, slug } = await params;
   const id = getTripIdFromSlug(slug);
 
-  const KNOWN_TYPES = ["trips", "sports", "riders", "outing", "movies"];
-
-  if (!KNOWN_TYPES.includes(type)) redirectToStore();
+  const path = `/invite/${type}/${slug}`;
+  if (type !== "trips" && !isPlanType(type)) return <OpenInApp path={path} type={type} />;
 
   if (type === "trips") {
     const trip = await getTripData(id);
-
-    // 👈 Redirects to the closest default Next.js 404 page (app/not-found.tsx)
     if (!trip) notFound();
-
-    const seo: SeoData = (trip as UserTripPreview)?.seo || {};
-    const jsonLd = buildTripJsonLd(trip, seo, slug);
-
+    const x = tripInvite(trip);
+    const there = await tripPlace(trip);
     return (
       <>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-        <TripPreviewClient trip={trip} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(buildTripJsonLd(trip, x, `${SITE}${path}`))} />
+        <PlanInvite x={x} type="trips" id={id} url={`${SITE}${path}`} path={path} there={there} />
       </>
     );
   }
 
-  // Non-trip plan types
-  const plan = await getPlanData(type as InviteType, id);
+  const plan = isPlanType(type) ? await getPlanData(type, id) : null;
 
   // 👈 Redirects to the closest default Next.js 404 page
-  if (!plan) notFound();
+  if (!plan || !isPlanType(type)) notFound();
 
-  const seo: SeoData = {
-    seo_title: plan.title,
-    seo_description: plan.description || `${PLAN_TYPE_LABELS[type] ?? type} on SyncTrip`,
-    seo_keywords: ["synctrip", "social planning", "collaborative planning", "trip planning", "ride sharing", "sports meetups", "movie plans", "hangouts"]
-  };
-  const jsonLd = buildPlanJsonLd(plan, type, seo, slug);
-
+  const x = planInvite(plan, type);
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <PlanPreviewClient plan={plan} type={type} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdHtml(buildPlanJsonLd(plan, x, `${SITE}${path}`))} />
+      <PlanInvite x={x} type={type} id={id} url={`${SITE}${path}`} path={path} />
     </>
   );
 };

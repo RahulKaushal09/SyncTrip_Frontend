@@ -172,3 +172,5 @@ body:has(.stl) .App{overflow-x:clip!important}
 .stl .step,.stl .scard,.stl .sprice,.stl.p-hangouts .type,.stl.p-events .ev{border-radius:18px}
 .stl.p-events .ev:hover{transform:none;box-shadow:none;border-color:var(--navy)}
 @media (max-width:600px){.stl section{padding:52px 0}.stl .hero{padding:28px 0 40px}.stl .hero .chip{font-size:13px;max-width:100%;padding-right:10px}}
+.stl .fee-note{margin:14px 0 0;font-size:14px;line-height:1.5;color:var(--text-2)}
+.stl .fee-note b{color:var(--text)}

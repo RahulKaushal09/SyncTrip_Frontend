@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getChandigarhVenues, getSlots } from "./_lib/api";
-import { getPricing, ladiesCard, ladiesFaq, rupees } from "./_lib/pricing";
+import { getPricing, ladiesCard, ladiesFaq, rupees, feeStays, refundAnswer } from "./_lib/pricing";
 import { categoryUrl } from "./_lib/links";
 import JoinWizard from "./_components/JoinWizard";
 import NextDate from "./_components/NextDate";
@@ -150,7 +150,7 @@ export default async function HangoutsPage() {
 
       <section id="join">
         <div className="wrap join-grid">
-          <JoinAside eyebrow="Join the next group" title="2 minutes, then we take it from here." last={["i-qr", "Check in, eat", "Check in with your group at the café and order your meal."]} />
+          <JoinAside feeStays={feeStays(pricing)} eyebrow="Join the next group" title="2 minutes, then we take it from here." last={["i-qr", "Check in, eat", "Check in with your group at the café and order your meal."]} />
           <JoinWizard variant="hangouts" slots={slots} pricing={pricing} />
         </div>
       </section>
@@ -160,7 +160,7 @@ export default async function HangoutsPage() {
         ["How does the meal work?", "When you reach the café, sit at the SyncTrip table and check in with your group in the app. Order anything up to ₹250: SyncTrip pays that part, not you. If your order costs more, you pay only the difference at the counter."],
         ["Can I choose what we do or where?", "No, and that's the fun part. We plan the hangout (chai, games, dinner or brunch) at a café we've hosted at, close to everyone in your group."],
         ...ladiesFaq("hangouts", pricing),
-        ["What if you can't find my group?", "If we can't make a group for your date, you get a full refund within 48 hours, or move to the next date if you prefer. Changed your mind? Until bookings close (8 pm the day before) you can cancel in the SyncTrip app: get the full amount back as SyncTrip credit instantly, or to your bank minus a 3% processing fee. After bookings close we've booked your table, so it can't be cancelled."],
+        ["What if you can't find my group?", refundAnswer(pricing, "group", "your table")],
       ]} />
 
       <Final title={<>Your next table<br />is already waiting.</>} text="Pick a date. We'll handle the group, the plan, the café and your meal." cta="Find my hangout group" />

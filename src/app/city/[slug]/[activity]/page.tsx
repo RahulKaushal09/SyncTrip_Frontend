@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "website",
       images: [{ url: image, alt: guide.image?.alt || city.image.alt }],
     },
-    twitter: { card: "summary_large_image", site: "@synctrip44398", title: guide.seoTitle, description: guide.seoDescription, images: [image] },
+    twitter: { card: "summary_large_image", site: "@synctrip", title: guide.seoTitle, description: guide.seoDescription, images: [image] },
     robots: indexable
       ? { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" }
       : { index: false, follow: true },

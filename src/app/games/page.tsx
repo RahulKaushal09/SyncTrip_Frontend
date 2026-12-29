@@ -20,12 +20,12 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: `${SITE}/games` },
   openGraph: { title: TITLE, description: DESCRIPTION, url: `${SITE}/games`, siteName: "SyncTrip", locale: "en_IN", type: "website", images: [{ url: `${SITE}/og-home.png` }] },
-  twitter: { card: "summary_large_image", site: "@synctrip44398", title: TITLE, description: DESCRIPTION, images: [`${SITE}/og-home.png`] },
+  twitter: { card: "summary_large_image", site: "@synctrip", title: TITLE, description: DESCRIPTION, images: [`${SITE}/og-home.png`] },
   robots: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
 };
 
 export default async function GamesPage() {
-  const feed = await getGameNights();
+  const items = await getGameNights();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -36,7 +36,7 @@ export default async function GamesPage() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <GamesHubView feed={feed} />
+      <GamesHubView items={items} />
     </>
   );
 }

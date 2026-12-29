@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     keywords: game.keywords,
     alternates: { canonical: url },
     openGraph: { title: game.seoTitle, description: game.seoDescription, url, siteName: "SyncTrip", locale: "en_IN", type: "article", images: [{ url: image, alt: game.name }] },
-    twitter: { card: "summary_large_image", site: "@synctrip44398", title: game.seoTitle, description: game.seoDescription, images: [image] },
+    twitter: { card: "summary_large_image", site: "@synctrip", title: game.seoTitle, description: game.seoDescription, images: [image] },
     robots: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
   };
 }
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function GamePage({ params }: PageProps) {
   const game = getGame((await params).slug);
   if (!game) notFound();
-  const feed = await getGameNights();
+  const items = await getGameNights();
   const url = `${SITE}/games/${game.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -62,7 +62,7 @@ export default async function GamePage({ params }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <GameView game={game} feed={feed} />
+      <GameView game={game} items={items} />
     </>
   );
 }

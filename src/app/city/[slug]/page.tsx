@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       keywords: guide.keywords.join(", "),
       alternates: { canonical },
       openGraph: { title: guide.seoTitle, description: guide.seoDescription, url: canonical, siteName: "SyncTrip", locale: "en_IN", type: "website", images: [{ url: image, alt: guide.image.alt }] },
-      twitter: { card: "summary_large_image", site: "@synctrip44398", title: guide.seoTitle, description: guide.seoDescription, images: [image] },
+      twitter: { card: "summary_large_image", site: "@synctrip", title: guide.seoTitle, description: guide.seoDescription, images: [image] },
       robots: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
     };
   }
@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     },
     twitter: {
       card: "summary_large_image",
-      site: "@synctrip44398",
+      site: "@synctrip",
       title: city.seoTitle,
       description: city.seoDescription,
       images: ["https://synctrip.in/og-home.png"],

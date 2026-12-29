@@ -77,8 +77,8 @@ export const metadata: Metadata = {
 
   twitter: {
     card: 'summary_large_image',
-    site: '@synctrip44398',
-    creator: '@synctrip44398',
+    site: '@synctrip',
+    creator: '@synctrip',
     title: 'Find Your Travel Buddy in India | SyncTrip',
     description: 'Verified solo travel matching + local activity groups across India. Free app.',
     images: ['https://synctrip.in/og-home.png'],

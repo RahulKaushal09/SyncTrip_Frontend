@@ -3,7 +3,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import type { EventMoment } from "@/utils/club.api.utils";
-import { wholePhotoUrl } from "@/utils/photoUrl";
+import { photoUrl, wholePhotoUrl } from "@/utils/photoUrl";
+import PhotoThumbs from "@/components/common/PhotoThumbs";
 import styles from "./EventPage.module.css";
 
 /** How many sit in the strip; the rest open from "See all". */
@@ -54,6 +55,7 @@ export default function EventMoments({ moments, title }: { moments: EventMoment[
   }, [open]);
 
   if (!n) return null;
+  const small = moments.map((m) => ({ src: m.type === "image" ? photoUrl(m.url, 120, 120) : m.type === "youtube" ? `https://i.ytimg.com/vi/${m.youtubeId}/default.jpg` : m.thumbnailUrl ? photoUrl(m.thumbnailUrl, 120, 120) : null, video: m.type !== "image" }));
   const onlyPhotos = moments.every((m) => m.type === "image");
   const alt = (m: EventMoment, i: number) => m.caption || `${title}, ${i + 1} of ${n}`;
 
@@ -83,6 +85,7 @@ export default function EventMoments({ moments, title }: { moments: EventMoment[
       <dialog
         ref={dialog}
         className={styles.viewer}
+        data-many={n > 1 || undefined}
         aria-label={title}
         onClose={() => setOpen(null)}
         onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}
@@ -104,6 +107,7 @@ export default function EventMoments({ moments, title }: { moments: EventMoment[
                 <button type="button" className={styles.round} onClick={() => step(1)} aria-label="Next"><ChevronRight size={24} aria-hidden="true" /></button>
               </div>
             )}
+            {n > 1 && <PhotoThumbs items={small} at={open} onPick={setOpen} />}
           </>
         )}
       </dialog>

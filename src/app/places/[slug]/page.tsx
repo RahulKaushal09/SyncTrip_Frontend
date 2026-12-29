@@ -97,7 +97,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: { canonical },
     openGraph: { title, description, url: canonical, siteName: "SyncTrip", locale: "en_IN", type: "website", images: [{ url: image, alt: venue.name }] },
-    twitter: { card: "summary_large_image", site: "@synctrip44398", title, description, images: [image] },
+    twitter: { card: "summary_large_image", site: "@synctrip", title, description, images: [image] },
     robots: indexable ? { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" } : { index: false, follow: true },
   };
 }

@@ -3,13 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Images, X } from "lucide-react";
 import { photoUrl } from "@/lib/locationPage";
+import PhotoThumbs from "@/components/common/PhotoThumbs";
 import styles from "./LocationGuide.module.css";
 
-/** Photos: swipe on phones, a grid on wider screens, all of them in a full-screen viewer. */
+/** Photos: one large and two small, all of them in a full-screen viewer. */
 export default function GuideGallery({ photos, name }: { photos: string[]; name: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<number | null>(null);
-  const shown = photos.slice(0, 5);
+  const shown = photos.slice(0, photos.length >= 3 ? 3 : photos.length);
   const step = (by: number) => setOpen((i) => (i === null ? i : (i + by + photos.length) % photos.length));
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export default function GuideGallery({ photos, name }: { photos: string[]; name:
             <img
               src={photoUrl(src, 800, 600)}
               srcSet={src.includes("gumlet.io") ? `${photoUrl(src, 480, 360)} 480w, ${photoUrl(src, 800, 600)} 800w, ${photoUrl(src, 1200, 900)} 1200w` : undefined}
-              sizes={i === 0 ? "(max-width: 767px) 100vw, 50vw" : "(max-width: 767px) 100vw, 25vw"}
+              sizes={i === 0 ? "(max-width: 767px) 100vw, 740px" : "(max-width: 767px) 50vw, 370px"}
               alt={i === 0 ? name : `${name}, photo ${i + 1}`}
               loading={i === 0 ? "eager" : "lazy"}
               fetchPriority={i === 0 ? "high" : "auto"}
@@ -46,6 +47,7 @@ export default function GuideGallery({ photos, name }: { photos: string[]; name:
       <dialog
         ref={dialog}
         className={styles.viewer}
+        data-many={photos.length > 1 || undefined}
         aria-label={`Photos of ${name}`}
         onClose={() => setOpen(null)}
         onKeyDown={(e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}
@@ -61,6 +63,7 @@ export default function GuideGallery({ photos, name }: { photos: string[]; name:
                 <button type="button" className={styles.viewerNext} onClick={() => step(1)} aria-label="Next photo"><ChevronRight size={26} /></button>
               </>
             )}
+            {photos.length > 1 && <PhotoThumbs items={photos.map((p) => ({ src: photoUrl(p, 120, 120) }))} at={open} onPick={setOpen} />}
             <p className={styles.viewerCount}>{open + 1} of {photos.length}</p>
           </>
         )}

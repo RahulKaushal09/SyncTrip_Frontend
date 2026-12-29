@@ -7,7 +7,7 @@ import { SPORTS } from "../_lib/sports";
 export { SPORTS };
 import { portrait, type Slot } from "../_lib/api";
 import type { RazorpayCheckoutResponse } from "@/app/checkout/checkout.types";
-import { DEFAULT_PRICING, ladiesLine, type Pricing } from "../_lib/pricing";
+import { DEFAULT_PRICING, ladiesLine, type Pricing, feeIn, feeStays, rupees } from "../_lib/pricing";
 
 export type Variant = "movies" | "hangouts" | "sports";
 type Pass = "solo" | "ladies" | "duo";
@@ -42,7 +42,6 @@ const PASSES: Record<Variant, Record<Pass, PassInfo>> = {
  * from the panel (Hangouts → Prices). Ladies' Pass copy follows the panel's rules.
  */
 function passesFor(variant: Variant, slot: Slot | null, pricing: Pricing = DEFAULT_PRICING): Record<Pass, PassInfo> {
-  const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
   const std = pricing.prices[variant];
   const fixed = PASSES[variant];
   const ladiesStd = std.ladies ?? 0;
@@ -69,6 +68,8 @@ const PASS_HINT: Record<Variant, string> = {
 };
 
 type CreateResponse = {
+  /** Booking fee the server recorded (0 or missing = none). */
+  bookingFee?: number;
   requestId: string;
   token: string;
   checkout: { orderId: string; amount: number; currency: string; keyId: string; name: string; description: string; prefill: { name: string; contact: string } };
@@ -211,6 +212,9 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
   const last = cur === steps.length - 1;
   const passes = passesFor(variant, slot, pricing);
   // Ladies' Pass only for women, and only while the panel offers it.
+  // Booking fee: part of the price, never added on top. The server only records what was shown here.
+  const price = (pass === "solo" ? slot?.prices?.solo : pass === "duo" ? slot?.prices?.duo : slot?.prices?.ladies) || pricing.prices[variant][pass] || 0;
+  const fee = feeIn(price, pricing);
   const available: Pass[] = variant !== "movies" && gender === "female" && pricing.ladiesPass.enabled ? ["solo", "ladies", "duo"] : ["solo", "duo"];
 
   // Ladies' Pass only for women; switch back if gender changes.
@@ -295,15 +299,16 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
         setSending(false);
         return;
       }
-      const created = await api<CreateResponse>("/hangouts/requests", { ...body, otp, attribution: utm() });
+      const created = await api<CreateResponse>("/hangouts/requests", { ...body, otp, attribution: utm(), ...(fee > 0 ? { feeShown: true, feeAmount: fee } : {}) });
       const finish = async (resp: RazorpayCheckoutResponse) => {
         try {
           await api(`/hangouts/requests/${created.requestId}/verify`, { token: created.token, ...resp });
         } catch {
           // Money went through Razorpay; the team re-checks it from the panel. Don't show a scary error.
         }
-        const q = new URLSearchParams({ when: slot?.label || "", where: [slot?.venueName, slot?.area].filter(Boolean).join(", "), pass });
-        window.location.href = `${window.location.pathname.replace(/\/$/, "")}/joined?${q}`;
+        const q = new URLSearchParams({ when: slot?.label || "", where: [slot?.venueName, slot?.area].filter(Boolean).join(", "), pass, ...(created.bookingFee && feeStays(pricing) ? { fee: String(created.bookingFee) } : {}) });
+        // A date's page is <category>/date/<id>; "You're in" lives at <category>/joined.
+        window.location.href = `${window.location.pathname.replace(/\/date\/[^/]+\/?$/, "").replace(/\/$/, "")}/joined?${q}`;
       };
       if (created.checkout.keyId === "dev") {
         // Local backend with HANGOUTS_DEV_PAYMENTS=1: no real payment.
@@ -499,6 +504,14 @@ export default function JoinWizard({ variant, slots = [], pricing = DEFAULT_PRIC
             <div><Ico name="i-pin" /><span><b>Where:</b> {[slot?.venueName, slot?.area].filter(Boolean).join(", ") || "-"}{food ? ` · ${food}` : ""}</span></div>
             <div><Ico name="i-users" /><span><b>{name}</b> · +91 {phone}</span></div>
           </div>
+          {fee > 0 && (
+            <p className="fee-note">
+              <b>Includes {rupees(price - fee)} ticket + {rupees(fee)} booking fee.</b>{" "}
+              {feeStays(pricing)
+                ? `If we can't make your ${variant === "sports" ? "game" : "group"}, you get your ticket money back. The booking fee isn't refundable.`
+                : `Full refund if we can't make your ${variant === "sports" ? "game" : "group"}.`}
+            </p>
+          )}
           {otpSent && (
             <label className="field" style={{ marginTop: 16 }}>
               <span>Code sent to +91 {phone}</span>

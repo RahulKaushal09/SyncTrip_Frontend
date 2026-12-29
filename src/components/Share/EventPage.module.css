@@ -203,20 +203,23 @@
   height: 100dvh;
   max-height: 100dvh;
   margin: 0;
-  padding: 64px 16px 84px;
+  --under: 20px;
+  padding: 64px 16px var(--under);
   border: 0;
   background: #0c1c2e;
 }
+/* Arrows, then the row of small photos. */
+.viewer[data-many] { --under: 152px; }
 .viewer[open] { display: grid; place-items: center; }
 .viewer::backdrop { background: #0c1c2e; }
-.viewer img, .viewer video { max-width: 100%; max-height: calc(100dvh - 148px); object-fit: contain; border-radius: 8px; }
-.viewer iframe { border: 0; border-radius: 8px; max-width: 100%; max-height: calc(100dvh - 148px); }
+.viewer > img, .viewer > video { max-width: 100%; max-height: calc(100dvh - 64px - var(--under)); object-fit: contain; border-radius: 8px; }
+.viewer iframe { border: 0; border-radius: 8px; max-width: 100%; max-height: calc(100dvh - 64px - var(--under)); }
 .frameWide { width: min(1100px, 100%); aspect-ratio: 16 / 9; }
-.framePortrait { height: calc(100dvh - 148px); aspect-ratio: 9 / 16; }
+.framePortrait { height: calc(100dvh - 64px - var(--under)); aspect-ratio: 9 / 16; }
 .close { position: absolute; top: 12px; right: 16px; }
 .viewerNav {
   position: absolute;
-  bottom: 20px;
+  bottom: 94px;
   left: 0;
   right: 0;
   display: flex;
@@ -225,6 +228,16 @@
   gap: 18px;
   color: #fff;
   font: 700 15px/1 var(--font-satoshi), system-ui, sans-serif;
+}
+
+/* A phone held sideways: arrows move to the edges so the photo gets the height. */
+@media (max-height: 480px) {
+  .viewer[data-many] { --under: 90px; padding-top: 12px; }
+  .viewer[data-many] > :is(img, video, iframe) { max-height: calc(100dvh - 12px - var(--under)); }
+  .viewer[data-many] .framePortrait { height: calc(100dvh - 12px - var(--under)); }
+  .viewer[data-many] .viewerNav { bottom: 120px; justify-content: space-between; padding: 0 16px; pointer-events: none; }
+  .viewer[data-many] .viewerNav > button { pointer-events: auto; }
+  .viewer[data-many] .viewerNav > span { position: absolute; left: 16px; bottom: 76px; }
 }
 
 /* ---------- Reviews ---------- */
@@ -291,8 +304,9 @@
 .ticks svg { flex: none; margin-top: 2px; color: var(--link); }
 
 .fold { border-bottom: 1px solid var(--line); }
-.fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 60px; font-size: 17px; font-weight: 700; list-style: none; cursor: pointer; }
+.fold summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 60px; padding: 10px 0; font-size: 17px; font-weight: 700; list-style: none; cursor: pointer; }
 .fold summary::-webkit-details-marker { display: none; }
+.fold summary svg { flex: none; }
 .fold[open] summary svg { transform: rotate(180deg); }
 .page .fold ul { display: flex; flex-direction: column; gap: 8px; padding: 0 0 20px 18px !important; list-style: disc !important; color: var(--soft); }
 

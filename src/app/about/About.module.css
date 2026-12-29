@@ -1,0 +1,78 @@
+/* /about. Colours, headings and buttons come from Site.module.css. */
+
+.intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 18px 56px; align-items: end; padding-top: 24px; }
+.intro h1 { margin: 0; color: var(--navy); font: 600 clamp(42px, 6.2vw, 74px)/1.02 var(--head); letter-spacing: -0.02em; text-wrap: balance; }
+.intro p { font-size: 20px; }
+.group { display: block; width: 100%; height: clamp(300px, 46vw, 560px); margin-top: -20px; border-radius: 36px; object-fit: cover; object-position: 50% 45%; }
+
+.why { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px 72px; }
+.why > div { display: flex; flex-direction: column; gap: 16px; font-size: 20px; line-height: 1.5; }
+h2.big { margin: 0; color: var(--navy); font: 600 42px/1.08 var(--head); letter-spacing: -0.01em; text-wrap: balance; }
+
+.where { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.where a { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; color: var(--navy); text-decoration: none; }
+.where img { width: 100%; aspect-ratio: 4 / 3; margin-bottom: 12px; border-radius: 24px; object-fit: cover; }
+.where h3 { margin: 0; color: var(--navy); font: 600 26px/1.2 var(--head); }
+.where a:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
+.go { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--link); font-weight: 700; }
+
+/* Full-width band inside the page column. */
+.feel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 24px 56px; padding: 64px 0; background: #b8e8ff; box-shadow: 0 0 0 100vmax #b8e8ff; clip-path: inset(0 -100vmax); }
+.feel dl, .facts { margin: 0; }
+.feel dl > div { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 4px 24px; padding: 18px 0; border-top: 1.5px solid var(--navy); }
+.feel dt { font: 600 21px/1.25 var(--head); }
+.feel dd { margin: 0; }
+
+.team { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 40px 64px; align-items: center; scroll-margin-top: 100px; }
+.team > img { width: 100%; aspect-ratio: 1; border-radius: 24px; object-fit: cover; object-position: 50% 25%; }
+.team > div { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; font-size: 18px; }
+.team h3 { margin: 16px 0 0; color: var(--navy); font: 600 26px/1.2 var(--head); }
+.team b { color: var(--link); }
+.facts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
+.facts > div { min-width: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.facts dt { color: var(--soft); }
+.facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.facts a { color: var(--link) !important; text-decoration: underline !important; text-underline-offset: 3px; }
+
+.people { display: grid; grid-template: 270px 270px / 1.3fr 1fr 1fr; gap: 16px; }
+.people img { width: 100%; height: 100%; border-radius: 24px; object-fit: cover; }
+.people img:first-child { grid-row: span 2; }
+
+.social { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.social a { min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 92px; padding: 12px 24px; border-radius: 20px; background: var(--sky); color: var(--navy) !important; line-height: 1.35; text-decoration: none; }
+.social a:hover { background: #cdeafb; }
+.social span { min-width: 0; font-size: 15px; overflow-wrap: anywhere; }
+.social b { display: block; font: 600 21px/1.3 var(--head); }
+.social svg { flex: none; color: var(--link); }
+.also a { display: inline-block; padding: 4px 0; color: var(--link) !important; text-decoration: underline !important; text-underline-offset: 3px; }
+
+@media (max-width: 999px) {
+  .team { grid-template-columns: 280px minmax(0, 1fr); gap: 32px 36px; }
+  .facts, .social { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .people { grid-template-rows: 200px 200px; }
+  .where { gap: 20px; }
+  .where h3 { font-size: 22px; }
+}
+@media (max-width: 760px) {
+  .intro, .why, .feel, .feel dl > div, .team, .where, .facts { grid-template-columns: minmax(0, 1fr); }
+  .intro { padding-top: 8px; }
+  .intro p, .why > div { font-size: 18px; }
+  .group { margin-top: -14px; border-radius: 24px; }
+  h2.big { font-size: 34px; }
+  .where { gap: 34px; }
+  .where img { aspect-ratio: 16 / 10; }
+  .where h3 { font-size: 24px; }
+  .feel { padding: 44px 0; }
+  .team > img { aspect-ratio: 5 / 4; }
+  .facts { gap: 0; }
+  .facts > div { padding: 14px 0; }
+  .people { grid-template: 220px 150px 150px / 1fr 1fr; gap: 10px; }
+  .people img { border-radius: 18px; }
+  .people img:first-child { grid-row: auto; grid-column: span 2; }
+}
+@media (max-width: 480px) {
+  .social { gap: 10px; }
+  .social a { min-height: 74px; gap: 4px; padding: 12px; }
+  .social span { font-size: 14px; }
+  .social b { font-size: 18px; }
+}

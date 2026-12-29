@@ -1,6 +1,7 @@
 import { appStoreUrl, playStoreUrl } from "@/lib/storeLinks";
 import { CategoryFooter, Ico } from "./Shell";
 import type { Category } from "../_lib/links";
+import { rupees } from "../_lib/pricing";
 
 const WHAT: Record<Exclude<Category, "events">, { thing: string; place: string }> = {
   movies: { thing: "movie group", place: "the cinema, show time and your seats" },
@@ -13,8 +14,9 @@ const WHAT: Record<Exclude<Category, "events">, { thing: string; place: string }
  * date (`when`, `where`) and the pass. The group is shared on WhatsApp the evening
  * before; the app is where the group chat lives, so it stays the second step.
  */
-export default function Joined({ category, when, where, pass }: { category: Exclude<Category, "events">; when?: string; where?: string; pass?: string }) {
+export default function Joined({ category, when, where, pass, fee }: { category: Exclude<Category, "events">; when?: string; where?: string; pass?: string; fee?: string }) {
   const w = WHAT[category];
+  const kept = Math.min(Math.max(Math.floor(Number(fee) || 0), 0), 9999);
   const utm = { campaign: `${category}_joined`, term: "joined", content: "button" };
   const play = playStoreUrl(utm);
   const ios = appStoreUrl(utm);
@@ -35,7 +37,7 @@ export default function Joined({ category, when, where, pass }: { category: Excl
                 <div className="jstep"><span className="num">2</span><div><b>Expect a quick call</b><span>For the Ladies&apos; Pass we call to verify you before your group. It takes a minute.</span></div></div>
               )}
               <div className="jstep"><span className="num">{pass === "ladies" ? 3 : 2}</span><div><b>Get the SyncTrip app</b><span>Log in with the same number. Your group chat opens there once your group is made.</span></div></div>
-              <div className="jstep"><span className="num">{pass === "ladies" ? 4 : 3}</span><div><b>Show up and say hi</b><span>If we can&apos;t make your group for this date, you get a full refund within 48 hours.</span></div></div>
+              <div className="jstep"><span className="num">{pass === "ladies" ? 4 : 3}</span><div><b>Show up and say hi</b><span>If we can&apos;t make your group for this date, {kept > 0 ? `you get your ticket money back within 48 hours (the ${rupees(kept)} booking fee isn't refundable).` : "you get a full refund within 48 hours."}</span></div></div>
             </div>
             <div className="store-row">
               <a className="sbtn sbtn-primary" href={play}><Ico name="i-download" />Get it on Google Play</a>

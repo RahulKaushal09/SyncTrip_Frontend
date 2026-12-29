@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getChandigarhVenues, getClubEvents, getSlots, CHANDIGARH_CITY_ID } from "../_lib/api";
-import { getPricing, ladiesCard, rupees } from "../_lib/pricing";
+import { getPricing, ladiesCard, rupees, feeStays, refundAnswer } from "../_lib/pricing";
 import { categoryUrl, SITE } from "../_lib/links";
 import JoinWizard from "../_components/JoinWizard";
 import NextDate from "../_components/NextDate";
@@ -167,7 +167,7 @@ export default async function SportsPage() {
           <div className="eyebrow">Pricing</div>
           <h2 className="h2">Your court fee is included.</h2>
           <p className="sub" style={{ margin: "0 auto" }}>You pay us once. We book and pay for the court or turf for the whole game.</p>
-          <p className="sub" style={{ margin: "6px auto 0", fontSize: 14 }}>Your pass covers a standard court. If your game ends up at a court that costs more, we&apos;ll ask you for the small difference before we book - or you can cancel for a full refund.</p>
+          <p className="sub" style={{ margin: "6px auto 0", fontSize: 14 }}>Your pass covers a standard court. If your game ends up at a court that costs more, we&apos;ll ask you for the small difference before we book - or you can cancel for a {feeStays(pricing) ? "ticket refund" : "full refund"}.</p>
           <Included items={[
             { icon: "i-court", label: "Your share of the court" },
             { icon: "i-ball", label: "Shuttles / balls" },
@@ -197,17 +197,17 @@ export default async function SportsPage() {
 
       <section id="join">
         <div className="wrap join-grid">
-          <JoinAside eyebrow="Join the next game" title="2 minutes, then get your shoes ready." last={["i-bell", "Get notified", "Court, time and team chat in the SyncTrip app."]} />
+          <JoinAside feeStays={feeStays(pricing)} eyebrow="Join the next game" title="2 minutes, then get your shoes ready." last={["i-bell", "Get notified", "Court, time and team chat in the SyncTrip app."]} />
           <JoinWizard variant="sports" slots={slots} pricing={pricing} />
         </div>
       </section>
 
       <Faq items={[
         ["I'm a beginner. Is this for me?", "Yes. Pick \"Beginner\" and you'll only play with other beginners. Lots of people use SyncTrip to get back into a sport after years."],
-        ["Is the court really included?", "Yes. We book and pay for the court or turf for the whole game. Your pass covers your share of a standard court. If the court we find costs more, we'll tell you before booking and ask for the small difference - or you can cancel for a full refund. Shuttles or balls are provided. Bring your own racket and shoes, or tell us if you need to rent."],
+        ["Is the court really included?", `Yes. We book and pay for the court or turf for the whole game. Your pass covers your share of a standard court. If the court we find costs more, we'll tell you before booking and ask for the small difference - or you can cancel for a ${feeStays(pricing) ? "ticket refund" : "full refund"}. Shuttles or balls are provided. Bring your own racket and shoes, or tell us if you need to rent.`],
         ["How many people are in a game?", "It depends on the sport: 4 for badminton, pickleball and tennis doubles, 3-4 for squash, 8-12 for box cricket, and 10 for 5-a-side football."],
         ["What if someone doesn't show up?", "We keep a short waitlist for every game and fill gaps where we can. Players who miss a game without telling us lose their fee and get a strike."],
-        ["What if you can't find my game?", "If we can't make a game for your date, you get a full refund within 48 hours, or move to the next date if you prefer. Changed your mind? Until bookings close (8 pm the day before) you can cancel in the SyncTrip app: get the full amount back as SyncTrip credit instantly, or to your bank minus a 3% processing fee. After bookings close we've booked the court, so it can't be cancelled."],
+        ["What if you can't find my game?", refundAnswer(pricing, "game", "the court")],
       ]} />
 
       <Final title={<>Your next game<br />is one tap away.</>} text="Pick a game date and your level. We'll handle the players, the court and the chat." cta="Find my game" />

@@ -32,6 +32,11 @@ export default function PlacePage({ city, venue, guides, related, feed, cityFeed
   const name = city.cityName;
   const isTricity = city.citySlug === "chandigarh";
   const where = [venue.locality, venue.area].filter(Boolean).join(", ");
+  // Town or city after the name: "Kalagram, Chandigarh". Not when the name says it, nor on day trips outside the city.
+  const area = venue.area?.split(" & ")[0] ?? "";
+  const town = area && (isTricity || / Delhi$/.test(area)) ? area : name;
+  const said = venue.name.toLowerCase();
+  const title = /day trips/i.test(venue.area ?? "") || said.includes(town.toLowerCase()) || said.includes(name.toLowerCase()) || said.includes("gurugram") ? venue.name : `${venue.name}, ${town}`;
   const track = { campaign: `venue_${city.citySlug}`, term: venue.slug };
   const photos = venue.photos.slice(0, 3);
   // Event venues (theatres, comedy and music rooms): people search "events today", so that leads.
@@ -61,7 +66,7 @@ export default function PlacePage({ city, venue, guides, related, feed, cityFeed
         { label: venue.name },
       ]} />
       <header>
-        <h1 className={s.h1}>{venue.name}</h1>
+        <h1 className={s.h1}>{title}</h1>
         <p className={s.lead} style={{ marginTop: 10 }}>{cap(words(venue.activities[0] || "place"))} in {where || name}</p>
       </header>
 

@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import LocationGuide from '@/components/LocationGuide/LocationGuide';
 import GuideLinksStrip, { guideCitiesIn } from '@/components/CityGuide/GuideLinksStrip';
-import SyncTripAppPushingSection from '@/components/AppPushingComponents/AppPushingSection';
+import { getPlaces, stateCounts } from '@/lib/explorePlaces';
 import { mapPreviousIdsWithNew } from '@/constants/mapPreviousIdsWithNew';
 import {
     areaName, currentSeo, fetchHappening, fetchLocationBySlug, fetchLocationIndex, fetchPlaces, isIndexable, nearbyLocations,
@@ -99,7 +99,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         ...(seo.keywords?.length ? { keywords: seo.keywords.join(', ') } : {}),
         alternates: { canonical: url },
         openGraph: { title, description, url, siteName: 'SyncTrip', locale: 'en_IN', type: 'website', images: [{ url: image, alt: `${name} travel guide` }] },
-        twitter: { card: 'summary_large_image', title, description, images: [image], site: '@synctrip44398', creator: '@synctrip44398' },
+        twitter: { card: 'summary_large_image', title, description, images: [image], site: '@synctrip', creator: '@synctrip' },
         robots: { index: isIndexable(location), follow: true, 'max-snippet': -1, 'max-image-preview': 'large', 'max-video-preview': -1 },
     };
 }
@@ -111,11 +111,14 @@ export default async function LocationPage({ params }: Props) {
     if ('moveTo' in found) permanentRedirect(`/location/${found.moveTo}`);
 
     const { location } = found;
-    const [places, happening, index] = await Promise.all([
+    const [places, happening, index, explore] = await Promise.all([
         fetchPlaces((location.placesToVisit || []) as string[]),
         fetchHappening(location.id),
         getIndex(),
+        getPlaces().catch(() => []),
     ]);
+    const here = explore.find((p) => p.slug === slug);
+    const stateLink = stateCounts(explore).find((x) => x.name === here?.state && x.href.startsWith('/explore/')) ?? null;
     const state = location.state ?? index.find((l) => l.slug === slug)?.state;
 
     return (
@@ -125,9 +128,8 @@ export default async function LocationPage({ params }: Props) {
                 // "<" is escaped so stored text can never close the script tag.
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(locationJsonLd({ location, slug, area: areaName({ title: location.title, state, country: location.country }), places, happening })).replace(/</g, '\\u003c') }}
             />
-            <LocationGuide location={location} slug={slug} state={state} places={places} happening={happening} nearby={nearbyLocations(index, slug)} />
-            <GuideLinksStrip citySlugs={guideCitiesIn(slug.replace(/-/g, ' '))} />
-            <SyncTripAppPushingSection placeName={location.title} slug={slug} />
+            <LocationGuide location={location} slug={slug} state={state} places={places} happening={happening} nearby={nearbyLocations(index, slug)}
+                stateLink={stateLink} cityLinks={<GuideLinksStrip citySlugs={guideCitiesIn(slug.replace(/-/g, ' '))} />} />
         </>
     );
 }
