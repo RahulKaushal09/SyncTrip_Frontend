@@ -6,6 +6,10 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 const nextConfig: NextConfig = {
   reactStrictMode: false,
 
+  // Builds wait for a slow API instead of giving up on a page. See deploy/README.md.
+  staticPageGenerationTimeout: 240,
+  ...(process.env.BUILD_CPUS ? { experimental: { cpus: Number(process.env.BUILD_CPUS) } } : {}),
+
   async headers() {
     return [
       {

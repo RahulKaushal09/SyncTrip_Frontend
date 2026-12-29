@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "build:live": "bash deploy/build.sh",
+    "deploy:live": "bash deploy/deploy.sh",
+    "rollback:live": "bash deploy/deploy.sh --rollback"
   },
   "dependencies": {
     "@hello-pangea/dnd": "^18.0.1",

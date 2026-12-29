@@ -179,7 +179,7 @@ export default async function ClubEventSharePage({ params }: PageProps) {
 
   const canonical = absoluteUrl(`/share/club-event/${event.id}`);
   const [club, upcoming, past, proof] = await Promise.all([
-    event.clubId ? ClubApiService.getClub(event.clubId) : null,
+    event.clubId ? ClubApiService.getClub(event.clubId).catch(() => null) : null,
     event.clubId ? ClubApiService.getClubUpcomingCards(event.clubId, 7) : [],
     event.clubId ? ClubApiService.getClubPastEvents(event.clubId, 7) : [],
     ClubApiService.getEventProof(event.id),

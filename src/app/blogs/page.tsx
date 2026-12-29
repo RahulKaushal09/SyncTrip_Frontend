@@ -1,5 +1,6 @@
 // src/app/blogs/page.tsx
-export const dynamic = "force-dynamic";
+// Prepared in advance and refreshed in the background, like the rest of the site.
+export const revalidate = 3600;
 
 import { Metadata } from "next";
 import Script from "next/script";
@@ -98,6 +99,8 @@ const CITY_STORIES: [string, RegExp][] = [
 
 const Blog = async () => {
   const blogs: BlogPost[] = await BlogsApiServices.fetchAllBlogs();
+  // Never save an empty list over a good one.
+  if (!blogs.length) throw new Error("Blogs list could not be loaded");
   const cards = blogs.map(toCard);
   const [lead, ...rest] = cards;
   const cities = CITY_STORIES.flatMap(([city, re]) => {

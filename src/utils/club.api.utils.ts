@@ -52,6 +52,23 @@ async function getJson<T>(path: string): Promise<T | null> {
   }
 }
 
+/**
+ * For the one thing a page is about (the club or the event itself). null only when the
+ * API says it does not exist. A slow or broken API throws instead: Next then keeps serving
+ * the last good page, or answers with an error Google retries. Returning null here would
+ * save "not found" over a club that is fine.
+ */
+async function getMain<T>(path: string): Promise<T | null> {
+  try {
+    const res = await apiClient.get<T>(path, { timeout: 20000 });
+    return res.data ?? null;
+  } catch (error) {
+    const status = (error as { response?: { status?: number } } | null)?.response?.status;
+    if (status === 400 || status === 404 || status === 410) return null;
+    throw new Error(`Club API request failed: ${path} (${status ?? "no answer"})`);
+  }
+}
+
 /** Untyped JSON straight off the wire - narrowed field by field by the pickers below. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = Record<string, any>;
@@ -284,7 +301,7 @@ function toPublicMegaEvent(raw: Raw | null | undefined): MegaEvent | null {
 
 /** GET /clubs/:idOrSlug - accepts a uuid or a slug, so shared links resolve either way. */
 const getClub = cache(async (idOrSlug: string): Promise<Club | null> => {
-  const data = await getJson<{ club: Raw }>(`/clubs/${encodeURIComponent(idOrSlug)}`);
+  const data = await getMain<{ club: Raw }>(`/clubs/${encodeURIComponent(idOrSlug)}`);
   return toPublicClub(data?.club);
 });
 
@@ -305,13 +322,13 @@ const getClubUpcomingEvents = cache(async (clubId: string, limit = 6): Promise<C
 
 /** GET /club-events/:id */
 const getClubEvent = cache(async (eventId: string): Promise<ClubEvent | null> => {
-  const data = await getJson<{ event: Raw }>(`/club-events/${encodeURIComponent(eventId)}`);
+  const data = await getMain<{ event: Raw }>(`/club-events/${encodeURIComponent(eventId)}`);
   return toPublicClubEvent(data?.event);
 });
 
 /** GET /megaEvents/:id - note the camelCase mount path on the backend. */
 const getMegaEvent = cache(async (eventId: string): Promise<MegaEvent | null> => {
-  const data = await getJson<{ event: Raw }>(`/megaEvents/${encodeURIComponent(eventId)}`);
+  const data = await getMain<{ event: Raw }>(`/megaEvents/${encodeURIComponent(eventId)}`);
   return toPublicMegaEvent(data?.event);
 });
 
