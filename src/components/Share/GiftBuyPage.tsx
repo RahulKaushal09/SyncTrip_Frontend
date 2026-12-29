@@ -10,8 +10,8 @@ import {
 import { captureWebAttribution, getWebAttribution } from "@/utils/webAttribution";
 import { trackInitiateCheckout, trackPurchase } from "@/utils/adTracking";
 import type { RazorpayCheckoutResponse } from "@/app/checkout/checkout.types";
-import { Backdrop, checkoutTimeout, loadRazorpay } from "./ClubBookingPage";
-import { EventCard, OtpBox, Person, PersonForm, PhoneField, digitsOf, validPerson, validPhone } from "./GiftParts";
+import { checkoutTimeout, loadRazorpay } from "@/utils/razorpayCheckout";
+import { Backdrop, EventCard, OtpBox, Person, PersonForm, PhoneField, digitsOf, validPerson, validPhone } from "./GiftParts";
 import { passesLeft } from "./shareFormat";
 import s from "./ClubBookingPage.module.css";
 

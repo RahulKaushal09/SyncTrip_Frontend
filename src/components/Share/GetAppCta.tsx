@@ -12,6 +12,8 @@ type Props = {
   note?: string;
   /** Seconds before the phone is sent to the app / store. 0 disables the timer. */
   redirectSeconds?: number;
+  /** Use the page's own button look instead of the default one. */
+  className?: string;
 };
 
 /**
@@ -33,6 +35,7 @@ export default function GetAppCta({
   label = "Get the SyncTrip app",
   note,
   redirectSeconds = 5,
+  className,
 }: Props) {
   const [href, setHref] = useState<string>(APP_LINKS.PLAY_STORE);
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -60,7 +63,8 @@ export default function GetAppCta({
         href={href}
         rel="noopener"
         onClick={() => setCountdown(null)}
-        style={{
+        className={className}
+        style={className ? undefined : {
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",

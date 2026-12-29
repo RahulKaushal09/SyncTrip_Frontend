@@ -1,9 +1,11 @@
 // src/app/explore/plans/page.tsx
 import { Metadata } from 'next';
 import { homeJsonLd } from '@/constants';
-import { MoviePlan, RidePlan, SportsPlan, HangoutPlan } from '@/types';
-import { ApiService } from '@/utils';
-import ActivitiesInner from '@/components/Explore/ActivityClient';
+import { getAgenda } from '@/lib/agenda';
+import { ClubApiService } from '@/utils/club.api.utils';
+import { CITIES } from '@/components/Events/cities';
+import PlansBoard from '@/components/Explore/PlansBoard';
+import { siteClass } from '@/components/Site/parts';
 
 export const metadata: Metadata = {
   title: 'Explore Local Plans & Meetups in India',
@@ -50,36 +52,22 @@ export default async function ExploreActivities({
   searchParams: Promise<{ cat?: string }>;
 }) {
   const { cat = '' } = await searchParams;
-  let initialRides: RidePlan[] = [];
-  let initialMovies: MoviePlan[] = [];
-  let initialSports: SportsPlan[] = [];
-  let initialHangouts: HangoutPlan[] = [];
+  const [items, clubs] = await Promise.all([getAgenda(), ClubApiService.getPublicClubs().catch(() => [])]);
 
-  try {
-    const [r, m, s, h] = await Promise.all([
-      ApiService.getRidePlansSSR().catch(() => []),
-      ApiService.getMoviesPlansSSR().catch(() => []),
-      ApiService.getSportsPlansSSR().catch(() => []),
-      ApiService.getHangoutPlansSSR().catch(() => []),
-    ]);
-    initialRides = r;
-    initialMovies = m;
-    initialSports = s;
-    initialHangouts = h;
-  } catch (error) {
-    console.error('Error fetching activities:', error);
-  }
+  // The four guide cities first, then any other city that has a plan right now.
+  const main = Object.values(CITIES).map((c) => c.name);
+  const cities = [...main, ...new Set(items.map((x) => x.city).filter((c) => c && !main.includes(c)))];
+  const club = clubs.find((c) => /synctrip/i.test(c.name) && /chandigarh/i.test(c.name));
 
   return (
-    <>
+    <div className={siteClass}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeJsonLd) }} />
-      <ActivitiesInner
-        initialRides={initialRides}
-        initialMovies={initialMovies}
-        initialSports={initialSports}
-        initialHangouts={initialHangouts}
+      <PlansBoard
+        items={items}
         initialCat={cat}
+        cities={cities}
+        club={club ? { href: `/share/club/${club.id}`, name: club.name, logo: club.logoUrl } : null}
       />
-    </>
+    </div>
   );
 }

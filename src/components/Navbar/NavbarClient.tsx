@@ -29,9 +29,9 @@ const NavbarClient = ({ }) => {
   const { user, isLoggedIn, logout, openLogin } = useLogin(); // ⬅️ use context directly
   const pathname = usePathname();
   const shouldHideNavbar = (pathname.includes('userTrip/') && pathname.includes('/planner')) || (pathname.includes('userTrip/') && pathname.includes('/matching')) || pathname.includes('/chats') || pathname.includes('/careers/linkedin/march-2026/assessment');
-  // White, transparent navbar over a dark hero. The current homepage has a light hero, so
-  // only /blogs needs it; if reverting to the old homepage (src/app/_old), add '/' back.
-  const isHomePage = pathname === '/blogs';
+  // White, transparent navbar over a dark hero. No current page has one; if reverting to
+  // the old homepage (src/app/_old), use pathname === '/'.
+  const isHomePage = false;
 
   // const cookie = Cookies.get('userInfo');
   // const [user, setUser] = useState<User | null>(() => {
@@ -263,7 +263,7 @@ const NavbarClient = ({ }) => {
               >
                 <Link href={ROUTES.EXPLORE} className="nav-link">
                   <span style={{ color: (!isSticky && isHomePage) ? "white" : "" }}>
-                    Trips
+                    Places
                   </span>
                 </Link>
               </li>
@@ -605,7 +605,7 @@ const NavbarClient = ({ }) => {
               }}
             // onClick={() => { redirectBtnClick(ROUTES.EXPLORE); closeDrawer(); }}
             >
-              <Link href={ROUTES.EXPLORE} className="nav-link" onClick={closeDrawer}>Trips</Link>
+              <Link href={ROUTES.EXPLORE} className="nav-link" onClick={closeDrawer}>Places</Link>
             </li>
             <li className="nav-item"
               onClick={() => {

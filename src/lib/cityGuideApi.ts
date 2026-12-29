@@ -63,6 +63,12 @@ export type GuidePlan = {
 
 export type GuideFeed = { events: GuideEvent[]; plans: GuidePlan[] };
 
+/** House style: "9 AM-11 PM", never a long dash. */
+const dashes = (t: string | null | undefined) => (t ?? "").replace(/\s*\u2014\s*/g, " - ").replace(/\u2013/g, "-");
+
+/** A server without its image address set sends "undefined/photo.jpg"; the photo itself is on our CDN. */
+export const fixPhoto = (src: string) => src.replace(/^(?:undefined|null)\//, "https://synctrip.gumlet.io/");
+
 const BASE = API_CONFIG.BACKEND_BASE_URL;
 
 /** Venues change only when edited in the panel. */
@@ -85,9 +91,10 @@ export async function getCityVenues(citySlug: string): Promise<GuideVenue[]> {
     const data = await res.json();
     const venues: GuideVenue[] = Array.isArray(data?.venues) ? data.venues : [];
     // Only what the pages show: the API also sends a photo credit, which we don't display.
-    return venues.map((v) => ({ ...v, photos: (v.photos || []).map(({ src, alt }) => ({ src, alt })) }));
+    return venues.map((v) => ({ ...v, hours: dashes(v.hours), priceNote: dashes(v.priceNote), description: dashes(v.description), photos: (v.photos || []).filter((p) => p.src).map(({ src, alt }) => ({ src: fixPhoto(src), alt })) }));
   } catch (err) {
-    if (isBuild) return [];
+    // The testing server has no venues, so local pages show their "no places yet" state.
+    if (isBuild || process.env.NODE_ENV === "development") return [];
     throw err;
   }
 }
@@ -103,7 +110,10 @@ export async function getCityFeed(citySlug: string, filter: GuideFeedFilter = {}
     });
     if (!res.ok) return { events: [], plans: [] };
     const data = await res.json();
-    return { events: data?.events || [], plans: data?.plans || [] };
+    return {
+      events: ((data?.events || []) as GuideEvent[]).map((e) => ({ ...e, image: e.image ? fixPhoto(e.image) : null })),
+      plans: data?.plans || [],
+    };
   } catch {
     return { events: [], plans: [] };
   }

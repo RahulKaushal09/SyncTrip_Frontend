@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const [upcoming, past] = await Promise.all([
     ClubApiService.getClubUpcomingEvents(club.id, 6),
-    ClubApiService.getClubPastEvents(club.id, 24),
+    ClubApiService.getClubPastEvents(club.id, 50),
   ]);
   const place = clubPlace(club, [...past, ...upcoming.map((e) => ({ locality: e.venue?.locality ?? null }) as EventCard)]);
   const title = clubHeadline(club, place);
@@ -185,9 +185,10 @@ export default async function ClubSharePage({ params }: PageProps) {
 
   if (!club) notFound();
 
-  const [upcomingEvents, pastEvents] = await Promise.all([
+  const [upcomingEvents, pastEvents, proof] = await Promise.all([
     ClubApiService.getClubUpcomingEvents(club.id, 6),
-    ClubApiService.getClubPastEvents(club.id, 24),
+    ClubApiService.getClubPastEvents(club.id, 50),
+    ClubApiService.getClubProof(club),
   ]);
   const canonical = absoluteUrl(`/share/club/${club.id}`);
 
@@ -197,7 +198,7 @@ export default async function ClubSharePage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(club, upcomingEvents, canonical)) }}
       />
-      <ClubShareDetail club={club} upcomingEvents={upcomingEvents} pastEvents={pastEvents} />
+      <ClubShareDetail club={club} upcomingEvents={upcomingEvents} pastEvents={pastEvents} proof={proof} />
     </>
   );
 }

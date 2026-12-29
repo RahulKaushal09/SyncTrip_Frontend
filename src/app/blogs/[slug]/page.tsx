@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { ApiService, BlogsApiServices } from "@/utils";
 import { BlogPost } from "@/types";
-import BlogContent from "@/components/Blogs/BlogContent";
-import GuideLinksStrip, { guideCitiesIn } from "@/components/CityGuide/GuideLinksStrip";
-import "../../../../styles/Blogs/blogDetail.css";
+import Article from "@/components/Blogs/Article";
+import { guideCitiesIn } from "@/components/CityGuide/GuideLinksStrip";
+import { cityOf } from "@/components/Events/cities";
+import { getBlogCards, toCard } from "@/lib/blogs";
+import { ClubApiService } from "@/utils/club.api.utils";
 import { cache } from 'react';
 import { LocationFields } from "@/constants";
 
@@ -107,12 +109,21 @@ const BlogDetailPage = async ({ params }: BlogDetailProps) => {
   const { slug } = await params;
   const blog = await getBlog(slug); // ✅ same call, Next.js serves from cache - no second network hit
 
-  const relatedLocations = blog?.relatedLocations || [];
-
-  const relatedLocDetails = await ApiService.fetchLocationsByIds(relatedLocations, [LocationFields.ID, LocationFields.TITLE, LocationFields.SLUG, LocationFields.COUNTRY, LocationFields.STATE, LocationFields.PHOTOS]);
-
-
   if (!blog) return notFound();
+
+  const relatedLocations = blog.relatedLocations || [];
+  const cities = guideCitiesIn(`${blog.title} ${blog.content || ""}`);
+  const [relatedLocDetails, cards, events] = await Promise.all([
+    relatedLocations.length ?  ApiService.fetchLocationsByIds(relatedLocations, [LocationFields.ID, LocationFields.TITLE, LocationFields.SLUG, LocationFields.COUNTRY, LocationFields.STATE, LocationFields.PHOTOS]) : [],
+    getBlogCards(),
+    cities.length ? ClubApiService.getUpcomingEventCards().catch(() => []) : [],
+  ]);
+  // The next hosted event in the city this post is about (the title decides, then the text).
+  const inTitle = guideCitiesIn(blog.title);
+  const event = events.find((e) => { const c = cityOf(e); return !!c && (inTitle.length ? inTitle : cities).includes(c); }) ?? null;
+  const topic = toCard(blog).topic;
+  const others = cards.filter((c) => c.slug !== blog.slug);
+  const next = [...others.filter((c) => c.topic === topic), ...others.filter((c) => c.topic !== topic)].slice(0, 3);
 
   const articleSchema = {
     "@context": "https://schema.org",
@@ -139,16 +150,13 @@ const BlogDetailPage = async ({ params }: BlogDetailProps) => {
   };
 
   return (
-    <div className="blog-detail-wrapper">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
-      <main className="editorial-blog-container">
-        <BlogContent blog={blog} relatedLocations={relatedLocDetails} />
-        <GuideLinksStrip citySlugs={guideCitiesIn(`${blog.title} ${blog.content || ""}`)} />
-      </main>
-    </div>
+      <Article blog={blog} locations={relatedLocDetails ?? []} event={event} next={next} cities={cities} />
+    </>
   );
 };
 

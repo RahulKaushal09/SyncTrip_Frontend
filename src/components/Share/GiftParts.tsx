@@ -119,3 +119,15 @@ export function EventCard({ title, startsAt, endsAt, place, image, kicker }: {
     </section>
   );
 }
+
+export function Backdrop({ hero }: { hero: string | null }) {
+  return (
+    <div className={s.backdrop} aria-hidden="true">
+      {hero && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={hero} alt="" className={s.backdropImg} />
+      )}
+      <div className={s.backdropVeil} />
+    </div>
+  );
+}

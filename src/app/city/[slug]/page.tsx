@@ -4,7 +4,7 @@ import CityLanding from "@/components/City/CityLanding";
 import { CITY_PAGES, CityPage, getCityPage } from "@/data/cityPages";
 import { CITY_GUIDES, getCityGuide } from "@/data/cityGuides";
 import { getCityFeed, getCityVenues } from "@/lib/cityGuideApi";
-import { CityGuideHubView } from "@/components/CityGuide/views";
+import CityHub from "@/components/CityGuide/CityHub";
 import { hubJsonLd } from "@/components/CityGuide/jsonLd";
 import { absImage } from "@/lib/cityImages";
 
@@ -152,7 +152,7 @@ export default async function CitySlugPage({ params }: PageProps) {
     return (
       <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(hubJsonLd(guide, feed)) }} />
-        <CityGuideHubView city={guide} venues={venues} feed={feed} />
+        <CityHub city={guide} venues={venues} feed={feed} />
       </>
     );
   }

@@ -5,8 +5,7 @@ import Link from "next/link";
 import { APP_LINKS } from "@/constants/config";
 import { appOpenUrl } from "@/utils/appDeepLink";
 import { CheckoutError, GiftTicket, GiftView, claimGift, getGift, sendOtp } from "@/utils/clubCheckout.api";
-import { Backdrop } from "./ClubBookingPage";
-import { EventCard, OtpBox, Person, PersonForm, digitsOf, validPerson } from "./GiftParts";
+import { Backdrop, EventCard, OtpBox, Person, PersonForm, digitsOf, validPerson } from "./GiftParts";
 import s from "./ClubBookingPage.module.css";
 
 /** Accept a ticket someone sent: see it → your details → code → it's yours. */

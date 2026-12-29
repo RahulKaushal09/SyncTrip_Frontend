@@ -7,10 +7,12 @@ import {
   ShieldCheck, Star, Ticket, Users, Wallet,
 } from "lucide-react";
 import { CITY_GUIDES } from "@/data/cityGuides";
-import { getAllGuideVenues, getCityFeed, type GuideFeed, type GuideVenue } from "@/lib/cityGuideApi";
+import { getAllGuideVenues, getCityFeed, venuesForGuide, type GuideFeed, type GuideVenue } from "@/lib/cityGuideApi";
 import { appStoreUrl, playStoreUrl } from "@/lib/storeLinks";
-import { cityImage } from "@/lib/cityImages";
 import styles from "@/components/HomeV3/HomeV3.module.css";
+import CityIdeas, { type CityIdea } from "@/components/HomeV3/CityIdeas";
+import { Faqs, s as site, siteClass } from "@/components/Site/parts";
+import { photoUrl } from "@/utils/photoUrl";
 import LazyLoopVideo from "@/components/HomeV3/LazyLoopVideo";
 import ScrollReveal from "@/components/HomeV3/ScrollReveal";
 import WordCycle from "@/components/HomeV3/WordCycle";
@@ -95,24 +97,15 @@ const BUBBLES = [
   { text: "ride to Kasauli on Sunday?", mine: true },
 ];
 
-const VIBES: { title: string; img: string; video?: string; accent: string; slug: string }[] = [
-  { title: "Board games & gaming", img: "/city-guides/gaming-loop-poster.webp", video: "/city-guides/gaming-loop.mp4", accent: "#2785E7", slug: "gaming-board-games" },
-  { title: "Pickleball & badminton", img: "/city-guides/activity-pickleball.jpg", accent: "#059669", slug: "pickleball-badminton" },
-  { title: "Turf & box cricket", img: "/city-guides/chandigarh-box-cricket.jpg", accent: "#16A34A", slug: "turf-football-cricket" },
-  { title: "Cafés to meet people", img: "/city-guides/activity-cafe-meetup.webp", accent: "#B45309", slug: "cafes-to-meet-people" },
-  { title: "Nightlife", img: "/city-guides/chandigarh-nightlife.jpg", accent: "#7C3AED", slug: "nightlife" },
-  { title: "Trampoline, karting & bowling", img: "/city-guides/activity-fun-hopup.jpg", accent: "#F3359E", slug: "fun-activities" },
-  { title: "Pottery & workshops", img: "/city-guides/workshops-pottery.jpg", accent: "#EA580C", slug: "workshops" },
-  { title: "Runs & day trips", img: "/city-guides/activity-rafting.jpg", accent: "#0891B2", slug: "outdoors-running" },
-];
-
-// City photos are the backend's `cities.imageUrl` (same images as the app), resized by Gumlet.
-const cityImg = (slug: string) => cityImage(slug, 640)!.src;
-const CITIES = [
-  { name: "Gurgaon", href: "/city/gurgaon", img: cityImg("gurgaon"), note: "Cyber Hub · Golf Course Rd · Sohna Rd" },
-  { name: "Chandigarh", href: "/city/chandigarh", img: cityImg("chandigarh"), note: "Tricity · Mohali · Zirakpur" },
-  { name: "Delhi", href: "/city/delhi", img: cityImg("delhi"), note: "Hauz Khas · CP · South Delhi" },
-  { name: "Noida", href: "/city/noida", img: cityImg("noida"), note: "Sector 18 · 62 · Greater Noida" },
+const VIBES: { title: string; img: string; slug: string }[] = [
+  { title: "Board games & gaming", img: "/city-guides/gaming-loop-poster.webp", slug: "gaming-board-games" },
+  { title: "Pickleball & badminton", img: "/city-guides/activity-pickleball.jpg", slug: "pickleball-badminton" },
+  { title: "Turf & box cricket", img: "/city-guides/chandigarh-box-cricket.jpg", slug: "turf-football-cricket" },
+  { title: "Cafés to meet people", img: "/city-guides/activity-cafe-meetup.webp", slug: "cafes-to-meet-people" },
+  { title: "Nightlife", img: "/city-guides/chandigarh-nightlife.jpg", slug: "nightlife" },
+  { title: "Trampoline, karting & bowling", img: "/city-guides/activity-fun-hopup.jpg", slug: "fun-activities" },
+  { title: "Pottery & workshops", img: "/city-guides/workshops-pottery.jpg", slug: "workshops" },
+  { title: "Runs & day trips", img: "/city-guides/activity-rafting.jpg", slug: "outdoors-running" },
 ];
 
 const FAQS = [
@@ -234,13 +227,26 @@ export default async function NewHomePage() {
   ];
   const strip = [...live, ...IDEAS.map((i) => ({ ...i, live: false, href: undefined as string | undefined }))].slice(0, 12);
 
-  // Popular places: hosted/featured first, then a spread across both cities.
+  // Popular places: hosted and featured first, then the ones with a photo.
   const rank = (v: GuideVenue) => (v.featured ? 4 : 0) + (v.syncTripHosted ? 2 : 0) + (v.photos.length ? 1 : 0);
-  const places = [...venues]
-    .filter(({ venue }) => !/day trips/i.test(venue.area))
-    .sort((a, b) => rank(b.venue) - rank(a.venue))
-    .reduce<{ citySlug: string; venue: GuideVenue }[]>((acc, x) => (acc.filter((y) => y.citySlug === x.citySlug).length < 4 ? [...acc, x] : acc), [])
-    .slice(0, 8);
+  const ideas = CITY_GUIDES.map((c): CityIdea => {
+    const own = venues.filter((x) => x.citySlug === c.citySlug).map((x) => x.venue);
+    return {
+      slug: c.citySlug,
+      name: c.cityName,
+      total: own.length,
+      tiles: VIBES.map((v) => {
+        const guide = c.activities.find((a) => a.slug === v.slug);
+        const n = guide ? venuesForGuide(own, guide).length : 0;
+        return { href: `/city/${c.citySlug}/${v.slug}`, title: v.title, note: n ? `${n} places` : "Guide", image: v.img };
+      }),
+      popular: own
+        .filter((v) => !/day trips/i.test(v.area))
+        .sort((x, y) => rank(y) - rank(x))
+        .slice(0, 4)
+        .map((v) => ({ slug: v.slug, name: v.name, where: [v.locality, v.area].filter(Boolean).join(", "), photo: v.photos[0] ? photoUrl(v.photos[0].src, 480, 320) : null })),
+    };
+  });
 
   return (
     <div className={`${styles.page} ${display.variable}`} data-motion-root>
@@ -515,85 +521,28 @@ export default async function NewHomePage() {
           }
         />
         <p className={`${styles.fine} ${styles.center}`}>Up to ₹150 a month. Credit is for use in SyncTrip, isn&apos;t cash, and lasts 20 days.</p>
-
-        {/* ---------- City guides ---------- */}
-        <section id="guides" className={`${styles.section} ${styles.center}`} data-reveal-head aria-labelledby="vibes">
-          <span className={styles.eyebrow}>City guides</span>
-          <h2 id="vibes" className={styles.h2}>Things to do with friends near you</h2>
-          <p className={styles.lead}>The best places in Gurgaon, Delhi, Noida and Chandigarh for each plan, and the SyncTrip plans happening there this week.</p>
-          <div className={styles.vibes}>
-            {VIBES.map((v, i) => (
-              <div key={v.slug} className={styles.vibe} data-reveal style={{ ["--accent" as string]: v.accent, ["--i" as string]: i } as React.CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={v.img} alt="" loading="lazy" />
-                {/* Muted loop over its first frame; hidden for reduced motion. */}
-                {v.video && <LazyLoopVideo src={v.video} poster={v.img} />}
-                <h3>{v.title}</h3>
-                <div className={styles.vibeLinks}>
-                  <Link href={`/city/gurgaon/${v.slug}`}>Gurgaon</Link>
-                  <Link href={`/city/delhi/${v.slug}`}>Delhi</Link>
-                  <Link href={`/city/noida/${v.slug}`}>Noida</Link>
-                  <Link href={`/city/chandigarh/${v.slug}`}>Chandigarh</Link>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {places.length > 0 && (
-            <>
-              <h3 className={styles.h3}>Popular places for plans</h3>
-              <div className={styles.places}>
-                {places.map(({ venue }, i) => (
-                  <Link key={venue.slug} href={`/places/${venue.slug}`} className={styles.place} data-reveal style={{ ["--i" as string]: i } as React.CSSProperties}>
-                    <b>{venue.name}</b>
-                    <span>{[venue.locality, venue.area].filter(Boolean).join(", ")}</span>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
-        </section>
-
-        {/* ---------- Cities ---------- */}
-        <section className={`${styles.section} ${styles.center}`} data-reveal-head aria-labelledby="cities">
-          <span className={styles.eyebrow}>Cities</span>
-          <h2 id="cities" className={styles.h2}>Find meetups and friends near you</h2>
-          <div className={styles.cities}>
-            {CITIES.map((c, i) => (
-              <Link key={c.name} href={c.href} className={styles.city} data-reveal style={{ ["--i" as string]: i } as React.CSSProperties}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.img} alt={`${c.name} city`} loading="lazy" />
-                <b>{c.name}</b>
-                <span>{c.note}</span>
-              </Link>
-            ))}
-          </div>
-          <p className={styles.lead}>
-            Looking for a friendship app that gets you off your phone? <Link href="/friendship-app" className={styles.textLink}>See how SyncTrip works</Link>.
-          </p>
-        </section>
-
-        {/* ---------- FAQ ---------- */}
-        <section className={`${styles.section} ${styles.center}`} data-reveal-head aria-labelledby="faq">
-          <span className={styles.eyebrow}>FAQ</span>
-          <h2 id="faq" className={styles.h2}>Questions, answered</h2>
-          <div className={styles.faq} data-reveal>
-            {FAQS.map((f, i) => (
-              <details key={f.q} className={styles.faqItem} open={i === 0}>
-                <summary>{f.q}</summary>
-                <p>{f.a}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        {/* ---------- Final CTA ---------- */}
-        <section className={styles.final} data-reveal aria-labelledby="final">
-          <h2 id="final" className={styles.h2}>Your next plan is one tap away.</h2>
-          <p>Join a game night, find a doubles partner or plan a weekend trip with people near you. Free on Android and iOS.</p>
-          <StoreButtons content="final_cta" light />
-        </section>
       </main>
+
+      {/* ---------- City guides, questions, download ---------- */}
+      <div className={siteClass}>
+        <CityIdeas cities={ideas} />
+
+        <Faqs
+          title="Good to know"
+          items={FAQS.map((f) => ({ question: f.q, answer: f.a }))}
+          side={<p>Looking for a friendship app that gets you off your phone? <Link href="/friendship-app" className={site.link}>See how SyncTrip works</Link></p>}
+        />
+
+        <section className={site.dark} aria-labelledby="final">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local file, already sized */}
+          <img src="/events/hero.webp" alt="" loading="lazy" />
+          <div className={site.darkText}>
+            <h2 id="final" className={site.h2}>Your next plan is one tap away.</h2>
+            <p>Play board games, find a doubles partner or plan a weekend trip with people near you. Free on Android and iOS.</p>
+            <StoreButtons content="final_cta" light />
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

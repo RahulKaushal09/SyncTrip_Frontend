@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { Club, ClubEvent, ClubMedia, MegaEvent } from "@/types";
 import apiClient from "./apiClient";
+import { pickPasses, pickSale } from "./eventTickets";
 
 /**
  * Public reads for the shared club / event pages.
@@ -171,7 +172,8 @@ function toPublicClubEvent(raw: Raw | null | undefined): ClubEvent | null {
     doorsOpenAt: str(raw.doorsOpenAt),
     pricing: {
       isFree: !!raw.pricing?.isFree,
-      ticketPrice: num(raw.pricing?.ticketPrice) ?? 0,
+      ticketPrice: num(raw.pricing?.sale?.price) ?? num(raw.pricing?.ticketPrice) ?? 0,
+      sale: pickSale(raw.pricing?.sale),
       currency: str(raw.pricing?.currency) ?? "INR",
       maxSeatsPerBooking: num(raw.pricing?.maxSeatsPerBooking) ?? 4,
     },
@@ -194,25 +196,10 @@ function toPublicClubEvent(raw: Raw | null | undefined): ClubEvent | null {
       : null,
     tierInfo: pickTierInfo(raw.pricing?.tierInfo),
     refundPolicyLines: strList(raw.refundPolicyLines),
-    passes: Array.isArray(raw.passes) && raw.passes.length
-      ? raw.passes
-        // "unavailable" = switched off by the organiser: not shown on the website.
-        .filter((p: Raw) => typeof p?.id === "string" && typeof p?.name === "string" && p.state !== "unavailable")
-        .map((p: Raw) => ({
-          id: p.id as string,
-          name: p.name as string,
-          description: str(p.description) ?? null,
-          highlights: strList(p.highlights),
-          price: num(p.price) ?? 0,
-          admits: num(p.admits) ?? 1,
-          imageUrl: str(p.imageUrl) ?? null,
-          imageFullUrl: str(p.imageFullUrl) ?? null,
-          maxPerBooking: num(p.maxPerBooking) ?? null,
-          salesEndAt: str(p.salesEndAt) ?? null,
-          remaining: num(p.remaining) ?? null,
-          state: (["on_sale", "sold_out", "ended", "unavailable"].includes(p.state) ? p.state : "on_sale") as "on_sale" | "sold_out" | "ended" | "unavailable",
-        }))
-      : null,
+    refundTiers: (raw.refundPolicy?.mode === "tiered" && Array.isArray(raw.refundPolicy.tiers) ? raw.refundPolicy.tiers as Raw[] : [])
+      .map((t) => ({ hoursBefore: num(t?.hoursBefore) ?? 0, refundPercent: num(t?.refundPercent) ?? 0 }))
+      .sort((a, b) => b.hoursBefore - a.hoursBefore),
+    passes: pickPasses(raw.passes),
     questions: Array.isArray(raw.questions)
       ? raw.questions
         .filter((q: Raw) => typeof q?.id === "string" && typeof q?.label === "string")
@@ -349,13 +336,18 @@ export type EventCard = {
   isFree: boolean;
   /** Lowest price a person pays; 0 when free or unknown. */
   price: number;
+  /** The usual price, only while a discount runs. */
+  wasPrice: number | null;
 };
 
 function toEventCard(raw: Raw | null | undefined): EventCard | null {
   if (!raw || typeof raw.id !== "string" || typeof raw.title !== "string") return null;
   const firstImage = Array.isArray(raw.media) ? raw.media.find((m: Raw) => m?.type !== "video" && typeof m?.url === "string") : null;
-  const passPrices = Array.isArray(raw.passes) ? raw.passes.map((p: Raw) => num(p?.price)).filter((n: number | undefined): n is number => n !== undefined && n > 0) : [];
-  const price = num(raw.ticketPrice) ?? num(raw.pricing?.ticketPrice) ?? (passPrices.length ? Math.min(...passPrices) : 0);
+  // The cheapest ticket type still on sale: the stored price can be an early bird that has ended.
+  const open = (pickPasses(raw.passes) ?? []).filter((p) => p.state === "on_sale" && p.price > 0).sort((a, b) => a.price - b.price)[0];
+  const sale = raw.sale ?? raw.pricing?.sale;
+  const was = open ? open.wasPrice : num(sale?.wasPrice);
+  const price = open?.price ?? num(sale?.price) ?? num(raw.ticketPrice) ?? num(raw.pricing?.ticketPrice) ?? 0;
   const isFree = !!(raw.isFree ?? raw.pricing?.isFree);
   return {
     id: raw.id,
@@ -373,6 +365,7 @@ function toEventCard(raw: Raw | null | undefined): EventCard | null {
     clubVerified: !!raw.club?.isVerified,
     isFree: isFree || price <= 0,
     price: isFree ? 0 : price,
+    wasPrice: !isFree && was && was > price ? was : null,
   };
 }
 
@@ -385,6 +378,14 @@ const getClubPastEvents = cache(async (clubId: string, limit = 24): Promise<Even
     `/clubs/${encodeURIComponent(clubId)}/events?filter=past&limit=${limit}`
   );
   return toCards((data?.events ?? []).filter((e) => e?.status !== "cancelled"));
+});
+
+/** The club's next events as slim cards, soonest first. */
+const getClubUpcomingCards = cache(async (clubId: string, limit = 7): Promise<EventCard[]> => {
+  const data = await getJson<{ events: Raw[] }>(
+    `/clubs/${encodeURIComponent(clubId)}/events?filter=upcoming&limit=${limit}`
+  );
+  return toCards((data?.events ?? []).filter((e) => e?.status !== "cancelled")).sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 });
 
 /** GET /club-events/feed - every upcoming public club event, soonest first. */
@@ -421,7 +422,90 @@ const getPublicClubs = cache(async (limit = 50): Promise<ClubCard[]> => {
     }));
 });
 
+export type EventMoment = {
+  id: string;
+  type: "image" | "video" | "youtube";
+  url: string;
+  thumbnailUrl: string | null;
+  youtubeId: string | null;
+  portrait: boolean;
+  caption: string | null;
+};
+
+export type EventReview = {
+  id: string;
+  rating: number;
+  comment: string;
+  /** First name only, as the API sends it. */
+  name: string;
+  avatarUrl: string | null;
+  eventDate: string | null;
+};
+
+export type EventProof = {
+  /** "series" = earlier runs of this same event, "club" = everything the club has hosted. */
+  scope: "series" | "club";
+  rating: { average: number; count: number } | null;
+  moments: EventMoment[];
+  reviews: EventReview[];
+};
+
+/**
+ * GET /event-feedback/event/:id/proof - photos and reviews from earlier events.
+ * null when the backend doesn't have it (yet) or there is nothing to show, and
+ * the page then leaves those sections out.
+ */
+const getEventProof = cache(async (eventId: string): Promise<EventProof | null> => {
+  const data = await getJson<Raw>(`/event-feedback/event/${encodeURIComponent(eventId)}/proof`);
+  if (!data) return null;
+  const moments: EventMoment[] = (Array.isArray(data.moments) ? data.moments : [])
+    .filter((m: Raw) => typeof m?.id === "string" && typeof m?.url === "string" && ["image", "video", "youtube"].includes(m.type))
+    .map((m: Raw) => ({
+      id: m.id, type: m.type, url: m.url, thumbnailUrl: str(m.thumbnailUrl),
+      youtubeId: str(m.youtubeId), portrait: !!m.portrait, caption: str(m.caption),
+    }));
+  const reviews: EventReview[] = (Array.isArray(data.reviews) ? data.reviews : [])
+    .filter((r: Raw) => typeof r?.id === "string" && !!str(r.comment) && (num(r.rating) ?? 0) > 0)
+    .map((r: Raw) => ({
+      id: r.id, rating: num(r.rating)!, comment: (r.comment as string).trim(),
+      name: str(r.reviewer?.name) ?? "Guest", avatarUrl: str(r.reviewer?.avatarUrl), eventDate: str(r.eventDate),
+    }));
+  const average = num(data.rating?.average);
+  const count = num(data.rating?.count) ?? 0;
+  const rating = average && count > 0 ? { average, count } : null;
+  if (!rating && !moments.length && !reviews.length) return null;
+  return { scope: data.scope === "series" ? "series" : "club", rating, moments, reviews };
+});
+
+/**
+ * GET /event-feedback/club/:id/reviews - what guests of any of the club's events
+ * wrote, with the club's own photos and videos as the moments.
+ */
+const getClubProof = cache(async (club: Club): Promise<EventProof | null> => {
+  const data = await getJson<Raw>(`/event-feedback/club/${encodeURIComponent(club.id)}/reviews?limit=30`);
+  const reviews: EventReview[] = (Array.isArray(data?.reviews) ? data.reviews : [])
+    .filter((r: Raw) => typeof r?.id === "string" && !!str(r.comment) && (num(r.rating) ?? 0) > 0)
+    .map((r: Raw) => ({
+      id: r.id, rating: num(r.rating)!, comment: (r.comment as string).trim(),
+      // This endpoint sends full names; a public page gets the first one only.
+      name: str(r.reviewer?.name)?.trim().split(/\s+/)[0] ?? "Guest",
+      avatarUrl: str(r.reviewer?.avatarUrl), eventDate: str(r.event?.startsAt),
+    }));
+  const average = num(data?.rating?.average) ?? club.stats?.avgRating;
+  const count = num(data?.rating?.count) ?? club.stats?.ratingCount ?? 0;
+  const moments: EventMoment[] = (club.gallery ?? []).map((m, i) => ({
+    id: `${i}-${m.url}`, type: m.type, url: m.url, thumbnailUrl: m.thumbnailUrl ?? null,
+    youtubeId: null, portrait: false, caption: null,
+  }));
+  const rating = average && count > 0 ? { average, count } : null;
+  if (!rating && !moments.length && !reviews.length) return null;
+  return { scope: "club", rating, moments, reviews };
+});
+
 export class ClubApiService {
+  static getClubProof = getClubProof;
+  static getEventProof = getEventProof;
+  static getClubUpcomingCards = getClubUpcomingCards;
   static getClub = getClub;
   static getClubUpcomingEvents = getClubUpcomingEvents;
   static getClubPastEvents = getClubPastEvents;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CITY_GUIDES, getCityGuide } from "@/data/cityGuides";
 import { feedAtVenue, getAllGuideVenues, getCityFeed, venuesForGuide, type GuideVenue } from "@/lib/cityGuideApi";
-import VenueDetail from "@/components/CityGuide/VenueDetail";
+import PlacePage from "@/components/CityGuide/PlacePage";
 
 /**
  * /places/<slug>: one page per venue in the `venues` collection (SyncTrip_Panel →
@@ -167,7 +167,7 @@ export default async function VenuePage({ params }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <VenueDetail city={city} venue={venue} guides={guides} related={related} feed={feed} />
+      <PlacePage city={city} venue={venue} guides={guides} related={related} feed={feed} cityFeed={cityFeed} />
     </>
   );
 }

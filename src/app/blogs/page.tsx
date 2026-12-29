@@ -1,16 +1,15 @@
 // src/app/blogs/page.tsx
-import BlogHero from "@/components/Blogs/BlogHero";
 export const dynamic = "force-dynamic";
 
-// import BlogCategories from "@/components/Blogs/BlogCategories";
-// import BlogCard from "@/components/Blogs/BlogsCard";
-// import BlogFooter from "@/components/Blogs/BlogFooter";
 import { Metadata } from "next";
 import Script from "next/script";
 
 // import { sampleBlogs } from "@/data/sampleData";
-import "../../../styles/Blogs/blogPage.css";
-import BlogsPageClient from "@/components/Blogs/BlogsPageClient";
+import Link from "next/link";
+import StoryList from "@/components/Blogs/StoryList";
+import { Band, s, siteClass } from "@/components/Site/parts";
+import { TOPICS, toCard } from "@/lib/blogs";
+import { photoUrl } from "@/utils/photoUrl";
 import { BlogPost } from "@/types";
 import { BlogsApiServices } from "@/utils";
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -93,11 +92,20 @@ export const generateMetadata = async (): Promise<Metadata> => {
 //     },
 //   };
 // };
+const CITY_STORIES: [string, RegExp][] = [
+  ["Chandigarh", /chandigarh/i], ["Delhi", /delhi/i], ["Jaipur", /jaipur/i], ["Pune", /pune/i], ["Bangalore", /bangalore|bengaluru/i], ["Hyderabad", /hyderabad/i],
+];
+
 const Blog = async () => {
   const blogs: BlogPost[] = await BlogsApiServices.fetchAllBlogs();
+  const cards = blogs.map(toCard);
+  const [lead, ...rest] = cards;
+  const cities = CITY_STORIES.flatMap(([city, re]) => {
+    const hit = rest.find((b) => re.test(b.title) && /weekend plans/i.test(b.title));
+    return hit ? [{ city, ...hit }] : [];
+  });
   return (
-    <div className="blog-page">
-
+    <div className={siteClass}>
       <Script id="blog-listing-schema" type="application/ld+json">
         {JSON.stringify({
           "@context": "https://schema.org",
@@ -117,37 +125,42 @@ const Blog = async () => {
           })),
         })}
       </Script>
-      <BlogHero />
-      {/* <BlogCategories blogs={blogs} /> */}
+      <header className={s.head}>
+        <h1 className={s.h1}>Stories that inspire your next journey</h1>
+        <p className={s.lead}>Weekend plans, travel guides and tips for going solo, from the SyncTrip community.</p>
+      </header>
 
-      <section className="blog-section paddingSectionLeftRight" id="#blog-section">
-        <div className="blog-container">
+      {lead && (
+        <Link href={`/blogs/${lead.slug}`} className={s.story}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- CDN, sized here */}
+          <img src={photoUrl(lead.image, 1080, 810)} alt="" fetchPriority="high" />
+          <span>
+            <span className={s.when}>{[lead.topic, lead.minutes].filter(Boolean).join(", ")}</span>
+            <b>{lead.title}</b>
+            <p className={s.clamp} style={{ WebkitLineClamp: 3 }}>{lead.excerpt}</p>
+            <span className={`${s.cta} ${s.small}`}>Read the guide</span>
+          </span>
+        </Link>
+      )}
 
+      {cities.length > 2 && (
+        <section className={s.section} aria-labelledby="city-stories">
+          <h2 id="city-stories" className={s.h2}>Weekend plans in your city</h2>
+          <div className={s.cityCards}>
+            {cities.map((c) => (
+              <Link key={c.city} href={`/blogs/${c.slug}`} className={s.cityCard} aria-label={c.title}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- CDN, sized here */}
+                <img src={photoUrl(c.image, 420, 560)} alt="" loading="lazy" />
+                {c.city}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
-          <BlogsPageClient blogs={blogs} />
+      {rest.length > 0 && <StoryList posts={rest} topics={TOPICS.filter((t) => rest.some((p) => p.topic === t))} />}
 
-          {/* <div className="pagination">
-                        <button className="btn-outline btn-small">
-                            <FaChevronLeft />
-                            <span>Previous</span>
-                        </button>
-
-                        <div className="page-numbers">
-                            <button className="btn-primary btn-small">1</button>
-                            <button className="btn-outline btn-small">2</button>
-                            <button className="btn-outline btn-small">3</button>
-                            <span className="ellipsis">...</span>
-                            <button className="btn-outline btn-small">8</button>
-                        </div>
-
-                        <button className="btn-outline btn-small">
-                            <span>Next</span>
-                            <FaChevronRight />
-                        </button>
-                    </div> */}
-        </div>
-      </section>
-
+      <Band title="Reading about it is step one." text="Find people nearby who want to go too. Free on Android and iOS." track={{ campaign: "blog", term: "blogs" }} />
     </div>
   );
 };

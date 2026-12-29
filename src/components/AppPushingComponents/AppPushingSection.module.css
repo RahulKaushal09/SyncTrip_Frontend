@@ -1,0 +1,29 @@
+/* App invite near the end of the home and location pages. Phone first. */
+.wrap { max-width: 1180px; margin: 40px auto; padding: 0 16px; font-family: var(--font-sans); }
+.card { display: grid; grid-template-columns: minmax(0, 1fr); background: #b8e8ff; border-radius: 28px; overflow: hidden; color: #16324f; }
+.copy { padding: 32px 24px 24px; }
+.title { margin: 0; font-family: var(--font-sans); font-size: clamp(1.75rem, 7vw, 2.9rem); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: #16324f; overflow-wrap: anywhere; }
+.text { margin: 14px 0 22px; max-width: 42ch; font-size: 17px; line-height: 1.5; color: #16324f; }
+.card .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border: 2px solid #16324f; border-radius: 999px; background: #16324f; color: #fff !important; font-size: 16px; font-weight: 700; text-decoration: none; }
+.card .btn:hover { background: #0f2439; color: #fff; }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.card .light { background: #fff7e6; color: #16324f !important; }
+.card .light:hover { background: #fff; color: #16324f; }
+.card .onPhone { width: 100%; }
+.stores { display: none; }
+
+.photo { display: block; width: 100%; height: auto; }
+
+@media (min-width: 768px) {
+  .card .onPhone { display: none; }
+  .stores { display: flex; flex-wrap: wrap; gap: 10px; }
+  .copy { padding: 44px 40px 36px; }
+}
+
+@media (min-width: 1024px) {
+  .wrap { margin: 64px auto; }
+  .card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: stretch; }
+  .copy { align-self: center; padding: 32px 24px 32px 44px; }
+  .title { font-size: clamp(2rem, 3.2vw, 2.5rem); }
+  .photo { height: 100%; object-fit: cover; }
+}

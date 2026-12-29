@@ -94,8 +94,7 @@ export function humanize(value?: string | null): string {
 }
 
 // ── Urgency ────────────────────────────────────────────────────────────────
-// Low stock and close deadlines only. Never "N going" or "N of M left": a
-// near-empty room scares people off, a nearly gone ticket gets them to buy.
+// How many are left, and close deadlines. Never "N going" or "N of M left".
 
 /** "Only N left" shows at this many or fewer. */
 export const LOW_STOCK = 5;
@@ -120,6 +119,17 @@ export function passesLeft(
 }
 
 export const isLowStock = (n: number | null | undefined): n is number => n != null && n > 0 && n <= LOW_STOCK;
+
+/** "Only 2 left" when low, else "8 left". */
+export const leftLabel = (n: number) => (isLowStock(n) ? `Only ${n} left` : `${n} left`);
+
+/** "2d 4h", "3h 12m", "9m" - time left on a discount. */
+export function saleTimeLeft(endsAt: string, now: number): string | null {
+  const m = Math.floor((new Date(endsAt).getTime() - now) / 60000);
+  if (!(m > 0)) return null;
+  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+  return d ? `${d}d ${h}h` : h ? `${h}h ${m % 60}m` : `${m}m`;
+}
 
 /**
  * "today, 7:30 pm" / "tomorrow, 7:30 pm" / "Thu, 7:30 pm" when the deadline is
@@ -177,4 +187,48 @@ export function passReserve(p: { price: number; description?: string | null }): 
 /** True when any ticket on the event is a reservation (advance now, rest later). */
 export function hasReservePasses(passes: { price: number; description?: string | null }[] | null | undefined): boolean {
   return !!passes?.some((p) => passReserve(p));
+}
+
+const dayLong = (d: Date) => d.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: IST });
+
+/** "Sunday, 3 January" + "2:00 pm to 6:00 pm", or both days for a trip. */
+export function formatDayAndTime(startsAt: DateInput, endsAt?: DateInput): { day: string; time: string } | null {
+  const start = toDate(startsAt);
+  if (!start) return null;
+  const end = toDate(endsAt);
+  const thisYear = new Date().getFullYear() === start.getFullYear();
+  const first = thisYear || start.getTime() > Date.now() ? dayLong(start) : `${dayLong(start)} ${start.getFullYear()}`;
+  if (!end) return { day: first, time: `${formatTime(start)}` };
+  // A night that runs past midnight is still one evening; a trip is not.
+  const multiDay = end.getTime() - start.getTime() > 20 * 3600e3;
+  return multiDay
+    ? { day: `${first} to ${dayLong(end)}`, time: `Starts ${formatTime(start)}` }
+    : { day: first, time: `${formatTime(start)} to ${formatTime(end)}` };
+}
+
+/** "27 December" for "Came on ...". */
+export function formatDayMonth(value: DateInput): string | null {
+  const d = toDate(value);
+  return d ? d.toLocaleDateString("en-IN", { day: "numeric", month: "long", timeZone: IST }) : null;
+}
+
+/** 5 -> "5.0", 4.98 -> "4.98". */
+export const ratingText = (n: number) => (Number.isInteger(n) ? n.toFixed(1) : String(Math.round(n * 100) / 100));
+
+/** The refund rule that applies to someone booking now, and what it drops to later. */
+export function refundNow(event: { startsAt: DateInput; refundTiers?: { hoursBefore: number; refundPercent: number }[] }, now: number): string {
+  const start = toDate(event.startsAt);
+  const tiers = event.refundTiers ?? [];
+  if (!start || !tiers.length) return "No refund if you cancel.";
+  const hoursLeft = (start.getTime() - now) / 3600e3;
+  const open = tiers.filter((t) => hoursLeft >= t.hoursBefore);
+  if (!open.length) {
+    const h = tiers[tiers.length - 1].hoursBefore;
+    return `The event is less than ${h > 72 && h % 24 === 0 ? `${h / 24} days` : `${h} hours`} away, so cancelling now gets no refund.`;
+  }
+  const until = (t: { hoursBefore: number }) => {
+    const d = new Date(start.getTime() - t.hoursBefore * 3600e3);
+    return `${d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: IST })}, ${formatTime(d)}`;
+  };
+  return open.map((t, i) => (i ? `then ${t.refundPercent}% until ${until(t)}` : `Cancel by ${until(t)} for a ${t.refundPercent}% refund`)).join(", ") + ". No refund after that.";
 }

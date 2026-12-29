@@ -1638,7 +1638,7 @@ export const CITY_GUIDES: CityGuide[] = [
       { name: "Narkanda", slug: "things-to-do-in-narkanda-himachal-pradesh", distance: "~5 hrs", note: "Apple orchards and winter snow." },
       { name: "Rishikesh", slug: "things-to-do-in-rishikesh-uttarakhand", distance: "~5 hrs", note: "Rafting, cafés and the Ganga." },
       { name: "Dharamshala", slug: "things-to-do-in-dharamshala-himachal-pradesh", distance: "~6 hrs", note: "Triund trek and McLeod Ganj." },
-      { name: "Manali", slug: "things-to-do-in-manali-himachal-pradesh", distance: "~8–9 hrs", note: "Long weekends and road trips." },
+      { name: "Manali", slug: "things-to-do-in-manali-himachal-pradesh", distance: "~7–8 hrs", note: "Go overnight on Friday." },
     ],
     faqs: [
       { question: "What are the best things to do in Chandigarh with friends?", answer: "Go-karting or trampolines in Zirakpur, bowling at Elante, an escape room in Sector 35, a board-game night at a Sector 26 café, pickleball near Sukhna Lake, a night out in Sector 26 or IT Park, or a day trek to Tikkar Taal in Morni Hills." },

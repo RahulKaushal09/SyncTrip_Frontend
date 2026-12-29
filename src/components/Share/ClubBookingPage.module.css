@@ -354,6 +354,15 @@
   color: #475569;
 }
 
+.sale {
+  margin: 0 0 0.9rem;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  background: #fff0ea;
+  color: #16324f;
+  font-weight: 700;
+}
+
 .badgeWarn {
   background: #fff4e5;
   color: #b45309;

@@ -12,7 +12,11 @@ import { ClubApiService } from "@/utils/club.api.utils";
 
 export const dynamic = "force-dynamic";
 
-type PageProps = { params: Promise<{ eventId: string }> };
+type PageProps = {
+  params: Promise<{ eventId: string }>;
+  /** ?ticket=<pass id>: the ticket picked on the event page. */
+  searchParams: Promise<{ ticket?: string | string[] }>;
+};
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { eventId } = await params;
@@ -23,9 +27,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function BookClubEventPage({ params }: PageProps) {
+export default async function BookClubEventPage({ params, searchParams }: PageProps) {
   const { eventId } = await params;
+  const { ticket } = await searchParams;
   const event = await ClubApiService.getClubEvent(eventId);
   if (!event) notFound();
-  return <ClubBookingPage event={event} />;
+  return <ClubBookingPage event={event} initialPassId={typeof ticket === "string" ? ticket : null} />;
 }

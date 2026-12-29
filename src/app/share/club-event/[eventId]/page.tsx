@@ -178,10 +178,16 @@ export default async function ClubEventSharePage({ params }: PageProps) {
   if (!event) notFound();
 
   const canonical = absoluteUrl(`/share/club-event/${event.id}`);
-  const [club, clubPast] = event.clubId
-    ? await Promise.all([ClubApiService.getClub(event.clubId), ClubApiService.getClubPastEvents(event.clubId, 13)])
-    : [null, []];
-  const moreFromClub = clubPast.filter((e) => e.id !== event.id).slice(0, 12);
+  const [club, upcoming, past, proof] = await Promise.all([
+    event.clubId ? ClubApiService.getClub(event.clubId) : null,
+    event.clubId ? ClubApiService.getClubUpcomingCards(event.clubId, 7) : [],
+    event.clubId ? ClubApiService.getClubPastEvents(event.clubId, 7) : [],
+    ClubApiService.getEventProof(event.id),
+  ]);
+  const others = (list: typeof past) => list.filter((e) => e.id !== event.id).slice(0, 6);
+  // What someone can still book comes first; past events only when there is nothing coming up.
+  const next = others(upcoming);
+  const moreFromClub = next.length ? next : others(past);
 
   return (
     <>
@@ -189,7 +195,7 @@ export default async function ClubEventSharePage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildJsonLd(event, canonical)) }}
       />
-      <ClubEventShareDetail event={event} club={club} moreFromClub={moreFromClub} />
+      <ClubEventShareDetail event={event} club={club} moreFromClub={moreFromClub} moreIsPast={!next.length} proof={proof} />
     </>
   );
 }

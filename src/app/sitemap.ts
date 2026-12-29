@@ -3,6 +3,7 @@ import { CITY_PAGES } from '@/data/cityPages'
 import { CITY_GUIDES, MIN_INDEXABLE_VENUES } from '@/data/cityGuides'
 import { GAMES } from '@/data/games'
 import { ClubApiService } from '@/utils/club.api.utils'
+import { fetchLocationIndex, isIndexable } from '@/lib/locationPage'
 import { getAllGuideVenues, getCityFeed, getCityVenues, venuesForGuide } from '@/lib/cityGuideApi'
 
 const base = 'https://synctrip.in'
@@ -21,56 +22,6 @@ const SUBDOMAIN_PAGES: MetadataRoute.Sitemap = [
     { url: 'https://events.synctrip.in/', lastModified: new Date(), changeFrequency: 'daily', priority: 0.6 },
 ]
 
-/**
- * Indian states and union territories, as they appear at the end of a location
- * slug ("things-to-do-in-udaipur-rajasthan").
- *
- * The backend serves ~776 location slugs, of which roughly 300 are outside
- * India — Basel, Pigeon Forge, the Solomon Islands. A domain this young cannot
- * spend its crawl budget proving it has a thin page about Fort Worth, and those
- * pages carry `noindex` in the route itself, so listing them in the sitemap
- * would only ask Google to crawl something we then tell it to drop.
- */
-const INDIAN_REGIONS = [
-    'andhra-pradesh', 'arunachal-pradesh', 'assam', 'bihar', 'chhattisgarh', 'goa', 'gujarat',
-    'haryana', 'himachal-pradesh', 'jharkhand', 'karnataka', 'kerala', 'madhya-pradesh',
-    'maharashtra', 'manipur', 'meghalaya', 'mizoram', 'nagaland', 'odisha', 'punjab',
-    'rajasthan', 'sikkim', 'tamil-nadu', 'telangana', 'tripura', 'uttar-pradesh', 'uttarakhand',
-    'west-bengal', 'delhi', 'jammu-and-kashmir', 'ladakh', 'puducherry', 'chandigarh',
-    'andaman-and-nicobar-islands', 'lakshadweep', 'dadra-and-nagar-haveli', 'daman-and-diu',
-    'india',
-]
-
-const isIndianSlug = (slug: string) =>
-    INDIAN_REGIONS.some((region) => slug.endsWith(`-${region}`))
-
-/**
- * Slugs of destinations with no places to visit or a stub description: those
- * pages are noindex, so asking Google to crawl them would waste crawl budget.
- * Needs the backend to allow the `slug` field; until then it returns an empty
- * set and the sitemap behaves exactly as before.
- */
-async function getThinLocationSlugs(): Promise<Set<string>> {
-    try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}/locations/getAllLocationsDynamicByFields`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ skip: 0, limit: 2000, fields: ['slug', 'description', 'placesToVisit'] }),
-            next: { revalidate: 86400 },
-        })
-        if (!res.ok) return new Set()
-        const data = await res.json()
-        const list: { slug?: string; description?: string; placesToVisit?: unknown[] }[] = data?.locations || []
-        return new Set(
-            list
-                .filter(l => l.slug && ((l.placesToVisit?.length ?? 0) === 0 || (l.description || '').trim().split(/\s+/).length < 30))
-                .map(l => l.slug as string)
-        )
-    } catch {
-        return new Set()
-    }
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Fetch blog slugs
     let blogUrls: MetadataRoute.Sitemap = []
@@ -85,23 +36,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         }))
     } catch { }
 
-    // Fetch location slugs
-    let locationUrls: MetadataRoute.Sitemap = []
-    try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}/locations/slugs`, { cache: 'force-cache' })
-        const slugs: string[] = await res.json()
-        const thin = await getThinLocationSlugs()
-        locationUrls = slugs
-            .filter(isIndianSlug)
-            // Same rule as the page's robots meta: empty destinations are noindex.
-            .filter(slug => !thin.has(slug))
-            .map(slug => ({
-                url: `${base}/location/${slug}`,
-                lastModified: new Date(),
-                changeFrequency: 'monthly',
-                priority: 0.6,
-            }))
-    } catch { }
+    // Destinations: the same rule as the page's robots tag. A failed fetch throws so the last good
+    // sitemap stays up, except while building, where it must not stop a deploy.
+    const locations = await fetchLocationIndex().catch((err) => {
+        if (process.env.NEXT_PHASE === 'phase-production-build') return []
+        throw err
+    })
+    const locationUrls: MetadataRoute.Sitemap = locations
+        .filter(isIndexable)
+        .map(l => ({ url: `${base}/location/${l.slug}`, changeFrequency: 'monthly', priority: 0.6 }))
 
     // Delhi NCR launch cluster - the pages we are actively trying to rank.
     const guideCities = new Set(CITY_GUIDES.map(g => g.citySlug))

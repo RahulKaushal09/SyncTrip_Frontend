@@ -1,343 +1,222 @@
 import React from "react";
 import Link from "next/link";
-import { BadgeCheck, CalendarDays, Clock, Gift, MapPin, Star, Users } from "lucide-react";
+import { BadgeCheck, Check, ChevronDown, Star } from "lucide-react";
 import { Club, ClubEvent } from "@/types";
-import styles from "./ShareDetail.module.css";
-import GetAppCta from "./GetAppCta";
-import EventTimeline from "./EventTimeline";
-import clubStyles from "./ClubPage.module.css";
-import type { EventCard } from "@/utils/club.api.utils";
-import { formatDayTile, formatPrice, formatTime, humanize } from "./shareFormat";
+import type { EventCard, EventProof } from "@/utils/club.api.utils";
+import { wholePhotoUrl } from "@/utils/photoUrl";
 import RichText from "@/components/common/RichText";
+import { brandFonts } from "@/fonts/brand";
+import ClubPastEvents from "./ClubPastEvents";
+import CoverPhoto from "./CoverPhoto";
+import EventMoments from "./EventMoments";
+import EventReviews from "./EventReviews";
+import GetAppCta from "./GetAppCta";
+import { formatTime, leadPass, passReserve, ratingText } from "./shareFormat";
+import styles from "./EventPage.module.css";
 
 type Props = {
   club: Club;
   upcomingEvents: ClubEvent[];
   pastEvents?: EventCard[];
+  /** The club's rating, reviews and photos. */
+  proof?: EventProof | null;
+};
+
+/** Some clubs typed words where the icon goes; those are left out. */
+const isEmoji = (icon?: string | null) => !!icon && icon.length <= 8 && !/[\p{L}\d]/u.test(icon);
+const rupees = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+const shortDay = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+
+/** What the button says, and the usual price while a discount runs. */
+function offer(e: ClubEvent): { label: string; open: boolean; was: number | null; badge: string | null } {
+  const lead = leadPass(e.passes, e);
+  const soldOut = e.status === "sold_out" || ((e.capacity ?? 0) > 0 && (e.seatsLeft ?? 0) <= 0) || (!!e.passes?.length && !lead);
+  if (soldOut) return { label: "Sold out", open: false, was: null, badge: null };
+  const price = lead?.pass.price ?? (e.pricing?.isFree ? 0 : e.tierInfo?.current?.price ?? e.pricing?.ticketPrice ?? 0);
+  const verb = lead && passReserve(lead.pass) ? "Reserve" : "Book";
+  return {
+    label: price > 0 ? `${verb} for ${rupees(price)}` : "Book for free",
+    open: true,
+    was: lead?.pass.wasPrice ?? null,
+    badge: lead?.pass.wasPrice ? e.pricing?.sale?.badge || null : null,
+  };
+}
+
+function EventText({ event: e, fallbackPlace, className }: { event: ClubEvent; fallbackPlace?: string | null; className: string }) {
+  const o = offer(e);
+  const href = `/share/club-event/${e.id}`;
+  return (
+    <div className={className}>
+      <h3><Link href={href}>{e.title}</Link></h3>
+      <p className={styles.day}>{shortDay(e.startsAt)}, {formatTime(e.startsAt)}</p>
+      <p className={styles.where}>{[e.venue?.name, e.venue?.locality].filter(Boolean).join(", ") || fallbackPlace}</p>
+      <div className={styles.priceRow}>
+        <Link href={href} className={styles.book} data-off={!o.open} aria-label={`${o.label}, ${e.title}`}>{o.label}</Link>
+        {o.was && <span><s>{rupees(o.was)}</s> {o.badge}</span>}
+      </div>
+    </div>
+  );
+}
+
+const eventImage = (e: ClubEvent, w: number) => {
+  const src = e.coverImageUrl || e.media?.find((m) => m.type === "image")?.url;
+  return src ? wholePhotoUrl(src, { w }) : null;
 };
 
 /**
  * The public face of a club, rendered for whoever opened a shared link.
  *
- * People are deliberately absent: no leaders, no members, no attendees. The
- * app shows those to signed-in users; a page that anyone can reach by guessing
- * a slug is the wrong place for them.
+ * Order: what it is, what you can book, what guests say, then the details.
+ * Every section leaves itself out when the club has nothing for it. No leaders,
+ * members or attendees: those are for signed-in people in the app.
  */
-export default function ClubShareDetail({ club, upcomingEvents, pastEvents = [] }: Props) {
-  const place = [club.locality, club.address].filter(Boolean).join(" · ");
-  const categories = (club.categories ?? []).slice(0, 6);
-  const stats = club.stats ?? {};
+export default function ClubShareDetail({ club, upcomingEvents, pastEvents = [], proof = null }: Props) {
+  const events = upcomingEvents.filter((e) => e.status !== "cancelled");
+  const [first, ...rest] = events;
   const schedule = club.recurringSchedule ?? [];
   const whatWeDo = club.whatWeDo ?? [];
   const perks = club.perks ?? [];
   const faqs = club.faqs ?? [];
-  const gallery = (club.gallery ?? []).filter((m) => m.type === "image").slice(0, 8);
+  const rating = proof?.rating ?? null;
+  const firstImage = first ? eventImage(first, 960) : null;
 
   return (
-    <div className={`${styles.page} ${styles.pageInset}`}>
-      <header className={`${styles.hero} ${styles.heroTall} ${styles.heroCard}`}>
-        {club.coverImageUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element -- remote CDN art, already sized by Gumlet
-          <img
-            src={club.coverImageUrl}
-            alt={`${club.name} club in ${club.locality || "your city"}`}
-            className={styles.heroImage}
-          />
-        ) : (
-          <div className={styles.heroFallback} aria-hidden="true">🎉</div>
-        )}
-        <div className={styles.heroOverlay} />
-
-        <div className={styles.heroInner}>
-          <div className={styles.badgeRow}>
-            <span className={styles.badge}>Club</span>
-            {club.isVerified && (
-              <span className={`${styles.badge} ${styles.badgeAccent}`}>
-                <BadgeCheck size={13} aria-hidden="true" /> Verified
-              </span>
+    <div className={`${brandFonts} ${styles.page} ${styles.clubPage}`}>
+      <header className={styles.clubHead}>
+        <CoverPhoto src={club.coverImageUrl ?? null} alt={`${club.name}${club.locality ? ` in ${club.locality}` : ""}`} />
+        <div className={styles.clubText}>
+          <div className={styles.clubMeta}>
+            {club.logoUrl && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={club.logoUrl} alt="" className={styles.clubLogo} />
             )}
-            {categories.slice(0, 2).map((category) => (
-              <span key={category} className={styles.badge}>{humanize(category)}</span>
-            ))}
+            {club.isVerified && <BadgeCheck size={20} aria-hidden="true" />}
+            {[club.isVerified ? "Verified club" : "Club", club.locality].filter(Boolean).join(" · ")}
           </div>
-
-          {club.logoUrl ? (
-            <div className={styles.heroByline}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={club.logoUrl} alt="" className={styles.heroLogo} aria-hidden="true" />
-              <span>{club.locality || "On SyncTrip"}</span>
-            </div>
-          ) : null}
-
-          <h1 className={styles.heroTitle}>{club.name}</h1>
-          {club.tagline && <p className={styles.heroSubtitle}>{club.tagline}</p>}
-          <div className={clubStyles.heroActions}>
-            {upcomingEvents.length > 0 && (
-              <a href="#upcoming" className={clubStyles.heroBtnPrimary}>See upcoming events</a>
-            )}
-            {pastEvents.length > 0 && (
-              <a href="#past-events" className={clubStyles.heroBtn}>Past events</a>
-            )}
+          <h1 className={styles.h1}>{club.name}</h1>
+          {rating && (
+            <a href="#reviews" className={styles.rating}>
+              <Star size={20} aria-hidden="true" className={styles.starOn} />
+              <b>{ratingText(rating.average)}</b>
+              <span>{rating.count} review{rating.count === 1 ? "" : "s"}</span>
+            </a>
+          )}
+          {club.tagline && <p className={styles.subtitle}>{club.tagline}</p>}
+          <div className={styles.clubActions}>
+            {first && <a href="#upcoming" className={styles.primary}>See upcoming events</a>}
+            <a href="#follow" className={styles.ghost}>Follow in the app</a>
           </div>
         </div>
       </header>
 
-      {upcomingEvents.length > 0 && (
-        <section id="upcoming" className={clubStyles.upcoming} aria-labelledby="upcoming-title">
-          <h2 id="upcoming-title" className={clubStyles.sectionTitle}>Upcoming events</h2>
-          <div className={clubStyles.upGrid}>
-            {upcomingEvents.map((event) => {
-              const tile = formatDayTile(event.startsAt);
-              const image = event.coverImageUrl || event.media?.find((m) => m.type === "image")?.url;
-              const venue = event.venue?.name || event.venue?.locality || club.locality;
-              const minPass = event.passes?.length ? Math.min(...event.passes.map((p) => p.price)) : null;
-              return (
-                <Link key={event.id} href={`/share/club-event/${event.id}`} className={clubStyles.upCard}>
-                  <div className={clubStyles.upMedia}>
-                    {image ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- Gumlet CDN, already sized
-                      <img src={image} alt={event.title} loading="lazy" />
-                    ) : null}
-                    <span className={clubStyles.upDate}>
-                      <b>{tile.day}</b>
-                      <span>{tile.month}</span>
-                    </span>
-                  </div>
-                  <div className={clubStyles.upBody}>
-                    {event.category && <span className={clubStyles.upCat}>{humanize(event.category)}</span>}
-                    <h3>{event.title}</h3>
-                    <p>{[formatTime(event.startsAt), venue].filter(Boolean).join(" · ")}</p>
-                    <div className={clubStyles.upFoot}>
-                      <span className={clubStyles.upPrice}>
-                        {minPass !== null && minPass > 0 ? `from ₹${minPass.toLocaleString("en-IN")}` : formatPrice(event.pricing?.isFree, event.pricing?.ticketPrice)}
-                      </span>
-                      <span className={clubStyles.upCta}>Book →</span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+      {first && (
+        <section id="upcoming" className={styles.section}>
+          <h2 className={styles.h2}>Coming up</h2>
+          <div className={styles.coming} data-single={!rest.length}>
+            <article className={styles.next}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- Gumlet CDN, sized here */}
+              {firstImage ? <img src={firstImage} alt="" /> : <span className={styles.shotBlank} />}
+              <EventText event={first} fallbackPlace={club.locality} className={styles.nextText} />
+            </article>
+            {rest.length > 0 && (
+              <div className={styles.rows}>
+                {rest.map((e) => {
+                  const src = eventImage(e, 400);
+                  return (
+                    <article key={e.id} className={styles.rowEvent}>
+                      {/* eslint-disable-next-line @next/next/no-img-element -- Gumlet CDN, sized here */}
+                      {src ? <img src={src} alt="" loading="lazy" /> : <span className={styles.shotBlank} />}
+                      <EventText event={e} fallbackPlace={club.locality} className={styles.rowText} />
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
       )}
 
-      <div id="past-events">
-        <EventTimeline
-          events={pastEvents}
-          title={`Past events by ${club.name}`}
-          subtitle="Scroll back through what this club has hosted. Tap any event to see the details and photos."
-        />
-      </div>
+      {proof && <EventReviews proof={proof} />}
 
-      <div className={styles.container}>
-        <main className={styles.main}>
-          {(stats.followerCount || stats.eventsHosted || stats.avgRating) && (
-            <section className={styles.card}>
-              <div className={styles.statRow}>
-                {typeof stats.followerCount === "number" && stats.followerCount > 0 && (
-                  <div className={styles.stat}>
-                    <span className={styles.statValue}>{stats.followerCount.toLocaleString("en-IN")}</span>
-                    <span className={styles.statLabel}>Followers</span>
-                  </div>
-                )}
-                {typeof stats.eventsHosted === "number" && stats.eventsHosted > 0 && (
-                  <div className={styles.stat}>
-                    <span className={styles.statValue}>{stats.eventsHosted.toLocaleString("en-IN")}</span>
-                    <span className={styles.statLabel}>Events hosted</span>
-                  </div>
-                )}
-                {typeof stats.avgRating === "number" && (
-                  <div className={styles.stat}>
-                    <span className={styles.statValue}>{stats.avgRating.toFixed(1)}</span>
-                    <span className={styles.statLabel}>
-                      Rating{stats.ratingCount ? ` · ${stats.ratingCount}` : ""}
-                    </span>
-                  </div>
-                )}
+      {whatWeDo.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.h2}>What we do</h2>
+          <div className={styles.doing}>
+            {whatWeDo.map((item) => (
+              <div key={item.title}>
+                {isEmoji(item.icon) && <span aria-hidden="true">{item.icon}</span>}
+                <div>
+                  <h3>{item.title}</h3>
+                  {item.description && <RichText text={item.description} />}
+                </div>
               </div>
-            </section>
-          )}
+            ))}
+          </div>
+        </section>
+      )}
 
-          {club.description && (
-            <section className={styles.card}>
-              <h2 className={styles.cardTitle}>About {club.name}</h2>
-              <RichText text={club.description} className={styles.prose} />
-            </section>
-          )}
+      {proof && <EventMoments moments={proof.moments} title="Moments" />}
+      <ClubPastEvents events={pastEvents} />
 
-          {gallery.length > 0 && (
-            <section className={styles.card}>
-              <h2 className={styles.cardTitle}>Photos</h2>
-              <div className={clubStyles.gallery}>
-                {gallery.map((m, i) => (
-                  // eslint-disable-next-line @next/next/no-img-element -- Gumlet CDN, already sized
-                  <img key={m.url} src={m.thumbnailUrl || m.url} alt={`${club.name} photo ${i + 1}`} loading="lazy" />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {whatWeDo.length > 0 && (
-            <section className={styles.card}>
-              <h2 className={styles.cardTitle}>What we do</h2>
-              <div className={styles.rowList}>
-                {whatWeDo.map((item) => (
-                  <div key={item.title} className={styles.row}>
-                    <div className={styles.rowBody}>
-                      <h3 className={styles.rowTitle}>{item.title}</h3>
-                      {item.description && <RichText text={item.description} className={styles.rowMeta} />}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {schedule.length > 0 && (
-            <section className={styles.card}>
-              <h2 className={styles.cardTitle}>Weekly schedule</h2>
-              <div className={styles.rowList}>
-                {schedule.map((slot, index) => (
-                  <div key={`${slot.dayLabel}-${index}`} className={styles.row}>
-                    <div className={styles.rowDate}>
-                      <span className={styles.rowDay}>{slot.dayLabel.slice(0, 3)}</span>
-                    </div>
-                    <div className={styles.rowBody}>
-                      <h3 className={styles.rowTitle}>
-                        {slot.startTime ? `${slot.startTime}${slot.endTime ? ` - ${slot.endTime}` : ""}` : slot.dayLabel}
-                      </h3>
-                      <p className={styles.rowMeta}>
-                        {[slot.venueName, slot.venueAddress].filter(Boolean).join(" · ") || club.locality || ""}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )}
-
+      {(club.description || perks.length > 0 || schedule.length > 0) && (
+        <section className={styles.section}>
+          <h2 className={styles.h2}>About the club</h2>
+          {club.description && <RichText text={club.description} className={styles.prose} />}
           {perks.length > 0 && (
-            <section className={styles.card}>
-              <h2 className={styles.cardTitle}>Member perks</h2>
-              <ul className={styles.bulletList}>
-                {perks.map((perk) => (
-                  <li key={perk} className={styles.bulletItem}>
-                    <span className={styles.bulletDot} aria-hidden="true" />
-                    {perk}
-                  </li>
-                ))}
-              </ul>
-            </section>
+            <ul className={styles.ticks}>
+              {perks.map((perk) => <li key={perk}><Check size={20} strokeWidth={2.6} aria-hidden="true" /><span>{perk}</span></li>)}
+            </ul>
           )}
-
-          {faqs.length > 0 && (
-            <section className={styles.card}>
-              <h2 className={styles.cardTitle}>Frequently asked questions</h2>
-              {faqs.map((faq) => (
-                <div key={faq.question} className={styles.faqItem}>
-                  <h3 className={styles.faqQuestion}>{faq.question}</h3>
-                  <RichText text={faq.answer} className={styles.faqAnswer} />
-                </div>
+          {schedule.length > 0 && (
+            <ul className={styles.ticks} aria-label="When we meet">
+              {schedule.map((slot, i) => (
+                <li key={`${slot.dayLabel}-${i}`}>
+                  <span>
+                    <b>{slot.dayLabel}{slot.startTime ? `, ${slot.startTime}${slot.endTime ? ` to ${slot.endTime}` : ""}` : ""}</b><br />
+                    {[slot.venueName, slot.venueAddress].filter(Boolean).join(", ") || club.locality}
+                  </span>
+                </li>
               ))}
-            </section>
+            </ul>
           )}
-        </main>
+        </section>
+      )}
 
-        <aside className={styles.aside}>
-          <div className={styles.ctaCard}>
-            <h2 className={styles.ctaTitle}>Follow {club.name}</h2>
-            <p className={styles.ctaText}>
-              Following a club on SyncTrip gets you into its chat room and notifies you the moment it announces a new event or meetup.
-            </p>
-            <GetAppCta
-              appPath={`/share/club/${club.id}`}
-              label="Open in the app"
-              note="Free on Android and iOS."
-            />
+      {faqs.length > 0 && (
+        <section className={styles.section}>
+          <h2 className={styles.h2}>Before your first time</h2>
+          <div>
+            {faqs.map((faq, i) => (
+              <details key={faq.question} className={styles.fold} open={i === 0}>
+                <summary>{faq.question}<ChevronDown size={20} aria-hidden="true" /></summary>
+                <RichText text={faq.answer} className={styles.answer} />
+              </details>
+            ))}
           </div>
+        </section>
+      )}
 
-          <div className={styles.card}>
-            <h2 className={styles.cardTitle}>Club details</h2>
-            <div className={styles.factList}>
-              {place && (
-                <div className={styles.fact}>
-                  <span className={styles.factIcon} aria-hidden="true"><MapPin size={18} /></span>
-                  <div>
-                    <p className={styles.factLabel}>Where</p>
-                    <p className={styles.factValue}>{place}</p>
-                  </div>
-                </div>
-              )}
-              {schedule.length > 0 && (
-                <div className={styles.fact}>
-                  <span className={styles.factIcon} aria-hidden="true"><Clock size={18} /></span>
-                  <div>
-                    <p className={styles.factLabel}>Meets</p>
-                    <p className={styles.factValue}>
-                      {schedule.map((slot) => slot.dayLabel).join(", ")}
-                    </p>
-                  </div>
-                </div>
-              )}
-              {upcomingEvents.length > 0 && (
-                <div className={styles.fact}>
-                  <span className={styles.factIcon} aria-hidden="true"><CalendarDays size={18} /></span>
-                  <div>
-                    <p className={styles.factLabel}>Upcoming</p>
-                    <p className={styles.factValue}>
-                      {upcomingEvents.length} event{upcomingEvents.length === 1 ? "" : "s"} scheduled
-                    </p>
-                  </div>
-                </div>
-              )}
-              {typeof stats.followerCount === "number" && stats.followerCount > 0 && (
-                <div className={styles.fact}>
-                  <span className={styles.factIcon} aria-hidden="true"><Users size={18} /></span>
-                  <div>
-                    <p className={styles.factLabel}>Community</p>
-                    <p className={styles.factValue}>{stats.followerCount.toLocaleString("en-IN")} following</p>
-                  </div>
-                </div>
-              )}
-              {typeof stats.avgRating === "number" && (
-                <div className={styles.fact}>
-                  <span className={styles.factIcon} aria-hidden="true"><Star size={18} /></span>
-                  <div>
-                    <p className={styles.factLabel}>Rated</p>
-                    <p className={styles.factValue}>{stats.avgRating.toFixed(1)} / 5</p>
-                  </div>
-                </div>
-              )}
-              {perks.length > 0 && (
-                <div className={styles.fact}>
-                  <span className={styles.factIcon} aria-hidden="true"><Gift size={18} /></span>
-                  <div>
-                    <p className={styles.factLabel}>Perks</p>
-                    <p className={styles.factNote}>{perks.slice(0, 3).join(" · ")}</p>
-                  </div>
-                </div>
-              )}
-            </div>
+      <section id="follow" className={styles.follow}>
+        <div>
+          <h2 className={styles.h2}>Hear about the next one first</h2>
+          <p>Follow the club in the SyncTrip app. You get new events as they open, and the club chat to meet people before you come.</p>
+        </div>
+        {/* Never pull someone away from a page where they can book. */}
+        <GetAppCta appPath={`/share/club/${club.id}`} label="Follow in the app" className={styles.followBtn} redirectSeconds={first ? 0 : 5} />
+      </section>
+
+      <p className={styles.foot} style={{ marginTop: 0 }}><Link href="/explore/plans">Explore more local plans and meetups</Link></p>
+
+      {first && (
+        <div className={styles.bar}>
+          <div>
+            <small>Next: {shortDay(first.startsAt)}</small>
+            <b className={styles.barTitle}>{first.title}</b>
           </div>
-
-          {categories.length > 0 && (
-            <div className={styles.card}>
-              <h2 className={styles.cardTitle}>Activities</h2>
-              <div className={styles.chipRow}>
-                {categories.map((category) => (
-                  <span key={category} className={styles.chip}>{humanize(category)}</span>
-                ))}
-              </div>
-            </div>
-          )}
-        </aside>
-      </div>
-
-      <p className={styles.footerNote}>
-        Clubs, chat rooms and club events live inside the SyncTrip app.{" "}
-        <Link href="/explore/plans">Explore local plans and meetups</Link> or{" "}
-        <Link href="/">see what SyncTrip is</Link>.
-      </p>
+          <Link href={`/share/club-event/${first.id}`} className={styles.book} data-off={!offer(first).open} style={{ marginTop: 0 }}>{offer(first).label}</Link>
+        </div>
+      )}
     </div>
   );
 }

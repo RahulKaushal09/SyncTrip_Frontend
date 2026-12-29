@@ -1,4 +1,6 @@
 import axios, { AxiosError } from "axios";
+import type { ClubEvent } from "@/types";
+import { pickPasses, pickSale } from "./eventTickets";
 import type { WebAttribution } from "./webAttribution";
 
 /**
@@ -148,6 +150,21 @@ export type GiftView = {
 };
 
 export type GiftTicket = { status: "claimed"; bookingCode: string; eventId: string; name: string | null };
+
+/**
+ * Tickets left and prices as they are right now. The event page itself is
+ * cached, and "Only 1 left" must never be old news. null when it can't be read.
+ */
+export async function getLiveTickets(eventId: string): Promise<Pick<ClubEvent, "seatsLeft" | "status" | "passes" | "pricing"> | null> {
+  try {
+    const { data } = await http.get(`/club-events/${encodeURIComponent(eventId)}`);
+    const e = data?.event ?? data;
+    if (typeof e?.id !== "string" || typeof e.seatsLeft !== "number") return null;
+    return { seatsLeft: e.seatsLeft, status: e.status, passes: pickPasses(e.passes), pricing: { sale: pickSale(e.pricing?.sale) } };
+  } catch {
+    return null;
+  }
+}
 
 /** Which of an event's passes can be bought for someone else (none = gifting is off). */
 export async function getGiftPasses(eventId: string): Promise<string[]> {

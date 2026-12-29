@@ -1,12 +1,16 @@
 // src/app/location/[slug]/page.tsx
-import { notFound, permanentRedirect } from 'next/navigation';
-import { Metadata } from 'next';
-import { ApiService } from '@/utils/api.utils';
-import LocationPageDetails from '@/components/PageDetails/LocationPageDetails';
-import GuideLinksStrip, { guideCitiesIn } from '@/components/CityGuide/GuideLinksStrip';
-import { mapPreviousIdsWithNew } from '@/constants/mapPreviousIdsWithNew';
-import { PlacesToVisit } from '@/types';
 import { cache } from 'react';
+import { Metadata } from 'next';
+import { notFound, permanentRedirect } from 'next/navigation';
+import LocationGuide from '@/components/LocationGuide/LocationGuide';
+import GuideLinksStrip, { guideCitiesIn } from '@/components/CityGuide/GuideLinksStrip';
+import SyncTripAppPushingSection from '@/components/AppPushingComponents/AppPushingSection';
+import { mapPreviousIdsWithNew } from '@/constants/mapPreviousIdsWithNew';
+import {
+    areaName, currentSeo, fetchHappening, fetchLocationBySlug, fetchLocationIndex, fetchPlaces, isIndexable, nearbyLocations,
+} from '@/lib/locationPage';
+import { ApiService } from '@/utils/api.utils';
+import { locationJsonLd } from './jsonLd';
 
 interface Props {
     params: Promise<{ slug: string }>;
@@ -17,78 +21,46 @@ export const viewport = {
     initialScale: 1,
 };
 
-// ✅ 30 day revalidation - location data never changes
-export const revalidate = 2592000;
-
-// ✅ new location slugs SSR on first hit, cached after
+/** Panel edits refresh a page at once through /refresh-location; a day is only the fallback. */
+export const revalidate = 86400;
 export const dynamicParams = true;
 
 /**
- * One fetch per slug, shared by generateMetadata and LocationPage.
- *
- * Resolves BY SLUG, which is what these URLs actually are. It used to take the
- * uuid from `slug.split('_')[0]`, but the slugs stopped carrying a uuid when
- * they became "things-to-do-in-<place>" - so the lookup silently missed, every
- * page fell back to the literal word "Destination" for its title, and the
- * canonical was built out of that fallback and pointed at a URL that 404s.
- * Google drops a page whose canonical it cannot fetch: that was all 776
- * location pages telling the index to ignore them.
- *
- * Legacy "<uuid>_<words>" slugs still resolve through the id lookup below, so
- * older shared links keep working.
+ * One lookup per slug, shared by generateMetadata and the page: the location, or the address an old
+ * link should move to. Old links are:
+ *   - an address the location had before it was renamed (the API answers with its current slug);
+ *   - "<uuid>_<words>", the first shape these URLs had;
+ *   - underscores where the slug now has hyphens (yulla_kanda).
+ * An underscore on its own does not make a link old: if the slug exists, it is the page.
  */
 const getLocation = cache(async (slug: string) => {
-    try {
-        const bySlug = await ApiService.fetchLocationBySlugServer(slug);
-        if (bySlug) return bySlug;
+    const location = await fetchLocationBySlug(slug);
+    if (location) return location.slug && location.slug !== slug ? { moveTo: location.slug } : { location };
+    if (!slug.includes('_')) return null;
 
-        // Legacy slug shape: "<uuid>_<title>-<n>-places-to-visit-in-<country>".
-        const [maybeUuid] = slug.split('_');
-        if (!maybeUuid || maybeUuid === slug) return null;
-        return await ApiService.fetchLocationByIdServer(mapPreviousIdsWithNew(maybeUuid)) ?? null;
-    } catch {
-        return null;
-    }
+    const hyphens = slug.replace(/_+/g, '-');
+    if (await fetchLocationBySlug(hyphens)) return { moveTo: hyphens };
+
+    const id = mapPreviousIdsWithNew(slug.split('_')[0]);
+    if (!/^[0-9a-f-]{20,}$/i.test(id)) return null;
+    const byId = await ApiService.fetchLocationByIdServerWithSpecificFields(id, ['slug']);
+    return byId?.slug ? { moveTo: byId.slug } : null;
 });
 
-/** Legacy "<uuid>_<words>" URLs: still resolve, but only to 301 to the current slug. */
-const isLegacySlug = (slug: string) => slug.includes('_');
-
-/** The current slug for a location id (the by-id endpoint doesn't return it). */
-const getCurrentSlug = cache(async (id: string): Promise<string | null> => {
-    try {
-        const r = await ApiService.fetchLocationByIdServerWithSpecificFields(id, ['slug']);
-        return (r as { slug?: string } | null)?.slug || null;
-    } catch {
-        return null;
-    }
-});
-
-/**
- * Thin-content rule. A destination with no places to visit (or a stub description)
- * is a template, not a guide: it stays reachable for users but out of the index,
- * because a few hundred of these drag down how Google rates the whole site.
- */
-const isThinLocation = (location: { placesToVisit?: unknown[]; description?: string }) =>
-    (location.placesToVisit?.length ?? 0) === 0 || (location.description || '').trim().split(/\s+/).length < 30;
+const getIndex = cache(() => fetchLocationIndex().catch(() => []));
 
 /** Fit `text` into `max` chars on a word boundary. */
 const clip = (text: string, max: number) => {
     if (text.length <= max) return text;
     const cut = text.slice(0, max - 1);
-    return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;–-]+$/, '')}…`;
+    return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,:;\u2013-]+$/, '')}…`;
 };
 
 // ✅ pre-build all location slugs at deploy time
 export async function generateStaticParams() {
     try {
-        const baseUrl = process.env.NEXT_PUBLIC_BACKEND_BASE_URL;
-        const res = await fetch(`${baseUrl}/locations/slugs`, {
-
-            cache: 'force-cache',
-        });
+        const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}/locations/slugs`, { cache: 'force-cache' });
         const slugs: string[] = await res.json();
-        // console.log(`Pre-building ${slugs.length} location pages`);
         return slugs.map((slug) => ({ slug }));
     } catch (err) {
         console.error('generateStaticParams /location failed:', err);
@@ -98,190 +70,64 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
+    const found = await getLocation(slug);
+    const location = found && 'location' in found ? found.location : null;
+    // Never publish a title or canonical for a page that cannot name its own destination.
+    if (!location?.title) return { title: 'Destination not found', robots: { index: false, follow: true } };
 
-    const location = await getLocation(slug); // ✅ cached, shared with the page
-    if (!location) return { title: 'Destination not found | SyncTrip', robots: { index: false, follow: true } };
+    const name = location.title;
+    const seo = currentSeo(location);
+    const places = location.placesToVisit?.length ?? 0;
 
-    const placesCount = location.placesToVisit?.length ?? 0;
-    const destination = location.title;
-
-    // Old uuid URLs are 301'd to the current slug by the page itself; never index them.
-    if (isLegacySlug(slug)) {
-        const current = await getCurrentSlug(location.id);
-        return {
-            title: `Things to Do in ${destination}`,
-            robots: { index: false, follow: true },
-            ...(current ? { alternates: { canonical: `https://synctrip.in/location/${current}` } } : {}),
-        };
-    }
-
-    // No `?? 'Destination'` fallback anywhere in here. A page that cannot name
-    // its own destination must not publish a title and canonical built out of
-    // the placeholder - that is exactly how 776 pages ended up identical.
-    if (!destination) return { robots: { index: false, follow: true } };
-
-    // ≤ 49 chars: the root layout appends " | SyncTrip". Custom SEO fields win when set.
-    const withCount = `Things to Do in ${destination}: ${placesCount} Places to Visit`;
-    // Stored SEO titles sometimes already end in "| SyncTrip"; the layout adds it again.
-    const customTitle = location.seo?.title?.replace(/\s*[|\-–]\s*SyncTrip\s*$/i, '').trim();
-    const title = customTitle
-        ? clip(customTitle, 49)
-        : placesCount >= 5 && withCount.length <= 49 ? withCount : clip(`Things to Do in ${destination}`, 49);
-    const customDescription = location.seo?.metaDescription?.trim();
-    const description = customDescription ? clip(customDescription, 155) : clip(
-        `${placesCount > 0 ? `${placesCount} places to visit in ${destination}` : `Plan a trip to ${destination}`}`
+    // At most 49 characters: the root layout appends " | SyncTrip".
+    const withCount = `Things to Do in ${name}: ${places} Places to Visit`;
+    const customTitle = seo.title?.replace(/\s*[|\u2013-]\s*SyncTrip\s*$/i, '').trim();
+    const title = clip(customTitle || (places >= 5 && withCount.length <= 49 ? withCount : `Things to Do in ${name}`), 49);
+    const description = clip(
+        seo.metaDescription?.trim()
+        || `${places > 0 ? `${places} places to visit in ${name}` : `Plan a trip to ${name}`}`
         + `${location.best_time ? `, best time: ${location.best_time}` : ''}.`
-        + ` See the top sights and find travel buddies heading to ${destination} on SyncTrip.`,
+        + ` See the top sights and find travel buddies heading to ${name} on SyncTrip.`,
         155,
     );
-    // The canonical is the URL being served. It used to be re-derived from the
-    // title, which produced a slug no route matched.
-    const canonicalURL = `https://synctrip.in/location/${slug}`;
-    const ogImage = location.images?.[0] ?? 'https://synctrip.in/logo_1200.png';
-    // India-first: a young domain cannot afford to spend its crawl budget on
-    // Basel and Pigeon Forge. Non-India destinations stay reachable and keep
-    // passing links, they just leave the index.
-    const isIndia = (location.country ?? 'India').trim().toLowerCase() === 'india';
+    const url = `https://synctrip.in/location/${slug}`;
+    const image = location.images?.[0] ?? location.photos?.[0] ?? 'https://synctrip.in/logo_1200.png';
 
     return {
         title,
         description,
-        keywords: [
-            `${destination} travel guide`,
-            `${destination} trip planner`,
-            `things to do in ${destination}`,
-            `${destination} attractions`,
-            // `best hotels ${destination}`,
-            `${destination} itinerary`,
-            `${destination} tours`,
-            `group trips ${destination}`,
-            `${destination} vacation`,
-            `SyncTrip ${destination}`,
-        ].join(", "),
-        alternates: { canonical: canonicalURL },
-        openGraph: {
-            title,
-            description,
-            url: canonicalURL,
-            siteName: 'SyncTrip',
-            locale: 'en_IN',
-            type: 'website',
-            images: [{ url: ogImage, width: 1200, height: 630, alt: `${destination} – Travel Guide` }],
-        },
-        twitter: {
-            card: 'summary_large_image',
-            title,
-            description,
-            images: [ogImage],
-            site: '@synctrip44398',
-            creator: '@synctrip44398',
-        },
-        robots: {
-            index: isIndia && !isThinLocation(location),
-            follow: true,
-            'max-snippet': -1,
-            'max-image-preview': 'large',
-            'max-video-preview': -1,
-        },
+        ...(seo.keywords?.length ? { keywords: seo.keywords.join(', ') } : {}),
+        alternates: { canonical: url },
+        openGraph: { title, description, url, siteName: 'SyncTrip', locale: 'en_IN', type: 'website', images: [{ url: image, alt: `${name} travel guide` }] },
+        twitter: { card: 'summary_large_image', title, description, images: [image], site: '@synctrip44398', creator: '@synctrip44398' },
+        robots: { index: isIndexable(location), follow: true, 'max-snippet': -1, 'max-image-preview': 'large', 'max-video-preview': -1 },
     };
 }
 
 export default async function LocationPage({ params }: Props) {
+    const { slug } = await params;
+    const found = await getLocation(slug);
+    if (!found) return notFound();
+    if ('moveTo' in found) permanentRedirect(`/location/${found.moveTo}`);
 
-
-    const { slug } = await params; // Await params
-    const locationData = await getLocation(slug); // same cached fetch as generateMetadata
-
-    if (!locationData) return notFound();
-
-    // Legacy uuid URL → 301 to the current slug, so old links and Google's copy consolidate.
-    if (isLegacySlug(slug)) {
-        const current = await getCurrentSlug(locationData.id);
-        if (current && current !== slug) permanentRedirect(`/location/${current}`);
-    }
-
-    // const expectedSlug = CommonServices.generateLocationSlug(
-    //     uuid,
-    //     locationData.title || 'Destination',
-    //     locationData.placesNumberToVisit || "10",
-    //     locationData.country || 'India'
-    // );
-
-    // const expectedSlug = CommonServices.generateLocationSlug(uuid, locationData.title || 'Destination', locationData.placesNumberToVisit || "10", locationData.country || 'India');
-
-    // Redirect if slug is outdated or mismatched
-    // if (slug !== expectedSlug) {
-    //     redirect(`/location/${expectedSlug}`);
-    // }
-
-    const ldObjects: Record<string, unknown>[] = [];
-    const ogImage =
-        locationData.images?.[0] ??
-        "https://via.placeholder.com/1200x630?text=SyncTrip";
-    const canonicalURL = `https://synctrip.in/location/${slug}`;
-
-    if (locationData.seo?.schema?.jsonld) {
-        ldObjects.push({
-            ...locationData.seo.schema.jsonld,
-            url: canonicalURL,
-            image: ogImage,
-            geo: locationData.geo && {
-                "@type": "GeoCoordinates",
-                latitude: locationData.geo.coordinates[1],
-                longitude: locationData.geo.coordinates[0]
-            }
-        });
-    } else {
-        ldObjects.push({
-            "@context": "https://schema.org",
-            "@type": "TouristDestination",
-            "name": locationData.title,
-            "description": locationData.description,
-            "url": canonicalURL,
-            "image": ogImage,
-            ...(locationData.geo && {
-                "geo": {
-                    "@type": "GeoCoordinates",
-                    "latitude": locationData.geo.coordinates[1],
-                    "longitude": locationData.geo.coordinates[0]
-                }
-            })
-        });
-    }
-
-    if (locationData.seo?.faq?.length) {
-        ldObjects.push({
-            "@context": "https://schema.org",
-            "@type": "FAQPage",
-            mainEntity: locationData.seo.faq.map((f) => ({
-                "@type": "Question",
-                name: f.question,
-                acceptedAnswer: { "@type": "Answer", text: f.answer }
-            }))
-        });
-    }
-
-    const placeIds = locationData?.placesToVisit || [];
-    const placesToVisit = await ApiService.getPlacesByIds(placeIds as string[]);
-    locationData.placesToVisit = placesToVisit.map(place => ({
-        ...place,
-        image: place.image
-            ? place.image.map(img => decodeURIComponent(img))
-            : ['https://via.placeholder.com/300x200?text=No+Image']
-    })) as PlacesToVisit[];
+    const { location } = found;
+    const [places, happening, index] = await Promise.all([
+        fetchPlaces((location.placesToVisit || []) as string[]),
+        fetchHappening(location.id),
+        getIndex(),
+    ]);
+    const state = location.state ?? index.find((l) => l.slug === slug)?.state;
 
     return (
         <>
-            {ldObjects.map((obj, i) => (
-                <script
-                    key={i}
-                    type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(obj) }}
-                />
-            ))}
-            {/* <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} /> */}
-            <LocationPageDetails locationData={locationData} uuid={locationData.id} />
-            <GuideLinksStrip citySlugs={guideCitiesIn(slug.replace(/-/g, " "))} />
+            <script
+                type="application/ld+json"
+                // "<" is escaped so stored text can never close the script tag.
+                dangerouslySetInnerHTML={{ __html: JSON.stringify(locationJsonLd({ location, slug, area: areaName({ title: location.title, state, country: location.country }), places, happening })).replace(/</g, '\\u003c') }}
+            />
+            <LocationGuide location={location} slug={slug} state={state} places={places} happening={happening} nearby={nearbyLocations(index, slug)} />
+            <GuideLinksStrip citySlugs={guideCitiesIn(slug.replace(/-/g, ' '))} />
+            <SyncTripAppPushingSection placeName={location.title} slug={slug} />
         </>
     );
 }

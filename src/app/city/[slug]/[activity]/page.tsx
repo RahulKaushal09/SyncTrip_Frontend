@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CITY_GUIDES, MIN_INDEXABLE_VENUES, getActivityGuide } from "@/data/cityGuides";
 import { getCityFeed, getCityVenues, venuesForGuide } from "@/lib/cityGuideApi";
-import { ActivityGuideView } from "@/components/CityGuide/views";
+import ActivityPage from "@/components/CityGuide/ActivityPage";
 import { activityJsonLd } from "@/components/CityGuide/jsonLd";
 import { absImage } from "@/lib/cityImages";
 
@@ -70,7 +70,7 @@ export default async function ActivityGuidePage({ params }: PageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(activityJsonLd(city, guide, venues, feed)) }}
       />
-      <ActivityGuideView city={city} guide={guide} venues={venues} feed={feed} />
+      <ActivityPage city={city} guide={guide} venues={venues} feed={feed} />
     </>
   );
 }

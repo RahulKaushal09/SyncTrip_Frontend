@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ClubApiService, type EventCard } from "@/utils/club.api.utils";
 import EventsNearby from "@/components/Events/EventsNearby";
 import { CITIES, cityOf, type CityKey } from "@/components/Events/cities";
-import styles from "@/components/Events/Events.module.css";
+import { Band, Faqs, s, siteClass } from "@/components/Site/parts";
 
 /**
  * /events - every upcoming SyncTrip club event, with a city filter and a
@@ -32,7 +32,7 @@ const FAQS = [
   {
     question: "How do I find events near me?",
     answer:
-      "Tap “Near me” at the top of this page to sort upcoming events by distance, or pick your city. Your location stays on your device and is only used to sort the list.",
+      "Tap “Near me” above the list to sort upcoming events by distance, or pick your city. Your location stays on your device and is only used to sort the list.",
   },
   {
     question: "Who hosts these events?",
@@ -102,11 +102,11 @@ function jsonLd(upcoming: EventCard[]) {
 
 export default async function EventsPage() {
   const [upcoming, clubs] = await Promise.all([ClubApiService.getUpcomingEventCards(), ClubApiService.getPublicClubs()]);
-  const pastByClub = await Promise.all(clubs.map((c) => ClubApiService.getClubPastEvents(c.id, 8)));
+  const pastByClub = await Promise.all(clubs.map((c) => ClubApiService.getClubPastEvents(c.id, 24)));
   const past = pastByClub
     .flat()
     .sort((a, b) => b.startsAt.localeCompare(a.startsAt))
-    .slice(0, 24);
+    .slice(0, 60);
 
   // A club's city: where most of its events were, past or upcoming.
   const clubsWithCity = clubs.map((c, i) => {
@@ -127,52 +127,33 @@ export default async function EventsPage() {
   });
 
   return (
-    <div className={styles.page}>
+    <div className={siteClass}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(upcoming)) }} />
-      <header className={styles.hero}>
-        <div className={styles.heroInner}>
-          <nav className={styles.crumbs} aria-label="Breadcrumb">
-            <Link href="/">Home</Link> <span aria-hidden>›</span> <span>Events</span>
-          </nav>
-          <span className={styles.kicker}>Delhi NCR · Chandigarh</span>
-          <h1 className={styles.h1}>Events near you: game nights, meetups and club events</h1>
-          <p className={styles.intro}>
-            Board game nights, treks, tournaments and social meetups, hosted by clubs on SyncTrip. Pick your city or tap
-            “Near me”, book a spot, and meet the group in the event chat before you go. Most people come alone.
-          </p>
+      <header className={s.dark}>
+        {/* Decorative: the words beside it say everything. Swap the file to change the picture. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- local file, already sized */}
+        <img src="/events/hero.webp" alt="" width={1080} height={720} fetchPriority="high" />
+        <div className={s.darkText}>
+          <h1 className={s.h1}>Events near you: game nights, meetups and club events</h1>
+          <p>Book a spot, say hello in the event chat, then come alone. Most people do.</p>
         </div>
       </header>
 
-      <div className={styles.body}>
-        <EventsNearby upcoming={upcoming} past={past} clubs={clubsWithCity} />
+      <EventsNearby upcoming={upcoming} past={past} clubs={clubsWithCity} />
 
-        <section className={styles.seo} aria-labelledby="by-city-title">
-          <h2 id="by-city-title">Things to do this weekend, by city</h2>
-          <p>
-            Looking for more than club events? Our city guides list board game cafés, turfs, pickleball courts,
-            trampoline parks and the best places to meet people in each city.
-          </p>
-          <div className={styles.cityLinks}>
-            {(Object.keys(CITIES) as CityKey[]).map((k) => (
-              <Link key={k} href={`/city/${k}/events-this-weekend`}>Events in {CITIES[k].name} this weekend</Link>
-            ))}
-            <Link href="/games">Social deduction &amp; party games</Link>
-            <Link href="/for-clubs">Run a club? Host events on SyncTrip</Link>
-          </div>
-        </section>
+      <Faqs title="Before you book" items={FAQS} />
 
-        <section className={styles.seo} aria-labelledby="faq-title">
-          <h2 id="faq-title">Questions about SyncTrip events</h2>
-          <div className={styles.faq}>
-            {FAQS.map((f) => (
-              <details key={f.question}>
-                <summary>{f.question}</summary>
-                <p>{f.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      </div>
+      <section className={s.section} aria-labelledby="by-city-title">
+        <h2 id="by-city-title" className={s.h2}>More to do this weekend</h2>
+        <div className={s.pills}>
+          {(Object.keys(CITIES) as CityKey[]).map((k) => (
+            <Link key={k} href={`/city/${k}/events-this-weekend`} className={s.pill}>Events in {CITIES[k].name} this weekend</Link>
+          ))}
+          <Link href="/games" className={s.pill}>Social deduction &amp; party games</Link>
+        </div>
+      </section>
+
+      <Band title="Run a club? Host on SyncTrip." text="List your events, sell tickets and chat with your guests in one place." cta={{ href: "/for-clubs", label: "Start hosting" }} />
     </div>
   );
 }

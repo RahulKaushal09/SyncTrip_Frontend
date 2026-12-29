@@ -14,13 +14,17 @@ export default function LayoutUIController({ children }: { children: React.React
   // reload — no navbar, announcement bar or spacer belongs on top of it.
   const isClubPortal = pathname === "/club" || pathname.startsWith("/club/");
 
+  // Booking has its own small header: nothing to wander off to while paying.
+  const isBooking = /^\/share\/club-event\/[^/]+\/book\/?$/.test(pathname);
+
   const hideUI =
     (pathname.includes("userTrip/") && pathname.includes("/planner")) ||
     (pathname.includes("userTrip/") && pathname.includes("/matching")) ||
     pathname.includes("/chats") ||
     pathname.includes("/checkout") ||
     isClubPortal ||
-    pathname.includes("/careers/linkedin/march-2026/assessment") || /^\/blogs\/.+/.test(pathname);
+    isBooking ||
+    pathname.includes("/careers/linkedin/march-2026/assessment");
 
   return (
     <>
@@ -36,7 +40,7 @@ export default function LayoutUIController({ children }: { children: React.React
           </div>
         </div>
       )}
-      <div className="layout-spacer" style={{ height: "25px" }}></div>
+      {!isBooking && <div className="layout-spacer" style={{ height: "25px" }}></div>}
       {children}
     </>
   );

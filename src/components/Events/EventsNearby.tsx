@@ -2,12 +2,12 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { BadgeCheck, LocateFixed, MapPin } from "lucide-react";
 import type { ClubCard, EventCard } from "@/utils/club.api.utils";
-import EventTimeline from "@/components/Share/EventTimeline";
-import { formatDayTile, formatTime, humanize } from "@/components/Share/shareFormat";
+import ClubPastEvents from "@/components/Share/ClubPastEvents";
+import { formatDate, formatTime, humanize } from "@/components/Share/shareFormat";
+import { rupees, s, ui } from "@/components/Site/parts";
+import { wholePhotoUrl } from "@/utils/photoUrl";
 import { CITIES, cityOf, distanceKm, type CityKey } from "./cities";
-import styles from "./Events.module.css";
 
 type Props = {
   upcoming: EventCard[];
@@ -18,7 +18,7 @@ type Props = {
 type Filter = "all" | "near" | CityKey;
 const STORE_KEY = "synctrip:events-city";
 
-const priceLabel = (e: EventCard) => (e.isFree || e.price <= 0 ? "Free" : `₹${e.price.toLocaleString("en-IN")}`);
+const istDate = (at: string, o: Intl.DateTimeFormatOptions) => new Date(at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", ...o });
 
 /**
  * Upcoming club events with a city filter and a "Near me" sort, then the past
@@ -80,148 +80,99 @@ export default function EventsNearby({ upcoming, past, clubs }: Props) {
   const pastShown = filter in CITIES ? past.filter((e) => cityOf(e) === filter) : past;
   const clubsShown = filter in CITIES ? clubs.filter((c) => c.city === filter) : clubs;
 
+  // Near me keeps its own order (closest first); otherwise one column per day.
+  const near = filter === "near" && !!here;
+  const days: { key: string; at: string; events: typeof shown }[] = [];
+  if (!near) {
+    for (const x of shown) {
+      const key = istDate(x.e.startsAt, { day: "numeric", month: "short", year: "numeric" });
+      const last = days[days.length - 1];
+      if (last?.key === key) last.events.push(x);
+      else days.push({ key, at: x.e.startsAt, events: [x] });
+    }
+  }
+
+  const card = ({ e, km }: (typeof shown)[number]) => (
+    <article key={e.id} className={s.event}>
+      <Link href={`/share/club-event/${e.id}`} tabIndex={-1} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element -- Gumlet CDN, sized here */}
+        {e.imageUrl ? <img src={wholePhotoUrl(e.imageUrl, { w: 640 })} alt="" loading="lazy" /> : <i />}
+      </Link>
+      <div>
+        <h3 className={s.h3}><Link href={`/share/club-event/${e.id}`} className={s.plain}>{e.title}</Link></h3>
+        <p className={s.when}>{near ? `${formatDate(e.startsAt)}, ` : ""}{formatTime(e.startsAt)}{km != null ? `, ${km < 1 ? "under 1" : Math.round(km)} km away` : ""}</p>
+        <p>{[e.venueName, e.locality].filter(Boolean).join(", ")}</p>
+      </div>
+      <div className={s.eventBuy}>
+        <Link href={`/share/club-event/${e.id}`} className={`${s.cta} ${s.small}`} aria-label={`Book ${e.title}`}>
+          {e.isFree || e.price <= 0 ? "Reserve a spot" : `Book for ${rupees(e.price)}`}
+        </Link>
+        {e.wasPrice ? <s aria-label={`Usually ${rupees(e.wasPrice)}`}>{rupees(e.wasPrice)}</s> : null}
+      </div>
+    </article>
+  );
+
   return (
     <>
-      <div className={styles.filters} role="group" aria-label="Choose a city">
-        <button type="button" className={`${styles.chip} ${filter === "near" ? styles.chipOn : ""}`} onClick={nearMe}>
-          <LocateFixed size={15} aria-hidden /> {locState === "asking" ? "Finding you…" : "Near me"}
-        </button>
-        <button type="button" className={`${styles.chip} ${filter === "all" ? styles.chipOn : ""}`} onClick={() => choose("all")}>
-          All cities
-        </button>
-        {(Object.keys(CITIES) as CityKey[]).map((k) => (
-          <button key={k} type="button" className={`${styles.chip} ${filter === k ? styles.chipOn : ""}`} onClick={() => choose(k)}>
-            {CITIES[k].name}
-          </button>
-        ))}
-      </div>
-      {locState === "denied" && (
-        <p className={styles.note}>Location is off for this site, so pick your city instead.</p>
-      )}
-
-      <section aria-labelledby="upcoming-title" className={styles.block}>
-        <h2 id="upcoming-title" className={styles.h2}>
-          {filter === "near" ? "Upcoming events near you" : cityName ? `Upcoming events in ${cityName}` : "Upcoming events"}
-        </h2>
-
-        {shown.length > 0 ? (
-          <div className={styles.grid}>
-            {shown.map(({ e, km }) => {
-              const tile = formatDayTile(e.startsAt);
-              return (
-                <Link key={e.id} href={`/share/club-event/${e.id}`} className={styles.card}>
-                  <div className={styles.media}>
-                    {e.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- Gumlet CDN, already sized
-                      <img src={e.imageUrl} alt={e.title} loading="lazy" />
-                    ) : null}
-                    <span className={styles.date}>
-                      <b>{tile.day}</b>
-                      <span>{tile.month}</span>
-                    </span>
-                    {km != null && <span className={styles.km}>{km < 1 ? "<1" : Math.round(km)} km away</span>}
-                  </div>
-                  <div className={styles.cardBody}>
-                    {e.category && <span className={styles.cat}>{humanize(e.category)}</span>}
-                    <h3>{e.title}</h3>
-                    <p className={styles.meta}>
-                      <MapPin size={14} aria-hidden />
-                      {[formatTime(e.startsAt), e.venueName, e.locality].filter(Boolean).join(" · ")}
-                    </p>
-                    {e.clubName && (
-                      <p className={styles.club}>
-                        {e.clubLogoUrl && (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={e.clubLogoUrl} alt="" aria-hidden />
-                        )}
-                        {e.clubName}
-                        {e.clubVerified && <BadgeCheck size={14} aria-label="Verified club" className={styles.tick} />}
-                      </p>
-                    )}
-                    <div className={styles.foot}>
-                      <span className={styles.price}>{priceLabel(e)}</span>
-                      <span className={styles.cta}>Book →</span>
-                    </div>
-                  </div>
-                </Link>
-              );
-            })}
+      <section className={s.section} aria-labelledby="upcoming-title">
+        <div className={s.headRow}>
+          <h2 id="upcoming-title" className={s.h2}>
+            {near ? "Closest to you" : cityName ? `Coming up in ${cityName}` : "Coming up"}
+          </h2>
+          <div className={ui.chips} role="group" aria-label="Choose a city">
+            <button type="button" className={ui.chip} aria-pressed={filter === "near"} onClick={nearMe}>
+              {locState === "asking" ? "Finding you…" : "Near me"}
+            </button>
+            <button type="button" className={ui.chip} aria-pressed={filter === "all"} onClick={() => choose("all")}>All cities</button>
+            {(Object.keys(CITIES) as CityKey[]).map((k) => (
+              <button key={k} type="button" className={ui.chip} aria-pressed={filter === k} onClick={() => choose(k)}>{CITIES[k].name}</button>
+            ))}
           </div>
-        ) : (
-          <div className={styles.empty}>
-            <h3>No events posted{cityName ? ` in ${cityName}` : ""} right now</h3>
-            <p>
-              Clubs usually post their next game night or meetup a few days ahead. Follow a club below to get a
-              notification the moment it does, or post your own plan in the SyncTrip app.
-            </p>
-            {filter !== "all" && (
-              <button type="button" className={styles.emptyBtn} onClick={() => choose("all")}>
-                See events in all cities
-              </button>
-            )}
+        </div>
+        {locState === "denied" && <p className={s.soft} role="status">Location is off for this site, so pick your city instead.</p>}
+
+        {near && shown.length > 0 && <div className={s.week}>{shown.map(card)}</div>}
+        {days.length > 0 && (
+          <div className={s.week}>
+            {days.map((d) => (
+              <div key={d.key} className={s.weekDay}>
+                <div className={s.weekHead}><b>{istDate(d.at, { weekday: "short" })}</b><span>{istDate(d.at, { day: "numeric", month: "short" })}</span></div>
+                {d.events.map(card)}
+              </div>
+            ))}
+          </div>
+        )}
+        {shown.length === 0 && (
+          <div className={s.panel}>
+            <h3 className={s.h2}>No club events{cityName ? ` in ${cityName}` : ""} this week.</h3>
+            {/* In the Tricity our club hosts everything, so there are no posted plans to send people to. */}
+            <p className={s.soft}>{filter === "chandigarh" ? "New dates go up every week. Follow the club below to hear first." : "People post their own plans on SyncTrip. Join one, or start yours."}</p>
+            <div className={s.actions}>
+              {filter !== "chandigarh" && <Link href="/explore/plans" className={ui.ghost}>See plans instead</Link>}
+              {filter !== "all" && <button type="button" className={ui.ghost} onClick={() => choose("all")}>See all cities</button>}
+            </div>
           </div>
         )}
       </section>
 
-      {pastShown.length > 0 && (
-        <div className={styles.timelineWrap}>
-          <EventTimeline
-            events={pastShown}
-            showClub
-            headingId="recent-title"
-            title={cityName ? `Recently in ${cityName}` : "Recently on SyncTrip"}
-            subtitle="Board game nights, treks, tournaments and meetups clubs have hosted. Tap any event to see how it went."
-          />
-        </div>
-      )}
+      {pastShown.length > 0 && <ClubPastEvents key={filter} events={pastShown} />}
 
       {clubsShown.length > 0 && (
-        <section aria-labelledby="clubs-title" className={styles.block}>
-          <h2 id="clubs-title" className={styles.h2}>{cityName ? `Clubs in ${cityName}` : "Clubs hosting events"}</h2>
-          <div className={styles.clubs}>
+        <section aria-labelledby="clubs-title" className={s.section}>
+          <h2 id="clubs-title" className={s.h2}>{cityName ? `Clubs that host in ${cityName}` : "Clubs that host"}</h2>
+          <div className={s.clubs}>
             {clubsShown.map((c) => {
               const next = upcoming.find((e) => e.clubId === c.id);
-              const tags = c.categories.filter((x) => !/^(multi_activity|community_space|other)$/.test(x)).slice(0, 3);
+              const tags = c.categories.filter((x) => !/^(multi_activity|community_space|other)$/.test(x)).slice(0, 2);
               return (
-                <Link key={c.id} href={`/share/club/${c.id}`} className={styles.clubCard}>
-                  <div className={styles.clubCover}>
-                    {c.coverImageUrl || c.logoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- Gumlet CDN, already sized
-                      <img
-                        src={(c.coverImageUrl || c.logoUrl) as string}
-                        alt=""
-                        aria-hidden
-                        loading="lazy"
-                        className={`${styles.coverImg} ${c.coverImageUrl ? "" : styles.coverBlur}`}
-                      />
-                    ) : null}
-                    {c.logoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={c.logoUrl} alt={`${c.name} logo`} className={styles.clubLogo} loading="lazy" />
-                    ) : (
-                      <span className={styles.clubLogo} aria-hidden>{c.name.charAt(0)}</span>
-                    )}
-                  </div>
-                  <div className={styles.clubBody}>
-                    <h3 className={styles.clubName}>
-                      {c.name}
-                      {c.isVerified && <BadgeCheck size={17} aria-label="Verified club" className={styles.tick} />}
-                    </h3>
-                    {c.city && (
-                      <p className={styles.clubPlace}>
-                        <MapPin size={14} aria-hidden /> {CITIES[c.city].name}
-                      </p>
-                    )}
-                    {tags.length > 0 && (
-                      <div className={styles.clubTags}>
-                        {tags.map((x) => <span key={x}>{humanize(x)}</span>)}
-                      </div>
-                    )}
-                    <div className={styles.clubFoot}>
-                      {next && <span className={styles.clubNext}>Next: {formatDayTile(next.startsAt).day} {formatDayTile(next.startsAt).month.charAt(0) + formatDayTile(next.startsAt).month.slice(1).toLowerCase()}</span>}
-                      <span className={styles.clubCta}>View club →</span>
-                    </div>
-                  </div>
+                <Link key={c.id} href={`/share/club/${c.id}`} className={s.club}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- Gumlet CDN, already sized */}
+                  {c.logoUrl ? <img src={c.logoUrl} alt="" loading="lazy" /> : <i className={s.blank} aria-hidden="true">{c.name.charAt(0)}</i>}
+                  <span>
+                    <b>{c.name}</b>
+                    {[c.city ? CITIES[c.city].name : null, ...tags.map(humanize)].filter(Boolean).join(", ")}
+                    {next && <small>Next: {istDate(next.startsAt, { day: "numeric", month: "short" })}</small>}
+                  </span>
                 </Link>
               );
             })}

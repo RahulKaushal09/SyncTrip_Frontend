@@ -86,6 +86,8 @@ export type EventPass = {
   description: string | null;
   highlights: string[];
   price: number;
+  /** Regular price while a discount runs (price is already the lower one). */
+  wasPrice?: number;
   /** People it admits - a Couple pass is 2. */
   admits: number;
   imageUrl: string | null;
@@ -133,6 +135,8 @@ export type ClubEvent = {
     ticketPrice?: number;
     currency?: string;
     maxSeatsPerBooking?: number;
+    /** Limited-time discount running now; prices here already include it. */
+    sale?: { badge: string; endsAt: string };
   };
   capacity?: number;
   seatsLeft?: number;
@@ -153,6 +157,8 @@ export type ClubEvent = {
   tierInfo?: TicketTierInfo | null;
   /** Ready-to-show refund lines, worded by the backend like the app. */
   refundPolicyLines?: string[];
+  /** The same rules as numbers, highest first. Empty = no refunds. */
+  refundTiers?: { hoursBefore: number; refundPercent: number }[];
   /** Who runs it - name, role and photo only (never their number). */
   hosts?: { name: string; role?: string | null; avatarUrl?: string | null }[];
   /** Headcount only - no faces or names on a public page. */
