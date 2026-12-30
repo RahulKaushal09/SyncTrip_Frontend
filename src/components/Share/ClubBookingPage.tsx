@@ -459,7 +459,7 @@ export default function ClubBookingPage({ event, initialPassId = null }: { event
                 <div className={b.passText}>
                   <h3>{classicFree ? "Free entry" : event.tierInfo?.current?.label || "Ticket"}</h3>
                   <span>For 1 person</span>
-                  {event.capacity ? <span className={b.left} data-low={isLowStock(event.seatsLeft)}>{leftLabel(event.seatsLeft ?? 0)}</span> : null}
+                  {event.capacity && isLowStock(event.seatsLeft) ? <span className={b.left} data-low="true">{leftLabel(event.seatsLeft)}</span> : null}
                 </div>
                 <div className={b.passPrice}><b>{classicFree ? "Free" : rupees(event.tierInfo?.current?.price ?? event.pricing?.ticketPrice ?? 0)}</b></div>
                 <div className={b.passPick}><Stepper value={seats} min={1} max={Math.max(1, maxPeople)} onChange={setSeats} label="person" /></div>

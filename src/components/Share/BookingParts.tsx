@@ -1,7 +1,7 @@
 import React from "react";
 import { Minus, Plus } from "lucide-react";
 import type { EventPass, EventQuestion } from "@/types";
-import { isLowStock, leadPass, leftLabel, passReserve, passesLeft, deadlineLabel } from "./shareFormat";
+import { leadPass, leftLabel, lowTickets, passReserve, passesLeft, deadlineLabel } from "./shareFormat";
 import b from "./BookingPage.module.css";
 
 /** Pieces of the booking page: one ticket row, one question, a labelled box. */
@@ -107,11 +107,10 @@ export const canBuy = (p: EventPass, event: Stock) => p.state === "on_sale" && p
 export function PassRow({ p, passes, event, qty, max, now, onChange }: {
   p: EventPass; passes: EventPass[]; event: Stock; qty: number; max: number; now: number | null; onChange: (v: number) => void;
 }) {
-  const left = passesLeft(p, event);
-  const low = isLowStock(left);
+  const left = lowTickets(p, event);
   // "then ₹499" only on the cheapest ticket for that many people, where it is true.
   const lead = leadPass(passes.filter((x) => x.admits === p.admits), event);
-  const next = low && lead?.pass.id === p.id ? lead.next : null;
+  const next = left && lead?.pass.id === p.id ? lead.next : null;
   const ends = p.salesEndAt && now != null ? deadlineLabel(p.salesEndAt, now) : null;
   const later = passReserve(p);
   const text = p.description?.trim() ?? "";
@@ -128,7 +127,7 @@ export function PassRow({ p, passes, event, qty, max, now, onChange }: {
         <div className={b.passText}>
           <h3>{p.name}</h3>
           <span>For {people(p.admits)}</span>
-          {left != null && <span className={b.left} data-low={low}>{leftLabel(left)}{next ? `, then ${rupees(next.price)}` : ""}</span>}
+          {left != null && <span className={b.left} data-low="true">{leftLabel(left)}{next ? `, then ${rupees(next.price)}` : ""}</span>}
           {ends && <span className={b.left} data-low="true">Ends {ends}</span>}
         </div>
         <div className={b.passPrice}>

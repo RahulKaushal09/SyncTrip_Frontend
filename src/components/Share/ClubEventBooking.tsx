@@ -12,7 +12,7 @@ import { captureWebAttribution } from "@/utils/webAttribution";
 import { trackViewContent } from "@/utils/adTracking";
 import { useClubPixel } from "@/hooks/useClubPixel";
 import { useNow } from "@/hooks/useNow";
-import { deadlineLabel, isLowStock, leadPass, leftLabel, passReserve, passesLeft, saleTimeLeft } from "./shareFormat";
+import { deadlineLabel, isLowStock, leadPass, leftLabel, lowTickets, passReserve, passesLeft, saleTimeLeft } from "./shareFormat";
 import styles from "./EventPage.module.css";
 
 const rupees = (n: number) => (n > 0 ? `₹${Math.round(n).toLocaleString("en-IN")}` : "Free");
@@ -86,15 +86,14 @@ export default function ClubEventBooking({ event: cached }: { event: ClubEvent }
   const saleLeft = bookable && sale?.endsAt && now != null ? saleTimeLeft(sale.endsAt, now) : null;
   const refund = event.refundPolicyLines?.[0]?.replace(/\.$/, "");
 
-  // Seats left in the whole event, and how pressing that is.
-  const seats = bookable && (event.capacity ?? 0) > 0 ? event.seatsLeft ?? 0 : 0;
-  const seatsLow = seats > 0 && (isLowStock(seats) || seats <= (event.capacity ?? 0) / 2);
-  const chosenLeft = chosen ? passesLeft(chosen, event) : seats || null;
+  // Spots left in the whole event, said only when it is nearly full.
+  const seats = bookable && (event.capacity ?? 0) > 0 && isLowStock(event.seatsLeft) ? event.seatsLeft : 0;
+  const chosenLeft = chosen ? lowTickets(chosen, event) : seats || null;
   // "Then ₹449" is only true of an early ticket: the dearer ones aren't steps otherwise.
   const thenPrice = lead?.next && /early/i.test(lead.pass.name) && !passReserve(lead.pass) ? lead.next.price : null;
 
-  const left = (n: number | null | undefined, then?: number | null) => n != null && n > 0 && (
-    <span className={styles.left} data-low={isLowStock(n)}>{leftLabel(n)}{then && isLowStock(n) ? `, then ${rupees(then)}` : ""}</span>
+  const left = (n: number | null | undefined, then?: number | null) => isLowStock(n) && (
+    <span className={styles.left} data-low="true">{leftLabel(n)}{then ? `, then ${rupees(then)}` : ""}</span>
   );
 
   const passNote = (p: EventPass) => {
@@ -111,8 +110,8 @@ export default function ClubEventBooking({ event: cached }: { event: ClubEvent }
     <aside id="tickets" className={styles.booking} aria-label="Tickets">
       <h2 className={styles.h2}>{passes && passes.length > 1 ? "Pick your ticket" : "Your ticket"}</h2>
       {seats > 0 && (
-        <p className={styles.seats} data-low={seatsLow}>
-          <Flame size={18} aria-hidden="true" />{seats === 1 ? "Last spot for this event" : `${seats} spots left for this event`}
+        <p className={styles.seats} data-low="true">
+          <Flame size={18} aria-hidden="true" />{seats === 1 ? "Last spot for this event" : `Only ${seats} spots left for this event`}
         </p>
       )}
       {saleLeft && <p className={styles.sale}>{sale!.badge ? `${sale!.badge}, ends` : "Offer ends"} in {saleLeft}</p>}
@@ -124,7 +123,7 @@ export default function ClubEventBooking({ event: cached }: { event: ClubEvent }
           return (
             <button key={p.id} type="button" className={styles.ticket} data-on={on} aria-pressed={on} disabled={!ok} onClick={() => setPicked(p.id)}>
               <span className={styles.dot} aria-hidden="true" />
-              <span className={styles.ticketText}><b>{p.name}</b><small>{passNote(p)}</small>{ok && left(passesLeft(p, event), p.id === cheapest?.id ? thenPrice : null)}</span>
+              <span className={styles.ticketText}><b>{p.name}</b><small>{passNote(p)}</small>{ok && left(lowTickets(p, event), p.id === cheapest?.id ? thenPrice : null)}</span>
               <span className={styles.ticketPrice}>
                 {canBuy(p) && p.wasPrice ? <s>{rupees(p.wasPrice)}</s> : null}
                 {rupees(passReserve(p)?.total ?? p.price)}

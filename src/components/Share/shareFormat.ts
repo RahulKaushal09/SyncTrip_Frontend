@@ -96,8 +96,8 @@ export function humanize(value?: string | null): string {
 // ── Urgency ────────────────────────────────────────────────────────────────
 // How many are left, and close deadlines. Never "N going" or "N of M left".
 
-/** "Only N left" shows at this many or fewer. */
-export const LOW_STOCK = 5;
+/** A number is shown only at this many or fewer, when it is truly urgent. Above it: nothing. */
+export const LOW_STOCK = 2;
 
 /** A deadline closer than this is worth showing. */
 const SOON_MS = 3 * 86400e3;
@@ -118,10 +118,20 @@ export function passesLeft(
   return Number.isFinite(n) ? n : null;
 }
 
+/**
+ * What to print beside a ticket: its OWN stock, and only when nearly gone. An unlimited
+ * ticket never shows a number, however few seats the event has.
+ */
+export function lowTickets(
+  pass: { remaining?: number | null; admits?: number | null },
+  event: { capacity?: number | null; seatsLeft?: number | null },
+): number | null {
+  return isLowStock(pass.remaining) ? passesLeft(pass, event) || null : null;
+}
+
 export const isLowStock = (n: number | null | undefined): n is number => n != null && n > 0 && n <= LOW_STOCK;
 
-/** "Only 2 left" when low, else "8 left". */
-export const leftLabel = (n: number) => (isLowStock(n) ? `Only ${n} left` : `${n} left`);
+export const leftLabel = (n: number) => `Only ${n} left`;
 
 /** "2d 4h", "3h 12m", "9m" - time left on a discount. */
 export function saleTimeLeft(endsAt: string, now: number): string | null {
